@@ -1,0 +1,61 @@
+package com.restaurant.core;
+
+import com.restaurant.core.exception.ValidationException;
+import com.sun.net.httpserver.HttpExchange;
+import java.io.*;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+public class Context {
+    private final HttpExchange ex;
+    private final Map<String, String> pathParams = new HashMap<>();
+    private int status = 200;
+    private boolean sent;
+    private AuthUser user;
+
+    Context(HttpExchange ex) { this.ex = ex; }
+
+    void pathParam(String name, String value) { pathParams.put(name, value); }
+    public String pathParam(String name) { return pathParams.get(name); }
+    public long pathLong(String name) {
+        try { return Long.parseLong(pathParams.get(name)); }
+        catch (NumberFormatException e) { throw new ValidationException("Paramètre invalide : " + name); }
+    }
+    /** Renvoie null si le paramètre est absent. */
+    public String queryParam(String name) {
+        String q = ex.getRequestURI().getRawQuery();
+        if (q == null) return null;
+        for (String pair : q.split("&")) {
+            String[] kv = pair.split("=", 2);
+            if (decode(kv[0]).equals(name)) return kv.length > 1 ? decode(kv[1]) : "";
+        }
+        return null;
+    }
+    private static String decode(String s) { return URLDecoder.decode(s, StandardCharsets.UTF_8); }
+
+    public <T> T body(Class<T> type) throws IOException {
+        byte[] bytes = ex.getRequestBody().readNBytes(1_000_001);
+        if (bytes.length > 1_000_000) throw new ValidationException("Corps de requête trop volumineux");
+        T value;
+        try { value = JsonUtil.GSON.fromJson(new String(bytes, StandardCharsets.UTF_8), type); }
+        catch (RuntimeException e) { throw new ValidationException("JSON invalide"); }
+        if (value == null) throw new ValidationException("Corps de requête vide");
+        return value;
+    }
+    public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
+    public Context status(int code) { status = code; return this; }
+
+    public void json(Object value) throws IOException {
+        byte[] bytes = JsonUtil.GSON.toJson(value).getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        sent = true;
+        ex.sendResponseHeaders(status, bytes.length);
+        ex.getResponseBody().write(bytes);
+    }
+    public void noContent() throws IOException { sent = true; ex.sendResponseHeaders(204, -1); }
+    boolean sent() { return sent; }
+    void currentUser(AuthUser u) { user = u; }
+    /** Null sur une route publique. */
+    public AuthUser currentUser() { return user; }
+}
