@@ -1,0 +1,31 @@
+package com.restaurant;
+
+import com.restaurant.core.*;
+import com.restaurant.core.Module;
+import com.restaurant.demo.DemoModule;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.util.List;
+import java.util.concurrent.Executors;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        AppContext ctx = new AppContext(Config.load());
+        // Ajouter ici : new PersonnelModule(), new CatalogueModule(), ...
+        List<Module> modules = List.of(new DemoModule());
+        modules.forEach(m -> m.createServices(ctx));
+        modules.forEach(m -> m.registerRoutes(ctx));
+
+        int port = ctx.config().getInt("server.port");
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        server.setExecutor(Executors.newFixedThreadPool(ctx.config().getInt("server.threads")));
+        server.createContext("/", ctx.router());
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            server.stop(1);
+            ctx.scheduler().shutdown();
+            ctx.database().close();
+        }));
+        server.start();
+        System.out.println("Serveur démarré sur le port " + port);
+    }
+}

@@ -1,0 +1,8 @@
+classpath:C:\Users\hp\.m2\repository\com\mysql\mysql-connector-j\8.4.0\mysql-connector-j-8.4.0.jar	2533399:1797075235061
+classpath:C:\Users\hp\.m2\repository\com\google\protobuf\protobuf-java\3.25.1\protobuf-java-3.25.1.jar	1875070:1797075235734
+classpath:C:\Users\hp\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar	298435:1797075235561
+classpath:C:\Users\hp\.m2\repository\com\google\errorprone\error_prone_annotations\2.27.0\error_prone_annotations-2.27.0.jar	19370:1797075235842
+classpath:C:\Users\hp\.m2\repository\org\mindrot\jbcrypt\0.4\jbcrypt-0.4.jar	17429:1797075235355
+classpath:C:\Users\hp\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar	161840:1797075235688
+classpath:C:\Users\hp\.m2\repository\org\slf4j\slf4j-api\1.7.36\slf4j-api-1.7.36.jar	41125:1786298881933
+classpath:C:\Users\hp\.m2\repository\org\slf4j\slf4j-simple\2.0.13\slf4j-simple-2.0.13.jar	15703:1797075235955
