@@ -11,8 +11,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 public class JwtService {
     private static final Base64.Encoder ENC = Base64.getUrlEncoder().withoutPadding();
-    private final SecretKeySpec key;
-    private final long minutes;
+    private final SecretKeySpec key; //Contient la clé secrète qui sera utilisée pour signer les tokens.
+    private final long minutes; //Définit la durée de validité du token en minutes.
 
     public JwtService(String secret, long minutes) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
@@ -20,6 +20,7 @@ public class JwtService {
         this.key = new SecretKeySpec(bytes, "HmacSHA256");
         this.minutes = minutes;
     }
+    //Génère un JWT
     public String generate(AuthUser user) {
         JsonObject p = new JsonObject();
         p.addProperty("sub", user.id());
@@ -28,6 +29,7 @@ public class JwtService {
         String data = encode("{\"alg\":\"HS256\",\"typ\":\"JWT\"}") + "." + encode(p.toString());
         return data + "." + sign(data);
     }
+    //Vérifie le JWT et récupère l'utilisateur
     public AuthUser verify(String token) {
         String[] parts = token.split("\\.");
         if (parts.length != 3 || !MessageDigest.isEqual(

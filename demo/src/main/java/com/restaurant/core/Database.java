@@ -10,7 +10,7 @@ public class Database implements AutoCloseable {
 
     private final HikariDataSource pool;
     private final ThreadLocal<Connection> current = new ThreadLocal<>();
-
+    
     public Database(Config config) {
         HikariConfig h = new HikariConfig();
         h.setJdbcUrl(config.get("db.url"));
@@ -21,7 +21,7 @@ public class Database implements AutoCloseable {
     /** Utilise la connexion de la transaction en cours, sinon une connexion du pool. */
     public <T> T withConnection(SqlFunction<T> action) {
         try {
-            Connection tx = current.get();
+            Connection tx = current.get();   
             if (tx != null) return action.apply(tx);
             try (Connection c = pool.getConnection()) { return action.apply(c); }
         } catch (SQLException e) { throw new DataAccessException(e); }
