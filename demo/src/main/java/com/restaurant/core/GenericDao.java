@@ -50,6 +50,7 @@ public abstract class GenericDao<T, ID> {
             }
         });
     }
+    //associe les parametre a la request sql preparee
     private static void bind(PreparedStatement ps, Object... params) throws SQLException {
         for (int i = 0; i < params.length; i++) ps.setObject(i + 1, params[i]);
     }
