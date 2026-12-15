@@ -18,16 +18,45 @@ public class AppContext {
         this.router = new Router(new AuthFilter(jwtService), new CorsFilter(config.get("cors.origin")));
         this.database = new Database(config);
     }
-    public <T> void register(Class<T> type, T service) { services.put(type, service); }
+
+    public <T> void register(Class<T> type, T service) {
+
+        if (services.putIfAbsent(type, service) != null) {
+
+            throw new IllegalStateException(
+                    "Service déjà enregistré : "
+                            + type.getSimpleName());
+        }
+    }
+
     public <T> T get(Class<T> type) {
         Object s = services.get(type);
-        if (s == null) throw new IllegalStateException("Service non enregistré : " + type.getSimpleName());
+        if (s == null)
+            throw new IllegalStateException("Service non enregistré : " + type.getSimpleName());
         return type.cast(s);
     }
-    public Config config() { return config; }
-    public Database database() { return database; }
-    public EventBus eventBus() { return eventBus; }
-    public SchedulerService scheduler() { return scheduler; }
-    public JwtService jwtService() { return jwtService; }
-    public Router router() { return router; }
+
+    public Config config() {
+        return config;
+    }
+
+    public Database database() {
+        return database;
+    }
+
+    public EventBus eventBus() {
+        return eventBus;
+    }
+
+    public SchedulerService scheduler() {
+        return scheduler;
+    }
+
+    public JwtService jwtService() {
+        return jwtService;
+    }
+
+    public Router router() {
+        return router;
+    }
 }
