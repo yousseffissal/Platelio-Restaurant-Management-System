@@ -1,3 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@import "tailwindcss";
+
+@theme {
+    --color-platelio-dark: #381D2A;
+    --color-platelio-primary: #C03221;
+    --color-platelio-accent: #FF6B26;
+    --color-platelio-peach: #FFB997;
+    --color-platelio-cream: #FFE6C8;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    font-family: "Inter", system-ui, sans-serif;
+    color: #381D2A;
+}
+
+button {
+    cursor: pointer;
+}
+
+::selection {
+    background-color: #FFB997;
+    color: #381D2A;
+}
