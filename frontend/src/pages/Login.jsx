@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 
 import {
-    UtensilsCrossed,
     UserRound,
     LockKeyhole,
     Eye,
@@ -19,6 +18,7 @@ import { useAuth } from "../context/AuthContext";
 import { DASHBOARDS } from "../tools/roles";
 
 import ErrorPage from "./ErrorPage";
+import BrandLogo, { BrandLoader } from "../components/BrandLogo";
 
 export default function Login() {
 
@@ -73,19 +73,7 @@ export default function Login() {
     }
 
     if (loading) {
-
-        return (
-
-            <div className="flex min-h-screen items-center justify-center bg-platelio-background">
-
-                <LoaderCircle
-                    size={35}
-                    className="animate-spin text-platelio-primary"
-                />
-
-            </div>
-
-        );
+        return <BrandLoader />;
     }
 
     if (user) {
@@ -110,21 +98,7 @@ export default function Login() {
 
                 <div className="pointer-events-none absolute -bottom-30 -left-30 h-100 w-100 rounded-full bg-platelio-primary/25 blur-3xl" />
 
-                <div className="relative flex items-center gap-4">
-
-                    <div className="rounded-2xl bg-platelio-accent p-3 text-platelio-dark">
-
-                        <UtensilsCrossed size={28} />
-
-                    </div>
-
-                    <span className="text-3xl font-bold tracking-tight">
-
-                        Platelio<span className="text-platelio-accent">.</span>
-
-                    </span>
-
-                </div>
+                <BrandLogo variant="full-light" className="relative h-16 w-auto max-w-full self-start" />
 
                 <div className="relative max-w-xl">
 
@@ -174,18 +148,7 @@ export default function Login() {
 
                 <div className="w-full max-w-md">
 
-                    <div className="mb-10 flex items-center gap-3 lg:hidden">
-
-                        <UtensilsCrossed
-                            size={30}
-                            className="text-platelio-primary"
-                        />
-
-                        <span className="text-3xl font-bold">
-                            Platelio.
-                        </span>
-
-                    </div>
+                    <BrandLogo variant="full-dark" className="mb-10 h-12 w-auto max-w-full lg:hidden" />
 
                     <div className="mb-8">
 

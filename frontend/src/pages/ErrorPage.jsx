@@ -9,6 +9,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 
 import { DASHBOARDS } from "../tools/roles";
+import BrandLogo from "../components/BrandLogo";
 
 export default function ErrorPage({ status = 404 }) {
 
@@ -29,6 +30,8 @@ export default function ErrorPage({ status = 404 }) {
         <main className="flex min-h-screen items-center justify-center bg-platelio-background p-6">
 
             <div className="w-full max-w-lg text-center">
+
+                <BrandLogo variant="wordmark-dark" className="mx-auto mb-7 h-8 w-auto max-w-full" />
 
                 <div className="mx-auto mb-8 flex h-24 w-24 items-center justify-center rounded-3xl bg-platelio-cream text-platelio-primary">
 
