@@ -12,14 +12,20 @@ import java.time.LocalDate;
 import java.util.Map;
 
 public class EmployeHandler {
-    record Activation(Boolean actif) {}
+    record Activation(Boolean actif) {
+    }
+
     public EmployeHandler(Router r, EmployeService service, JournalService journal) {
         Role resp = Role.RESPONSABLE;
         r.get("/api/employes", resp, c -> {
             RoleEmploye role = null;
             String v = c.queryParam("role");
-            try { if (v != null) role = RoleEmploye.valueOf(v); }
-            catch (IllegalArgumentException e) { throw new ValidationException("Rôle inconnu"); }
+            try {
+                if (v != null)
+                    role = RoleEmploye.valueOf(v);
+            } catch (IllegalArgumentException e) {
+                throw new ValidationException("Rôle inconnu");
+            }
             Long p = Params.nombre(c, "page"), t = Params.nombre(c, "taille");
             int page = p == null ? 1 : (int) Math.max(1, Math.min(p, 100000));
             int taille = t == null ? 20 : (int) Math.max(1, Math.min(t, 100));
@@ -38,7 +44,8 @@ public class EmployeHandler {
         });
         r.patch("/api/employes/{id}/activation", resp, c -> {
             Activation a = c.body(Activation.class);
-            if (a.actif() == null) throw new ValidationException("Champ actif obligatoire");
+            if (a.actif() == null)
+                throw new ValidationException("Champ actif obligatoire");
             c.json(EmployeDto.from(service.activer(c.pathLong("id"), a.actif(), c.currentUser().id())));
         });
         // Commandes et livraisons seront ajoutées quand ces modules existeront
