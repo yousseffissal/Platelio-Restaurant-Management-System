@@ -36,8 +36,9 @@ public class Router implements HttpHandler {
         }
         routes.add(new Route(method, Pattern.compile(regex.toString()), params, roles, handler));
     }
-
-    @Override public void handle(HttpExchange ex) {
+    //fonctions executer automatiquement apres la reception d une requete, il verifie le role  avant de traitement 
+    @Override 
+    public void handle(HttpExchange ex) {
         Context ctx = new Context(ex);
         try (ex) {
             try {
