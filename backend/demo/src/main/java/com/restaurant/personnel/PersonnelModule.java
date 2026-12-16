@@ -34,7 +34,7 @@ public class PersonnelModule implements Module {
 
         ctx.register(AuthService.class, auth);
         ctx.register(AuthUserResolver.class, auth);
-        ctx.register(PlanningService.class, new PlanningService(new AffectationDao(db), employes, db));
+        ctx.register(PlanningService.class, new PlanningService(new AffectationDao(db), employes, db,journal));
         creerPremierResponsable(employes);
     }
 

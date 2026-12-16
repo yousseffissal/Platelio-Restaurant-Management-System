@@ -15,11 +15,18 @@ public class PlanningService {
     private final AffectationDao dao;
     private final EmployeRepository employes;
     private final Database db;
+    private final JournalService journal;
 
-    public PlanningService(AffectationDao dao, EmployeRepository employes, Database db) {
+    public PlanningService(
+            AffectationDao dao,
+            EmployeRepository employes,
+            Database db,
+            JournalService journal) {
+
         this.dao = dao;
         this.employes = employes;
         this.db = db;
+        this.journal = journal;
     }
 
     public List<AffectationHoraire> periode(
@@ -45,7 +52,8 @@ public class PlanningService {
 
     public AffectationHoraire enregistrer(
             long id,
-            AffectationHoraire r) {
+            AffectationHoraire r,
+            long auteur) {
 
         if (id < 0 || r.employeId() <= 0) {
 
@@ -109,17 +117,49 @@ public class PlanningService {
 
             long cle = id;
 
-            if (id == 0)
+            if (id == 0) {
+
                 cle = dao.creer(a);
-            else
+
+                journal.enregistrer(
+                        auteur,
+                        "PLANNING_CREE",
+                        "Affectation " + cle
+                                + " - Employé " + a.employeId());
+
+            } else {
+
                 dao.modifier(a);
+
+                journal.enregistrer(
+                        auteur,
+                        "PLANNING_MODIFIE",
+                        "Affectation " + cle
+                                + " - Employé " + a.employeId());
+            }
 
             return dao.findById(cle).orElseThrow();
         });
     }
 
-    public void supprimer(long id) {
-        if (!dao.deleteById(id))
-            throw new NotFoundException("Affectation introuvable");
+    public void supprimer(long id, long auteur) {
+
+        if (id <= 0) {
+            throw new ValidationException(
+                    "Identifiant invalide");
+        }
+
+        db.runInTransaction(() -> {
+
+            if (!dao.deleteById(id)) {
+                throw new NotFoundException(
+                        "Affectation introuvable");
+            }
+
+            journal.enregistrer(
+                    auteur,
+                    "PLANNING_SUPPRIME",
+                    "Affectation " + id);
+        });
     }
 }
