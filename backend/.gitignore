@@ -1,0 +1,17 @@
+# Maven build files
+target/
+
+# Local application configuration
+application.properties
+
+# Environment variables
+.env
+.env.local
+
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+
+# Log files
+*.log
