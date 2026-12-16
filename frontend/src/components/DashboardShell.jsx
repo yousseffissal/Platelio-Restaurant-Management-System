@@ -1,10 +1,10 @@
 import {
-    UtensilsCrossed,
     LogOut,
     LayoutDashboard
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+import BrandLogo from "./BrandLogo";
 
 export default function DashboardShell({ title, children }) {
 
@@ -16,21 +16,7 @@ export default function DashboardShell({ title, children }) {
 
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white px-6 py-4">
 
-                <div className="flex items-center gap-3">
-
-                    <div className="rounded-xl bg-platelio-dark p-3 text-platelio-peach">
-
-                        <UtensilsCrossed size={23} />
-
-                    </div>
-
-                    <span className="text-2xl font-bold">
-
-                        Platelio<span className="text-platelio-primary">.</span>
-
-                    </span>
-
-                </div>
+                <BrandLogo variant="full-dark" className="h-12 w-auto max-w-full" />
 
                 <div className="flex items-center gap-5">
 

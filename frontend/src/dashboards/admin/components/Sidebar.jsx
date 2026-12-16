@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
-import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, UtensilsCrossed, X } from "lucide-react";
+import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, X } from "lucide-react";
+import BrandLogo from "../../../components/BrandLogo";
 
 const items = [
   { to: "/admin", label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
@@ -14,12 +15,9 @@ export default function Sidebar({ open, onClose }) {
       {open && <button type="button" aria-label="Fermer le menu" className="fixed inset-0 z-40 bg-platelio-dark/50 lg:hidden" onClick={onClose} />}
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-platelio-dark text-white transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:translate-x-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full lg:visible"}`}>
         <div className="flex items-center justify-between px-6 pb-9 pt-8">
-          <NavLink to="/admin" onClick={onClose} className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-platelio-accent text-platelio-dark"><UtensilsCrossed size={23} strokeWidth={2.4} /></span>
-            <span>
-              <span className="block text-xl font-bold tracking-tight">Platelio<span className="text-platelio-accent">.</span></span>
-              <span className="block text-[11px] text-platelio-peach/90">Administration</span>
-            </span>
+          <NavLink to="/admin" onClick={onClose} aria-label="Platelio — accueil de l’administration" className="flex min-w-0 flex-col items-start gap-2">
+            <BrandLogo variant="wordmark-light" className="h-8 w-auto max-w-full" />
+            <span className="text-[11px] font-medium text-platelio-peach/90">Administration</span>
           </NavLink>
           <button type="button" aria-label="Fermer le menu" onClick={onClose} className="rounded-lg p-1.5 text-white/70 lg:hidden"><X size={20} /></button>
         </div>
