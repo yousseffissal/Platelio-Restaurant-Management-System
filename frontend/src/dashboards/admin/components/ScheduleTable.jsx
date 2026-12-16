@@ -1,0 +1,36 @@
+import { CalendarDays, Pencil, Trash2 } from "lucide-react";
+import { formatDate, formatTime } from "../utils";
+import { tableCell, tableHead } from "../styles";
+import { Empty } from "./AdminUI";
+
+export default function ScheduleTable({ assignments, names = {}, onEdit, onDelete }) {
+  if (!assignments.length) return <Empty icon={CalendarDays} title="Aucune affectation" description="Aucun horaire ne correspond à cette période." />;
+  const editable = Boolean(onEdit || onDelete);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[570px] border-collapse text-left">
+        <thead className="bg-[#faf6f3]"><tr>
+          <th scope="col" className={tableHead}>Employé</th>
+          <th scope="col" className={tableHead}>Date</th>
+          <th scope="col" className={tableHead}>Horaire</th>
+          <th scope="col" className={tableHead}>Poste</th>
+          {editable && <th scope="col" className={`${tableHead} text-right`}>Actions</th>}
+        </tr></thead>
+        <tbody className="divide-y divide-[#f1e7e3]">
+          {assignments.map((item) => (
+            <tr key={item.id} className="hover:bg-platelio-background/70">
+              <td className={`${tableCell} font-semibold`}>{names[item.employeId] || `Employé #${item.employeId}`}</td>
+              <td className={`${tableCell} whitespace-nowrap text-[#78646d]`}>{formatDate(item.date)}</td>
+              <td className={`${tableCell} whitespace-nowrap`}><span className="rounded-lg bg-platelio-cream/60 px-2.5 py-1.5 text-xs font-medium">{formatTime(item.heureDebut)} – {formatTime(item.heureFin)}</span></td>
+              <td className={tableCell}>{item.poste}</td>
+              {editable && <td className={tableCell}><div className="flex justify-end gap-1">
+                {onEdit && <button type="button" title="Modifier" aria-label={`Modifier l’affectation ${item.id}`} onClick={() => onEdit(item)} className="rounded-lg p-2.5 text-platelio-dark hover:bg-platelio-cream/60"><Pencil size={17} /></button>}
+                {onDelete && <button type="button" title="Supprimer" aria-label={`Supprimer l’affectation ${item.id}`} onClick={() => onDelete(item)} className="rounded-lg p-2.5 text-platelio-primary hover:bg-red-50"><Trash2 size={17} /></button>}
+              </div></td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
