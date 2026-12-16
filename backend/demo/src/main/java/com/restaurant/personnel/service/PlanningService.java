@@ -15,28 +15,151 @@ public class PlanningService {
     private final AffectationDao dao;
     private final EmployeRepository employes;
     private final Database db;
-    public PlanningService(AffectationDao dao, EmployeRepository employes, Database db) {
-        this.dao = dao; this.employes = employes; this.db = db;
+    private final JournalService journal;
+
+    public PlanningService(
+            AffectationDao dao,
+            EmployeRepository employes,
+            Database db,
+            JournalService journal) {
+
+        this.dao = dao;
+        this.employes = employes;
+        this.db = db;
+        this.journal = journal;
     }
-    public List<AffectationHoraire> periode(LocalDate debut, LocalDate fin, Long employeId) { return dao.periode(debut, fin, employeId); }
-    /** id = 0 pour une création. */
-    public AffectationHoraire enregistrer(long id, AffectationHoraire r) {
-        if (r.date() == null || r.heureDebut() == null || r.heureFin() == null || !r.heureFin().isAfter(r.heureDebut()))
-            throw new ValidationException("Date et heures valides obligatoires");
-        var a = new AffectationHoraire(id, r.employeId(), r.date(), r.heureDebut(), r.heureFin(), r.poste());
+
+    public List<AffectationHoraire> periode(
+            LocalDate debut,
+            LocalDate fin,
+            Long employeId) {
+
+        if (debut == null || fin == null
+                || fin.isBefore(debut)) {
+
+            throw new ValidationException(
+                    "Période invalide");
+        }
+
+        if (employeId != null && employeId <= 0) {
+
+            throw new ValidationException(
+                    "Identifiant employé invalide");
+        }
+
+        return dao.periode(debut, fin, employeId);
+    }
+
+    public AffectationHoraire enregistrer(
+            long id,
+            AffectationHoraire r,
+            long auteur) {
+
+        if (id < 0 || r.employeId() <= 0) {
+
+            throw new ValidationException(
+                    "Identifiant invalide");
+        }
+
+        if (r.date() == null
+                || r.heureDebut() == null
+                || r.heureFin() == null
+                || !r.heureFin().isAfter(r.heureDebut())) {
+
+            throw new ValidationException(
+                    "Date et heures valides obligatoires");
+        }
+
+        if (r.poste() == null || r.poste().isBlank()) {
+
+            throw new ValidationException(
+                    "Poste obligatoire");
+        }
+
+        if (r.poste().length() > 60) {
+
+            throw new ValidationException(
+                    "Poste : 60 caractères maximum");
+        }
+
+        var a = new AffectationHoraire(
+                id,
+                r.employeId(),
+                r.date(),
+                r.heureDebut(),
+                r.heureFin(),
+                r.poste());
+
         return db.inTransaction(() -> {
-            // Verrou sur l'employé : deux créations simultanées ne peuvent pas se chevaucher
-            if (!employes.lockById(a.employeId()).map(Employe::actif).orElse(false))
-                throw new BusinessException("Employé introuvable ou inactif");
-            if (id != 0 && dao.findById(id).isEmpty()) throw new NotFoundException("Affectation introuvable");
-            if (dao.periode(a.date(), a.date(), a.employeId()).stream().anyMatch(a::chevauche))
-                throw new BusinessException("Chevauchement avec une autre affectation");
+
+            if (!employes.lockById(a.employeId())
+                    .map(Employe::actif)
+                    .orElse(false)) {
+
+                throw new BusinessException(
+                        "Employé introuvable ou inactif");
+            }
+
+            if (id != 0 && dao.findById(id).isEmpty()) {
+
+                throw new NotFoundException(
+                        "Affectation introuvable");
+            }
+
+            if (dao.periode(
+                    a.date(),
+                    a.date(),
+                    a.employeId()).stream().anyMatch(a::chevauche)) {
+
+                throw new BusinessException(
+                        "Chevauchement avec une autre affectation");
+            }
+
             long cle = id;
-            if (id == 0) cle = dao.creer(a); else dao.modifier(a);
+
+            if (id == 0) {
+
+                cle = dao.creer(a);
+
+                journal.enregistrer(
+                        auteur,
+                        "PLANNING_CREE",
+                        "Affectation " + cle
+                                + " - Employé " + a.employeId());
+
+            } else {
+
+                dao.modifier(a);
+
+                journal.enregistrer(
+                        auteur,
+                        "PLANNING_MODIFIE",
+                        "Affectation " + cle
+                                + " - Employé " + a.employeId());
+            }
+
             return dao.findById(cle).orElseThrow();
         });
     }
-    public void supprimer(long id) {
-        if (!dao.deleteById(id)) throw new NotFoundException("Affectation introuvable");
+
+    public void supprimer(long id, long auteur) {
+
+        if (id <= 0) {
+            throw new ValidationException(
+                    "Identifiant invalide");
+        }
+
+        db.runInTransaction(() -> {
+
+            if (!dao.deleteById(id)) {
+                throw new NotFoundException(
+                        "Affectation introuvable");
+            }
+
+            journal.enregistrer(
+                    auteur,
+                    "PLANNING_SUPPRIME",
+                    "Affectation " + id);
+        });
     }
 }
