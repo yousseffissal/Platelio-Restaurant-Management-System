@@ -19,6 +19,8 @@ import com.restaurant.personnel.service.EmployeService;
 import com.restaurant.personnel.service.JournalService;
 import com.restaurant.personnel.service.PlanningService;
 
+import com.restaurant.core.AuthUserResolver;
+
 public class PersonnelModule implements Module {
     public void createServices(AppContext ctx) {
         Database db = ctx.database();
@@ -26,18 +28,27 @@ public class PersonnelModule implements Module {
         JournalService journal = new JournalService(new JournalDao(db));
         ctx.register(JournalService.class, journal);
         ctx.register(EmployeService.class, new EmployeService(employes, db, journal));
-        ctx.register(AuthService.class, new AuthService(employes, ctx.jwtService()));
+        AuthService auth = new AuthService(
+                employes,
+                ctx.jwtService());
+
+        ctx.register(AuthService.class, auth);
+        ctx.register(AuthUserResolver.class, auth);
         ctx.register(PlanningService.class, new PlanningService(new AffectationDao(db), employes, db));
         creerPremierResponsable(employes);
     }
+
     /** Seulement si la table est vide et que ADMIN_PASSWORD est défini. */
     private void creerPremierResponsable(EmployeDao dao) {
         String mdp = System.getenv("ADMIN_PASSWORD");
-        if (mdp == null || dao.compter(null) > 0) return;
-        var r = new EmployeRequest("ADMIN", "Admin", "Admin", null, "admin@restaurant.local", mdp, RoleEmploye.RESPONSABLE, false);
+        if (mdp == null || dao.compter(null) > 0)
+            return;
+        var r = new EmployeRequest("ADMIN", "Admin", "Admin", null, "admin@restaurant.local", mdp,
+                RoleEmploye.RESPONSABLE, false);
         r.validate(true);
         dao.creer(r, PasswordHasher.hash(mdp));
     }
+
     public void registerRoutes(AppContext ctx) {
         Router r = ctx.router();
         new AuthHandler(r, ctx.get(AuthService.class));

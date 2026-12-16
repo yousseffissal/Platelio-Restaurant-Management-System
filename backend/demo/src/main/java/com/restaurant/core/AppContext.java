@@ -4,7 +4,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class AppContext {
+
     private final Map<Class<?>, Object> services = new ConcurrentHashMap<>();
+
     private final Config config;
     private final Database database;
     private final EventBus eventBus = new EventBus();
@@ -13,9 +15,24 @@ public class AppContext {
     private final Router router;
 
     public AppContext(Config config) {
+
         this.config = config;
-        this.jwtService = new JwtService(config.get("jwt.secret"), config.getInt("jwt.duree.minutes"));
-        this.router = new Router(new AuthFilter(jwtService), new CorsFilter(config.get("cors.origin")));
+
+        this.jwtService = new JwtService(
+                config.get("jwt.secret"),
+                config.getInt("jwt.duree.minutes")
+        );
+
+        this.router = new Router(
+                new AuthFilter(
+                        jwtService,
+                        id -> get(AuthUserResolver.class).resolve(id)
+                ),
+                new CorsFilter(
+                        config.get("cors.origin")
+                )
+        );
+
         this.database = new Database(config);
     }
 
@@ -25,14 +42,21 @@ public class AppContext {
 
             throw new IllegalStateException(
                     "Service déjà enregistré : "
-                            + type.getSimpleName());
+                            + type.getSimpleName()
+            );
         }
     }
 
     public <T> T get(Class<T> type) {
+
         Object s = services.get(type);
-        if (s == null)
-            throw new IllegalStateException("Service non enregistré : " + type.getSimpleName());
+
+        if (s == null) {
+            throw new IllegalStateException(
+                    "Service non enregistré : " + type.getSimpleName()
+            );
+        }
+
         return type.cast(s);
     }
 
