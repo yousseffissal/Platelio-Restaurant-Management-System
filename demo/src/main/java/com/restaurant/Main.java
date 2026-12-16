@@ -2,17 +2,21 @@ package com.restaurant;
 
 import com.restaurant.core.*;
 import com.restaurant.core.Module;
-import com.restaurant.demo.DemoModule;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.concurrent.Executors;
 
+import com.restaurant.demo.DemoModule;
+import com.restaurant.personnel.PersonnelModule;
+
 public class Main {
     public static void main(String[] args) throws Exception {
         AppContext ctx = new AppContext(Config.load());
         // Ajouter ici : new PersonnelModule(), new CatalogueModule(), ...
-        List<Module> modules = List.of(new DemoModule());
+        List<Module> modules = List.of(
+                new DemoModule(),
+                new PersonnelModule());
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 
