@@ -20,7 +20,9 @@ public class EmployeService {
         this.repo = repo; this.db = db; this.journal = journal;
     }
     public Employe getById(long id) { return repo.findById(id).orElseThrow(() -> new NotFoundException("Employé introuvable")); }
+
     public List<Employe> listerLivreursDisponibles() { return repo.livreursDisponibles(); }
+    
     public PageResult<EmployeDto> lister(RoleEmploye role, int page, int taille) {
         var liste = repo.lister(role, taille, (page - 1) * taille).stream().map(EmployeDto::from).toList();
         return new PageResult<>(liste, page, taille, repo.compter(role));

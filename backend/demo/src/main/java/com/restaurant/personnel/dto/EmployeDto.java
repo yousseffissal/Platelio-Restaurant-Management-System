@@ -9,3 +9,8 @@ public record EmployeDto(long id, String matricule, String nom, String prenom, S
         return new EmployeDto(e.id(), e.matricule(), e.nom(), e.prenom(), e.telephone(), e.email(), e.role(), e.actif(), e.disponibleLivraison());
     }
 }
+
+
+
+
+

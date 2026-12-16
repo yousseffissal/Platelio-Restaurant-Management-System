@@ -6,6 +6,7 @@ import com.restaurant.personnel.dto.LoginRequest;
 import com.restaurant.personnel.service.AuthService;
 
 public class AuthHandler {
+    //login 
     public AuthHandler(Router r, AuthService service) {
         r.post("/api/auth/login", Role.PUBLIC, c -> {
             LoginRequest req = c.body(LoginRequest.class);
