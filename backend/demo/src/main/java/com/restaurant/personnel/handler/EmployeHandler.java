@@ -5,17 +5,18 @@ import com.restaurant.core.Router;
 import com.restaurant.core.exception.ValidationException;
 import com.restaurant.personnel.dto.EmployeDto;
 import com.restaurant.personnel.dto.EmployeRequest;
+import com.restaurant.personnel.handler.EmployeHandler.Activation;
 import com.restaurant.personnel.model.RoleEmploye;
 import com.restaurant.personnel.service.EmployeService;
-import com.restaurant.personnel.service.JournalService;
-import java.time.LocalDate;
-import java.util.Map;
 
 public class EmployeHandler {
+    
     record Activation(Boolean actif) {
     }
 
-    public EmployeHandler(Router r, EmployeService service, JournalService journal) {
+    public EmployeHandler(
+            Router r,
+            EmployeService service) {
         Role resp = Role.RESPONSABLE;
         r.get("/api/employes", resp, c -> {
             RoleEmploye role = null;
@@ -47,11 +48,6 @@ public class EmployeHandler {
             if (a.actif() == null)
                 throw new ValidationException("Champ actif obligatoire");
             c.json(EmployeDto.from(service.activer(c.pathLong("id"), a.actif(), c.currentUser().id())));
-        });
-        // Commandes et livraisons seront ajoutées quand ces modules existeront
-        r.get("/api/employes/{id}/activite", resp, c -> {
-            long id = service.getById(c.pathLong("id")).id();
-            c.json(Map.of("dernieresOperations", journal.chercher(id, LocalDate.now().minusDays(30), LocalDate.now())));
         });
     }
 }

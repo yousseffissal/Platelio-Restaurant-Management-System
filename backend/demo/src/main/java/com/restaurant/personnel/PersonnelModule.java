@@ -52,7 +52,7 @@ public class PersonnelModule implements Module {
     public void registerRoutes(AppContext ctx) {
         Router r = ctx.router();
         new AuthHandler(r, ctx.get(AuthService.class));
-        new EmployeHandler(r, ctx.get(EmployeService.class), ctx.get(JournalService.class));
+        new EmployeHandler(r, ctx.get(EmployeService.class));
         new PlanningHandler(r, ctx.get(PlanningService.class));
         new JournalHandler(r, ctx.get(JournalService.class));
     }
