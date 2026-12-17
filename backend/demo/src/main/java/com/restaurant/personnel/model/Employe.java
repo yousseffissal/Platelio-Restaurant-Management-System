@@ -7,3 +7,6 @@ public record Employe(long id, String matricule, String nom, String prenom, Stri
     public boolean authentifier(String clair) { return actif && PasswordHasher.matches(clair, motDePasse); }
     public boolean aPermission(Permission p) { return role.permissions().contains(p); }
 }
+
+
+

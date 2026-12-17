@@ -6,7 +6,7 @@ import java.io.*;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-
+//class permet de traiter la requete , extraire les argument depuis url 
 public class Context {
     private final HttpExchange ex;
     private final Map<String, String> pathParams = new HashMap<>();
@@ -45,12 +45,12 @@ public class Context {
     }
     public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
     public Context status(int code) { status = code; return this; }
-
+    //adapter la format d un objt java to json et renvoi la reponse
     public void json(Object value) throws IOException {
         byte[] bytes = JsonUtil.GSON.toJson(value).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         sent = true;
-        ex.sendResponseHeaders(status, bytes.length);
+        ex.sendResponseHeaders(status, bytes.length);   
         ex.getResponseBody().write(bytes);
     }
     public void noContent() throws IOException { sent = true; ex.sendResponseHeaders(204, -1); }
