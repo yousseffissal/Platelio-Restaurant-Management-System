@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import com.restaurant.demo.DemoModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.commande.CommandeModule;
+import com.restaurant.cuisine.CuisineModule;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -18,7 +19,8 @@ public class Main {
         List<Module> modules = List.of(
                 new DemoModule(),
                 new PersonnelModule(),
-                new CommandeModule());
+                new CommandeModule(),
+                new CuisineModule());
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 
