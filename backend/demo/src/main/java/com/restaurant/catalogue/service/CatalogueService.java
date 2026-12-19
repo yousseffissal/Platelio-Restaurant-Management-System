@@ -1,6 +1,7 @@
 package com.restaurant.catalogue.service;
 
 import com.restaurant.catalogue.dao.ProduitRepository;
+import com.restaurant.catalogue.media.PolitiqueImageProduit;
 import com.restaurant.catalogue.dto.ProduitRequest;
 import com.restaurant.catalogue.model.CategorieProduit;
 import com.restaurant.catalogue.model.Produit;
@@ -65,6 +66,7 @@ public class CatalogueService {
     public Produit creer(ProduitRequest request, long auteurId) {
         return db.inTransaction(() -> {
             Produit produit = request.versProduit(0, categories.resoudre(request.categorieId(), request.categorie()));
+            PolitiqueImageProduit.verifierCreation(produit.imageUrl());
             long id = produits.creer(produit);
             journal.enregistrer(auteurId, "PRODUIT_CREE", "Produit " + id + " — " + produit.nom());
             return getAdministration(id);
@@ -79,6 +81,7 @@ public class CatalogueService {
             Long cible = request.categorieId() == null && request.categorie() == avant.categorie()
                     ? Long.valueOf(avant.categorieId()) : request.categorieId();
             Produit produit = request.versProduit(id, categories.resoudre(cible, request.categorie()));
+            produit = produit.avecImage(PolitiqueImageProduit.imagePourModification(avant.imageUrl(), produit.imageUrl()));
             if (!avant.equals(produit)) {
                 produits.modifier(produit);
                 journal.enregistrer(auteurId, "PRODUIT_MODIFIE",

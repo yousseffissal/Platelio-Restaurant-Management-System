@@ -13,4 +13,5 @@ public interface ProduitRepository {
     long creer(Produit produit);
     void modifier(Produit produit);
     void changerDisponibilite(long id, boolean disponible);
+    void changerImage(long id, String imageUrl);
 }

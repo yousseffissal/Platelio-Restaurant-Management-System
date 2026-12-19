@@ -97,12 +97,17 @@ const ENDPOINTS = {
         ACTIVATION: (id) => `${API}/categories/${id}/activation`,
     },
 
+    MEDIA: {
+        PRODUCT_IMAGE_PREFIX: "/uploads/produits/",
+    },
+
     PRODUITS: {
         GET_ALL: `${API}/produits`,
         GET_ONE: (id) => `${API}/produits/${id}`,
         CREATE: `${API}/produits`,
         UPDATE: (id) => `${API}/produits/${id}`,
         DISPONIBILITE: (id) => `${API}/produits/${id}/disponibilite`,
+        IMAGE: (id) => `${API}/produits/${id}/image`,
     },
 
     // Nouveaux modules.

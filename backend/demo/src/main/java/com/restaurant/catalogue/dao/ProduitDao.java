@@ -95,4 +95,7 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     @Override public void changerDisponibilite(long id, boolean disponible) {
         update("UPDATE produit SET disponible_manuellement = ? WHERE id = ?", disponible, id);
     }
+    @Override public void changerImage(long id, String imageUrl) {
+        update("UPDATE produit SET image_url = ? WHERE id = ?", imageUrl, id);
+    }
 }

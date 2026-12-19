@@ -20,4 +20,9 @@ public record Produit(
         // Ce champ exposé au frontend est toujours dérivé, jamais choisi par le navigateur.
         disponible = disponibleManuellement && categorieActive;
     }
+
+    public Produit avecImage(String image) {
+        return new Produit(id, nom, description, prixUnitaire, categorie, disponibleManuellement,
+                tempsPreparationEstimeMin, image, categorieId, categorieNom, categorieActive, disponible);
+    }
 }

@@ -1,6 +1,7 @@
 package com.restaurant.core;
 
 import com.restaurant.core.exception.ValidationException;
+import com.restaurant.core.exception.PayloadTooLargeException;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
 import java.net.URLDecoder;
@@ -44,6 +45,35 @@ public class Context {
         if (value == null) throw new ValidationException("Corps de requête vide");
         return value;
     }
+    /** Lecture bornée pour les requêtes binaires/multipart, sans changer body(JSON). */
+    public byte[] rawBody(int maxBytes) throws IOException {
+        if (maxBytes <= 0 || maxBytes == Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Limite de corps invalide");
+        String length = header("Content-Length");
+        if (length != null) {
+            try {
+                long declared = Long.parseLong(length);
+                if (declared < 0) throw new NumberFormatException();
+                if (declared > maxBytes) throw new PayloadTooLargeException("Corps de requête trop volumineux");
+            } catch (NumberFormatException e) {
+                throw new ValidationException("Content-Length invalide");
+            }
+        }
+        byte[] data = ex.getRequestBody().readNBytes(maxBytes + 1);
+        if (data.length > maxBytes)
+            throw new PayloadTooLargeException("Corps de requête trop volumineux");
+        return data;
+    }
+
+    /** Réponse binaire avec un type déterminé par le serveur. */
+    public void binary(byte[] bytes, String contentType) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", contentType);
+        ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        sent = true;
+        ex.sendResponseHeaders(status, bytes.length);
+        ex.getResponseBody().write(bytes);
+    }
+
     public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
     /** Empêche la mise en cache des réponses contenant un jeton ou un profil privé. */
     public Context noStore() {

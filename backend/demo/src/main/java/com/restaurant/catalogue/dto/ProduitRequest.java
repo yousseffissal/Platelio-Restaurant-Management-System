@@ -1,6 +1,7 @@
 package com.restaurant.catalogue.dto;
 
 import com.restaurant.catalogue.model.CategorieProduit;
+import com.restaurant.catalogue.media.ProduitImageStorage;
 import com.restaurant.catalogue.model.CategorieCatalogue;
 import com.restaurant.catalogue.model.Produit;
 import com.restaurant.core.exception.ValidationException;
@@ -61,7 +62,7 @@ public record ProduitRequest(
         if (image.length() > 500)
             throw new ValidationException("Image : 500 caractères maximum");
 
-        if (IMAGE_LOCALE.matcher(image).matches()) return image;
+        if (IMAGE_LOCALE.matcher(image).matches() || ProduitImageStorage.estUrlGeree(image)) return image;
 
         try {
             URI uri = URI.create(image);
@@ -72,6 +73,6 @@ public record ProduitRequest(
         } catch (IllegalArgumentException ignored) {
             // L'erreur métier ci-dessous est volontairement commune.
         }
-        throw new ValidationException("Image : URL HTTPS ou chemin /images/produits/... attendu");
+        throw new ValidationException("Image : URL HTTPS, chemin frontal ou image gérée valide attendu");
     }
 }
