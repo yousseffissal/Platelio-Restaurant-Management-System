@@ -1,5 +1,6 @@
 package com.restaurant.commande.service;
 
+import com.restaurant.catalogue.service.CatalogueService;
 import com.restaurant.commande.dao.CommandeDao;
 import com.restaurant.commande.dao.HistoriqueCommandeDao;
 import com.restaurant.commande.dao.LigneCommandeDao;
@@ -23,6 +24,7 @@ import com.restaurant.core.exception.ValidationException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -35,19 +37,22 @@ public class CommandeService {
     private final HistoriqueCommandeDao historique;
     private final Database db;
     private final EventBus eventBus;
+    private final CatalogueService catalogue;
 
     public CommandeService(
             CommandeDao commandes,
             LigneCommandeDao lignes,
             HistoriqueCommandeDao historique,
             Database db,
-            EventBus eventBus
+            EventBus eventBus,
+            CatalogueService catalogue
     ) {
         this.commandes = commandes;
         this.lignes = lignes;
         this.historique = historique;
         this.db = db;
         this.eventBus = eventBus;
+        this.catalogue = catalogue;
     }
 
     public CommandeDetailDto getById(long id) {
@@ -139,25 +144,12 @@ public class CommandeService {
         return changerStatut(id, req, employeId);
     }
 
-    /** Le prix envoyé par le frontend doit correspondre au prix catalogue. */
+    /** Verrouille chaque produit via Catalogue, en ordre stable, jusqu'au commit. */
     private void verifierProduits(CommandeRequest r) {
-        db.withConnection(c -> {
-            try (var ps = c.prepareStatement(
-                    "SELECT prix_unitaire, disponible_manuellement FROM produit WHERE id = ?")) {
-                for (LigneCommandeRequest ligne : r.lignes()) {
-                    ps.setLong(1, ligne.produitId());
-                    try (var rs = ps.executeQuery()) {
-                        if (!rs.next())
-                            throw new ValidationException("Produit introuvable : " + ligne.produitId());
-                        if (!rs.getBoolean("disponible_manuellement"))
-                            throw new BusinessException("Produit indisponible : " + ligne.produitId());
-                        if (rs.getBigDecimal("prix_unitaire").compareTo(ligne.prixUnitaireApplique()) != 0)
-                            throw new BusinessException("Prix du produit modifié : " + ligne.produitId());
-                    }
-                }
-            }
-            return null;
-        });
+        r.lignes().stream()
+                .sorted(Comparator.comparing(LigneCommandeRequest::produitId))
+                .forEach(ligne -> catalogue.verifierPourCommande(
+                        ligne.produitId(), ligne.prixUnitaireApplique()));
     }
 
     private static BigDecimal calculerTotal(CommandeRequest r) {

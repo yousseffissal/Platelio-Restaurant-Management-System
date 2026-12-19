@@ -1,0 +1,69 @@
+package com.restaurant.catalogue.dto;
+
+import com.restaurant.catalogue.model.CategorieProduit;
+import com.restaurant.catalogue.model.Produit;
+import com.restaurant.core.exception.ValidationException;
+import java.math.BigDecimal;
+import java.net.URI;
+import java.util.regex.Pattern;
+
+public record ProduitRequest(
+        String nom,
+        String description,
+        BigDecimal prixUnitaire,
+        CategorieProduit categorie,
+        Boolean disponibleManuellement,
+        Integer tempsPreparationEstimeMin,
+        String imageUrl
+) {
+    private static final BigDecimal PRIX_MAX = new BigDecimal("99999999.99");
+    private static final Pattern IMAGE_LOCALE = Pattern.compile(
+            "/images/produits/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:jpe?g|png|webp|avif)",
+            Pattern.CASE_INSENSITIVE);
+
+    public Produit versProduit(long id) {
+        if (id < 0) throw new ValidationException("Identifiant produit invalide");
+        if (nom == null || nom.isBlank() || nom.strip().length() > 120)
+            throw new ValidationException("Nom obligatoire : 120 caractères maximum");
+        if (description != null && description.length() > 4000)
+            throw new ValidationException("Description : 4000 caractères maximum");
+        if (prixUnitaire == null || prixUnitaire.signum() < 0
+                || prixUnitaire.compareTo(PRIX_MAX) > 0
+                || prixUnitaire.stripTrailingZeros().scale() > 2)
+            throw new ValidationException("Prix invalide : entre 0 et 99999999.99, deux décimales maximum");
+        if (categorie == null) throw new ValidationException("Catégorie obligatoire ou invalide");
+        if (disponibleManuellement == null)
+            throw new ValidationException("Disponibilité obligatoire");
+        if (tempsPreparationEstimeMin == null || tempsPreparationEstimeMin < 0
+                || tempsPreparationEstimeMin > 1440)
+            throw new ValidationException("Temps de préparation : 0 à 1440 minutes");
+
+        return new Produit(id, nom.strip(), texteFacultatif(description),
+                prixUnitaire.stripTrailingZeros().setScale(2), categorie,
+                disponibleManuellement, tempsPreparationEstimeMin, imageValide(imageUrl));
+    }
+
+    private static String texteFacultatif(String valeur) {
+        return valeur == null || valeur.isBlank() ? null : valeur.strip();
+    }
+
+    private static String imageValide(String valeur) {
+        String image = texteFacultatif(valeur);
+        if (image == null) return null;
+        if (image.length() > 500)
+            throw new ValidationException("Image : 500 caractères maximum");
+
+        if (IMAGE_LOCALE.matcher(image).matches()) return image;
+
+        try {
+            URI uri = URI.create(image);
+            if ("https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
+                    && uri.getUserInfo() == null && uri.getFragment() == null) {
+                return image;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // L'erreur métier ci-dessous est volontairement commune.
+        }
+        throw new ValidationException("Image : URL HTTPS ou chemin /images/produits/... attendu");
+    }
+}

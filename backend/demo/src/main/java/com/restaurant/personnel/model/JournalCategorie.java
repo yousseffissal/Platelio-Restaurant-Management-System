@@ -7,7 +7,8 @@ public enum JournalCategorie {
     TOUTES(null),
     AUTHENTIFICATION("SESSION!_%"),
     PERSONNEL("EMPLOYE!_%"),
-    PLANNING("PLANNING!_%");
+    PLANNING("PLANNING!_%"),
+    CATALOGUE("PRODUIT!_%");
 
     private final String motifSql;
 

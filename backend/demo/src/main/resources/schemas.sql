@@ -158,6 +158,7 @@ CREATE TABLE produit (
     categorie                   VARCHAR(20)   NOT NULL,     -- CategorieProduit
     disponible_manuellement     BOOLEAN       NOT NULL DEFAULT TRUE,
     temps_preparation_estime_min INT          NOT NULL DEFAULT 0,
+    image_url                   VARCHAR(500),
     CONSTRAINT ck_produit_prix CHECK (prix_unitaire >= 0),
     CONSTRAINT ck_produit_categorie CHECK (categorie IN
         ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),

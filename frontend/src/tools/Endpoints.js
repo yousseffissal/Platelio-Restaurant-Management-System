@@ -82,6 +82,20 @@ const ENDPOINTS = {
         TABLE: (id) => `${API}/reservations/${id}/table`,
     },
 
+    CATALOGUE: {
+        CATEGORIES: `${API}/catalogue/categories`,
+        GET_ALL: `${API}/catalogue/produits`,
+        GET_ONE: (id) => `${API}/catalogue/produits/${id}`,
+    },
+
+    PRODUITS: {
+        GET_ALL: `${API}/produits`,
+        GET_ONE: (id) => `${API}/produits/${id}`,
+        CREATE: `${API}/produits`,
+        UPDATE: (id) => `${API}/produits/${id}`,
+        DISPONIBILITE: (id) => `${API}/produits/${id}/disponibilite`,
+    },
+
     // Nouveaux modules.
     COMMANDES: {
         GET_ALL: `${API}/commandes`,

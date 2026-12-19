@@ -1,5 +1,6 @@
 package com.restaurant.commande;
 
+import com.restaurant.catalogue.service.CatalogueService;
 import com.restaurant.commande.dao.CommandeDao;
 import com.restaurant.commande.dao.HistoriqueCommandeDao;
 import com.restaurant.commande.dao.LigneCommandeDao;
@@ -18,7 +19,8 @@ public class CommandeModule implements Module {
                 new LigneCommandeDao(db),
                 new HistoriqueCommandeDao(db),
                 db,
-                ctx.eventBus()
+                ctx.eventBus(),
+                ctx.get(CatalogueService.class)
         ));
     }
 

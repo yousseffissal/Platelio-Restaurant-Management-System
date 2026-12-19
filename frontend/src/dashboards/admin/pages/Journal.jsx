@@ -56,6 +56,7 @@ export default function Journal() {
             <option value="AUTHENTIFICATION">Authentification</option>
             <option value="PERSONNEL">Personnel</option>
             <option value="PLANNING">Planning</option>
+            <option value="CATALOGUE">Catalogue</option>
           </select></Field>
           <Field label="Du"><input className={inputStyle} type="date" required value={filters.debut} onChange={(e) => change("debut", e.target.value)} /></Field>
           <Field label="Au"><input className={inputStyle} type="date" required value={filters.fin} onChange={(e) => change("fin", e.target.value)} /></Field>
