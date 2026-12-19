@@ -45,6 +45,11 @@ public class Context {
         return value;
     }
     public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
+    /** Empêche la mise en cache des réponses contenant un jeton ou un profil privé. */
+    public Context noStore() {
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        return this;
+    }
     public Context status(int code) { status = code; return this; }
     //adapter la format d un objt java to json et renvoi la reponse
     public void json(Object value) throws IOException {

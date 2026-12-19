@@ -15,6 +15,14 @@ const ENDPOINTS = {
         REVOKE_SESSION: (id) => `${API}/auth/sessions/${id}`,
     },
 
+    // Authentification du portail client (indépendante de AUTH).
+    CLIENT_AUTH: {
+        REGISTER: `${API}/client/auth/register`,
+        LOGIN: `${API}/client/auth/login`,
+        ME: `${API}/client/auth/me`,
+        LOGOUT: `${API}/client/auth/logout`,
+    },
+
     EMPLOYES: {
         GET_ALL: `${API}/employes`,
 

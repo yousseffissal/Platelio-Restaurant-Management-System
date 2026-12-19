@@ -279,3 +279,101 @@ Vérifier également le login, logout et la page /admin/sessions. Les sessions P
 
 Validation faite dans l'environnement de préparation : contrôle de compilation Java (niveau source/target 17, JDK 21, signatures de dépendances externes simulées), enregistrement de 34 routes (18 nouvelles + 16 existantes, sans collisions) et vérification des 5 enums contre les CHECK SQL. Le test Maven/MySQL réel reste à exécuter localement ; les tests Postman fournis n'ont pas été envoyés à votre serveur.
 
+# Platelio — étape 1 du portail client
+
+## Installation (branche youssef après intégration des modules)
+
+1. Copier les fichiers de cette archive à la racine de `Platelio`, en conservant leur arborescence.
+2. Démarrer MySQL dans XAMPP. Dans phpMyAdmin, importer uniquement
+   `backend/demo/src/main/resources/migrations/002_client_auth.sql`.
+   **Ne pas importer `schemas.sql` dans une base existante : il contient DROP DATABASE.**
+   Si la migration 001 des sessions employé n'a pas encore été appliquée, l'appliquer avant la 002.
+3. Dans PowerShell, à la racine du projet :
+
+   ```powershell
+   cd backend/demo
+   mvn clean test
+   mvn compile exec:java
+   ```
+
+   Les propriétés de connexion et JWT existantes sont conservées. Le fichier
+   `Main.java` n'est pas modifié : le module `ClientModule` y est déjà enregistré.
+
+## API
+
+| Méthode | Route | Accès | Résultat |
+|---|---|---|---|
+| POST | /api/client/auth/register | Public | 201, profil |
+| POST | /api/client/auth/login | Public | 200, token + profil |
+| GET | /api/client/auth/me | CLIENT | 200, profil |
+| POST | /api/client/auth/logout | CLIENT | 204 |
+
+Inscription : JSON avec `nom`, `prenom`, `telephone`, `email`, `adresse`, `motDePasse`.
+Le téléphone et l'adresse sont facultatifs. L'email est normalisé et obligatoire.
+Mot de passe : 15 caractères minimum à l'inscription, 72 octets UTF-8 maximum (BCrypt).
+
+Connexion : JSON `{"email":"...","motDePasse":"..."}`.
+Le JSON de retour contient `token` et `profil`. Pour les routes privées,
+envoyer `Authorization: Bearer <token>`.
+Les routes historiques `/api/auth/*` et `/api/clients` restent réservées aux employés
+(sauf le login employé, public).
+
+## Données et flux
+
+- `client` : fiche métier, utilisée aussi par Salle, Commande et Livraison.
+- `compte_client` : compte web. Sa clé primaire `id` référence `client.id`.
+  L'inscription crée la fiche et son compte dans une même transaction ; l'email
+  de connexion est indépendant de l'email de contact modifiable par le personnel.
+  Une fiche client existante n'est jamais activée automatiquement via son email :
+  une procédure de vérification d'identité sera nécessaire.
+- `session_client` : sessions JWT de chaque compte client, avec JTI, dates UTC
+  d'émission, expiration et révocation. Aucun JWT complet ni mot de passe en clair
+  n'est stocké dans les nouvelles tables. Les sessions employé restent distinctes.
+- Le Core vérifie le JWT, la session et le compte dans le domaine d'identité
+  approprié ; `Role.TOUS` reste limité aux employés. Un compte client doit
+  avoir le rôle explicitement autorisé `CLIENT` pour accéder à une route privée.
+- La durée du JWT utilise la configuration existante `jwt.duree.minutes`.
+  Deux connexions créent deux sessions ; une déconnexion révoque uniquement
+  la session du jeton présenté. Les sessions expirées ou révoquées de plus de
+  30 jours sont purgées périodiquement.
+
+## Postman
+
+Importer `postman/Platelio_Client_Auth.postman_collection.json`.
+Dans les variables de la collection, renseigner `adminMotDePasse` avec le mot de
+passe de test local (ajuster `adminIdentifiant` si nécessaire). Ne pas partager
+ni exporter les valeurs des secrets ou des jetons. Tester les 19 requêtes dans
+l'ordre sur une base de développement : le scénario crée une fiche client de
+test (aucun effacement). L'email et le mot de passe du test sont générés par
+la requête d'inscription ; les tokens sont enregistrés automatiquement.
+
+Contrôler notamment : 409 pour inscription en double, 401 pour absence de jeton
+ou session révoquée, 403 pour accès croisé client/employé, et 200 pour la
+deuxième session restée active après la déconnexion de la première.
+
+## Limites et suite
+
+Le portail React n'est pas encore créé. Les URLs sont centralisées dans
+`frontend/src/tools/Endpoints.js` (`CLIENT_AUTH`). Aucun rôle CLIENT n'est
+ajouté au personnel. Le futur portail utilisera son propre contexte d'authentification
+et des routes client ne prenant pas un identifiant client fourni par le navigateur.
+
+Étape de développement locale : pas encore de confirmation d'email, activation
+sécurisée des anciennes fiches, récupération de mot de passe, ni protection
+anti-abus complète (limitation des tentatives et des inscriptions).
+Ces fonctions et HTTPS seront nécessaires avant une mise en ligne publique.
+Le choix de conserver BCrypt reprend le PasswordHasher du projet, sans changement
+de la sécurité des employés. Cette étape ne crée pas encore le catalogue ou
+la commande en ligne.
+
+Références de sécurité :
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+
+## Commit
+
+```powershell
+git add backend/demo/src/main/java/com/restaurant/core backend/demo/src/main/java/com/restaurant/client backend/demo/src/main/resources/schemas.sql backend/demo/src/main/resources/migrations/002_client_auth.sql backend/demo/src/test/java/com/restaurant frontend/src/tools/Endpoints.js postman/Platelio_Client_Auth.postman_collection.json README_CLIENT_AUTH.md
+git commit -m "feat(client): add customer authentication and isolated JWT sessions"
+```
+
