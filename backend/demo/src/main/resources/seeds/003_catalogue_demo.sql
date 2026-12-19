@@ -1,11 +1,11 @@
 -- Données fictives optionnelles pour une base de développement.
--- Ne supprime ni ne modifie les produits existants. Importer après la migration 003.
+-- Ne supprime ni ne modifie les produits existants. Importer après les migrations 003 et 004.
 USE restaurant_db;
 
 INSERT INTO produit
-    (nom, description, prix_unitaire, categorie, disponible_manuellement,
+    (nom, description, prix_unitaire, categorie, categorie_id, disponible_manuellement,
      temps_preparation_estime_min, image_url)
-SELECT d.nom, d.description, d.prix, d.categorie, TRUE, d.preparation, NULL
+SELECT d.nom, d.description, d.prix, d.categorie, c.id, TRUE, d.preparation, NULL
 FROM (
     SELECT 'Salade marocaine' AS nom, 'Tomates, concombre, oignons et persil' AS description,
         25.00 AS prix, 'ENTREE' AS categorie, 8 AS preparation
@@ -29,4 +29,5 @@ FROM (
     UNION ALL SELECT 'Citronnade maison', 'Citron, menthe et eau fraîche', 25.00, 'BOISSON', 5
     UNION ALL SELECT 'Café espresso', 'Café court', 14.00, 'BOISSON', 3
 ) AS d
+JOIN categorie_produit c ON c.code_base = d.categorie
 WHERE NOT EXISTS (SELECT 1 FROM produit p WHERE p.nom = d.nom);

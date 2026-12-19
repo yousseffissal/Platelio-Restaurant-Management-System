@@ -1,6 +1,7 @@
 package com.restaurant.catalogue.dto;
 
 import com.restaurant.catalogue.model.CategorieProduit;
+import com.restaurant.catalogue.model.CategorieCatalogue;
 import com.restaurant.catalogue.model.Produit;
 import com.restaurant.core.exception.ValidationException;
 import java.math.BigDecimal;
@@ -14,14 +15,15 @@ public record ProduitRequest(
         CategorieProduit categorie,
         Boolean disponibleManuellement,
         Integer tempsPreparationEstimeMin,
-        String imageUrl
+        String imageUrl,
+        Long categorieId
 ) {
     private static final BigDecimal PRIX_MAX = new BigDecimal("99999999.99");
     private static final Pattern IMAGE_LOCALE = Pattern.compile(
             "/images/produits/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:jpe?g|png|webp|avif)",
             Pattern.CASE_INSENSITIVE);
 
-    public Produit versProduit(long id) {
+    public Produit versProduit(long id, CategorieCatalogue classe) {
         if (id < 0) throw new ValidationException("Identifiant produit invalide");
         if (nom == null || nom.isBlank() || nom.strip().length() > 120)
             throw new ValidationException("Nom obligatoire : 120 caractères maximum");
@@ -31,7 +33,12 @@ public record ProduitRequest(
                 || prixUnitaire.compareTo(PRIX_MAX) > 0
                 || prixUnitaire.stripTrailingZeros().scale() > 2)
             throw new ValidationException("Prix invalide : entre 0 et 99999999.99, deux décimales maximum");
-        if (categorie == null) throw new ValidationException("Catégorie obligatoire ou invalide");
+        if (classe == null || classe.id() <= 0 || classe.type() == null)
+            throw new ValidationException("Catégorie obligatoire ou invalide");
+        if (categorieId != null && categorieId.longValue() != classe.id())
+            throw new ValidationException("Identifiant catégorie incohérent");
+        if (categorie != null && categorie != classe.type())
+            throw new ValidationException("Le type ne correspond pas à la catégorie");
         if (disponibleManuellement == null)
             throw new ValidationException("Disponibilité obligatoire");
         if (tempsPreparationEstimeMin == null || tempsPreparationEstimeMin < 0
@@ -39,8 +46,9 @@ public record ProduitRequest(
             throw new ValidationException("Temps de préparation : 0 à 1440 minutes");
 
         return new Produit(id, nom.strip(), texteFacultatif(description),
-                prixUnitaire.stripTrailingZeros().setScale(2), categorie,
-                disponibleManuellement, tempsPreparationEstimeMin, imageValide(imageUrl));
+                prixUnitaire.stripTrailingZeros().setScale(2), classe.type(),
+                disponibleManuellement, tempsPreparationEstimeMin, imageValide(imageUrl),
+                classe.id(), classe.nom(), classe.actif(), disponibleManuellement && classe.actif());
     }
 
     private static String texteFacultatif(String valeur) {

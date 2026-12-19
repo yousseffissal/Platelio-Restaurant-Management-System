@@ -13,10 +13,8 @@ public class CatalogueHandler {
 
     public CatalogueHandler(Router r, CatalogueService catalogue) {
         // Le catalogue public ne renvoie jamais de produit indisponible, même avec un JWT.
-        r.get("/api/catalogue/categories", Role.PUBLIC, c -> c.json(CategorieProduit.values()));
-
         r.get("/api/catalogue/produits", Role.PUBLIC, c -> c.json(catalogue.listerPublic(
-                c.queryParam("q"), categorie(c.queryParam("categorie")),
+                c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),
                 entier(c.queryParam("page"), 1, "page"),
                 entier(c.queryParam("taille"), 20, "taille"))));
 
@@ -25,7 +23,7 @@ public class CatalogueHandler {
 
         // Administration : le rôle RESPONSABLE garde l'accès à tous les produits.
         r.get("/api/produits", Role.RESPONSABLE, c -> c.json(catalogue.listerAdministration(
-                c.queryParam("q"), categorie(c.queryParam("categorie")),
+                c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),
                 booleen(c.queryParam("disponible")),
                 entier(c.queryParam("page"), 1, "page"),
                 entier(c.queryParam("taille"), 20, "taille"))));
@@ -50,6 +48,17 @@ public class CatalogueHandler {
             return CategorieProduit.valueOf(raw.strip().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new ValidationException("Catégorie de produit invalide");
+        }
+    }
+
+    private static Long identifiant(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        try {
+            long id = Long.parseLong(raw.strip());
+            if (id <= 0) throw new NumberFormatException();
+            return id;
+        } catch (NumberFormatException e) {
+            throw new ValidationException("categorieId invalide");
         }
     }
 

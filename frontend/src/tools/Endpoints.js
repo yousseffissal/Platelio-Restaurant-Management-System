@@ -83,9 +83,18 @@ const ENDPOINTS = {
     },
 
     CATALOGUE: {
+        TYPES: `${API}/catalogue/types`,
         CATEGORIES: `${API}/catalogue/categories`,
         GET_ALL: `${API}/catalogue/produits`,
         GET_ONE: (id) => `${API}/catalogue/produits/${id}`,
+    },
+
+    CATEGORIES: {
+        GET_ALL: `${API}/categories`,
+        GET_ONE: (id) => `${API}/categories/${id}`,
+        CREATE: `${API}/categories`,
+        UPDATE: (id) => `${API}/categories/${id}`,
+        ACTIVATION: (id) => `${API}/categories/${id}/activation`,
     },
 
     PRODUITS: {

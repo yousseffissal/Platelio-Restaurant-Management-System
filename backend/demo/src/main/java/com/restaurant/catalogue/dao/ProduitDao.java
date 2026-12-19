@@ -5,14 +5,19 @@ import com.restaurant.catalogue.model.Produit;
 import com.restaurant.core.Database;
 import com.restaurant.core.GenericDao;
 import com.restaurant.core.PageResult;
+import java.util.List;
 import java.util.Optional;
 
 public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepository {
-
+    private static final String JOINTURE = """
+            FROM produit p JOIN categorie_produit c ON c.id = p.categorie_id AND c.type = p.categorie
+            """;
+    private static final String SELECT = "SELECT p.*, c.nom AS categorie_nom, c.actif AS categorie_active " + JOINTURE;
     private static final String FILTRES = """
-            WHERE (? IS NULL OR categorie = ?)
-              AND (? IS NULL OR disponible_manuellement = ?)
-              AND (? IS NULL OR nom LIKE ? ESCAPE '!' OR description LIKE ? ESCAPE '!')
+            WHERE (? IS NULL OR p.categorie = ?)
+              AND (? IS NULL OR p.categorie_id = ?)
+              AND (? IS NULL OR (p.disponible_manuellement AND c.actif) = ?)
+              AND (? IS NULL OR p.nom LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')
             """;
 
     public ProduitDao(Database db) {
@@ -22,36 +27,44 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
                 CategorieProduit.valueOf(rs.getString("categorie")),
                 rs.getBoolean("disponible_manuellement"),
                 rs.getInt("temps_preparation_estime_min"),
-                rs.getString("image_url")));
+                rs.getString("image_url"), rs.getLong("categorie_id"),
+                rs.getString("categorie_nom"), rs.getBoolean("categorie_active"), false));
     }
 
-    @Override
-    public Optional<Produit> lockById(long id) {
-        return queryOne("SELECT * FROM produit WHERE id = ? FOR UPDATE", id);
+    @Override public Optional<Produit> findById(Long id) {
+        return queryOne(SELECT + " WHERE p.id = ?", id);
     }
 
-    @Override
-    public PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                         Boolean disponible, int page, int taille) {
-        String cat = categorie == null ? null : categorie.name();
+    @Override public List<Produit> findAll() {
+        return query(SELECT + " ORDER BY p.nom, p.id");
+    }
+
+    @Override public Optional<Produit> lockById(long id) {
+        // Verrouille le produit et sa catégorie pour la vérification de disponibilité.
+        return queryOne(SELECT + " WHERE p.id = ? FOR UPDATE", id);
+    }
+
+    @Override public PageResult<Produit> rechercher(String q, CategorieProduit categorie,
+                                                    Long categorieId, Boolean disponible,
+                                                    int page, int taille) {
+        String type = categorie == null ? null : categorie.name();
         String like = q == null ? null : "%" + q.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         long offset = ((long) page - 1) * taille;
+        Object[] filtres = {type, type, categorieId, categorieId, disponible, disponible, like, like, like};
 
         return db.inTransaction(() -> {
-            long total = compter(cat, disponible, like);
-            var produits = query("SELECT * FROM produit " + FILTRES + """
-                    ORDER BY nom, id
-                    LIMIT ? OFFSET ?
-                    """, cat, cat, disponible, disponible, like, like, like,
-                    taille, offset);
+            long total = compter(filtres);
+            var params = java.util.Arrays.copyOf(filtres, filtres.length + 2);
+            params[filtres.length] = taille;
+            params[filtres.length + 1] = offset;
+            var produits = query(SELECT + FILTRES + " ORDER BY p.nom, p.id LIMIT ? OFFSET ?", params);
             return new PageResult<>(produits, page, taille, total);
         });
     }
 
-    private long compter(String cat, Boolean disponible, String like) {
+    private long compter(Object[] params) {
         return db.withConnection(c -> {
-            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM produit " + FILTRES)) {
-                Object[] params = {cat, cat, disponible, disponible, like, like, like};
+            try (var ps = c.prepareStatement("SELECT COUNT(*) " + JOINTURE + FILTRES)) {
                 for (int i = 0; i < params.length; i++) ps.setObject(i + 1, params[i]);
                 try (var rs = ps.executeQuery()) {
                     rs.next();
@@ -61,29 +74,25 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
         });
     }
 
-    @Override
-    public long creer(Produit p) {
+    @Override public long creer(Produit p) {
         return insert("""
-                INSERT INTO produit
-                    (nom, description, prix_unitaire, categorie, disponible_manuellement,
-                     temps_preparation_estime_min, image_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO produit (nom, description, prix_unitaire, categorie, categorie_id,
+                    disponible_manuellement, temps_preparation_estime_min, image_url)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl());
     }
 
-    @Override
-    public void modifier(Produit p) {
+    @Override public void modifier(Produit p) {
         update("""
                 UPDATE produit SET nom = ?, description = ?, prix_unitaire = ?, categorie = ?,
-                    disponible_manuellement = ?, temps_preparation_estime_min = ?, image_url = ?
+                    categorie_id = ?, disponible_manuellement = ?, temps_preparation_estime_min = ?, image_url = ?
                 WHERE id = ?
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.id());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.id());
     }
 
-    @Override
-    public void changerDisponibilite(long id, boolean disponible) {
+    @Override public void changerDisponibilite(long id, boolean disponible) {
         update("UPDATE produit SET disponible_manuellement = ? WHERE id = ?", disponible, id);
     }
 }

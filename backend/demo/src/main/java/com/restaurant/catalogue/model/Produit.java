@@ -10,5 +10,14 @@ public record Produit(
         CategorieProduit categorie,
         boolean disponibleManuellement,
         int tempsPreparationEstimeMin,
-        String imageUrl
-) {}
+        String imageUrl,
+        long categorieId,
+        String categorieNom,
+        boolean categorieActive,
+        boolean disponible
+) {
+    public Produit {
+        // Ce champ exposé au frontend est toujours dérivé, jamais choisi par le navigateur.
+        disponible = disponibleManuellement && categorieActive;
+    }
+}

@@ -16,24 +16,28 @@ public class CatalogueService {
     private final ProduitRepository produits;
     private final Database db;
     private final JournalService journal;
+    private final CategorieService categories;
 
-    public CatalogueService(ProduitRepository produits, Database db, JournalService journal) {
+    public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories) {
         this.produits = produits;
         this.db = db;
         this.journal = journal;
+        this.categories = categories;
     }
 
-    public PageResult<Produit> listerPublic(String q, CategorieProduit categorie, int page, int taille) {
-        return rechercher(q, categorie, true, page, taille);
+    public PageResult<Produit> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
+        return rechercher(q, categorie, categorieId, true, page, taille);
     }
 
     public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie,
-                                                    Boolean disponible, int page, int taille) {
-        return rechercher(q, categorie, disponible, page, taille);
+                                                    Long categorieId, Boolean disponible, int page, int taille) {
+        return rechercher(q, categorie, categorieId, disponible, page, taille);
     }
 
     private PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                           Boolean disponible, int page, int taille) {
+                                           Long categorieId, Boolean disponible, int page, int taille) {
+        if (categorieId != null && categorieId <= 0)
+            throw new ValidationException("Identifiant catégorie invalide");
         if (page < 1 || page > 100000)
             throw new ValidationException("page : entre 1 et 100000");
         if (taille < 1 || taille > 100)
@@ -42,13 +46,13 @@ public class CatalogueService {
         if (texte != null && texte.length() > 120)
             throw new ValidationException("Recherche : 120 caractères maximum");
 
-        return produits.rechercher(texte, categorie, disponible, page, taille);
+        return produits.rechercher(texte, categorie, categorieId, disponible, page, taille);
     }
 
     public Produit getPublic(long id) {
         verifierId(id);
         return produits.findById(id)
-                .filter(Produit::disponibleManuellement)
+                .filter(Produit::disponible)
                 .orElseThrow(() -> new NotFoundException("Produit introuvable"));
     }
 
@@ -59,8 +63,8 @@ public class CatalogueService {
     }
 
     public Produit creer(ProduitRequest request, long auteurId) {
-        Produit produit = request.versProduit(0);
         return db.inTransaction(() -> {
+            Produit produit = request.versProduit(0, categories.resoudre(request.categorieId(), request.categorie()));
             long id = produits.creer(produit);
             journal.enregistrer(auteurId, "PRODUIT_CREE", "Produit " + id + " — " + produit.nom());
             return getAdministration(id);
@@ -69,10 +73,12 @@ public class CatalogueService {
 
     public Produit modifier(long id, ProduitRequest request, long auteurId) {
         verifierId(id);
-        Produit produit = request.versProduit(id);
-
         return db.inTransaction(() -> {
             Produit avant = verrouiller(id);
+            // Un ancien PUT avec le même type préserve la catégorie dynamique actuelle.
+            Long cible = request.categorieId() == null && request.categorie() == avant.categorie()
+                    ? Long.valueOf(avant.categorieId()) : request.categorieId();
+            Produit produit = request.versProduit(id, categories.resoudre(cible, request.categorie()));
             if (!avant.equals(produit)) {
                 produits.modifier(produit);
                 journal.enregistrer(auteurId, "PRODUIT_MODIFIE",
@@ -104,7 +110,7 @@ public class CatalogueService {
         verifierId(id);
         Produit p = produits.lockById(id)
                 .orElseThrow(() -> new ValidationException("Produit introuvable : " + id));
-        if (!p.disponibleManuellement())
+        if (!p.disponible())
             throw new BusinessException("Produit indisponible : " + id);
         if (prixAttendu == null || p.prixUnitaire().compareTo(prixAttendu) != 0)
             throw new BusinessException("Prix du produit modifié : " + id);

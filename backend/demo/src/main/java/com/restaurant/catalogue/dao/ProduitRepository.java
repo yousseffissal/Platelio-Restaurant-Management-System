@@ -8,7 +8,7 @@ import java.util.Optional;
 public interface ProduitRepository {
     Optional<Produit> findById(Long id);
     Optional<Produit> lockById(long id);
-    PageResult<Produit> rechercher(String q, CategorieProduit categorie, Boolean disponible,
+    PageResult<Produit> rechercher(String q, CategorieProduit categorie, Long categorieId, Boolean disponible,
                                   int page, int taille);
     long creer(Produit produit);
     void modifier(Produit produit);

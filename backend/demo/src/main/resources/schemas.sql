@@ -150,18 +150,46 @@ CREATE TABLE ingredient (
     CONSTRAINT ck_ingr_qte CHECK (quantite_disponible >= 0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE categorie_produit (
+    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nom       VARCHAR(80) NOT NULL UNIQUE,
+    `type`    VARCHAR(20) NOT NULL,
+    actif     BOOLEAN NOT NULL DEFAULT TRUE,
+    code_base VARCHAR(20) NULL UNIQUE,
+    CONSTRAINT ck_categorie_type CHECK (`type` IN
+        ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),
+    CONSTRAINT ck_categorie_base CHECK (code_base IS NULL OR code_base = `type`),
+    UNIQUE KEY uk_categorie_id_type (id, `type`)
+) ENGINE=InnoDB;
+
+-- Une catégorie de base par ancien type. Le code stable est indépendant du nom affiché.
+INSERT INTO categorie_produit (nom, `type`, code_base)
+SELECT d.nom, d.type, d.type
+FROM (
+    SELECT 'Entrées' AS nom, 'ENTREE' AS `type`
+    UNION ALL SELECT 'Plats', 'PLAT'
+    UNION ALL SELECT 'Desserts', 'DESSERT'
+    UNION ALL SELECT 'Boissons', 'BOISSON'
+    UNION ALL SELECT 'Accompagnements', 'ACCOMPAGNEMENT'
+    UNION ALL SELECT 'Autres', 'AUTRE'
+) AS d
+WHERE NOT EXISTS (SELECT 1 FROM categorie_produit c WHERE c.code_base = d.type);
+
 CREATE TABLE produit (
     id                          BIGINT AUTO_INCREMENT PRIMARY KEY,
     nom                         VARCHAR(120)  NOT NULL,
     description                 TEXT,
     prix_unitaire               DECIMAL(10,2) NOT NULL,
-    categorie                   VARCHAR(20)   NOT NULL,     -- CategorieProduit
+    categorie                   VARCHAR(20)   NOT NULL,     -- type fixe CategorieProduit
+    categorie_id                BIGINT        NOT NULL,     -- catégorie dynamique
     disponible_manuellement     BOOLEAN       NOT NULL DEFAULT TRUE,
     temps_preparation_estime_min INT          NOT NULL DEFAULT 0,
     image_url                   VARCHAR(500),
     CONSTRAINT ck_produit_prix CHECK (prix_unitaire >= 0),
     CONSTRAINT ck_produit_categorie CHECK (categorie IN
         ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),
+    CONSTRAINT fk_produit_categorie_dynamique FOREIGN KEY (categorie_id, categorie)
+        REFERENCES categorie_produit(id, `type`),
     INDEX idx_produit_categorie (categorie)
 ) ENGINE=InnoDB;
 
@@ -395,7 +423,7 @@ CREATE TABLE incident_cuisine (
     resolu           BOOLEAN     NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_inc_commande FOREIGN KEY (commande_id) REFERENCES commande(id),
     CONSTRAINT fk_inc_employe  FOREIGN KEY (employe_id)  REFERENCES employe(id),
-    CONSTRAINT ck_inc_type CHECK (type IN
+    CONSTRAINT ck_inc_type CHECK (`type` IN
         ('INGREDIENT_MANQUANT','ERREUR_PREPARATION','PANNE_MATERIEL','RETARD','AUTRE'))
 ) ENGINE=InnoDB;
 
@@ -494,7 +522,7 @@ CREATE TABLE mouvement_stock (
     CONSTRAINT fk_ms_employe    FOREIGN KEY (employe_id)              REFERENCES employe(id),
     CONSTRAINT fk_ms_commande   FOREIGN KEY (commande_id)             REFERENCES commande(id),
     CONSTRAINT fk_ms_cf         FOREIGN KEY (commande_fournisseur_id) REFERENCES commande_fournisseur(id),
-    CONSTRAINT ck_ms_type CHECK (type IN
+    CONSTRAINT ck_ms_type CHECK (`type` IN
         ('ENTREE','SORTIE_CONSOMMATION','SORTIE_PERTE','SORTIE_PEREMPTION','AJUSTEMENT')),
     INDEX idx_ms_ingredient_date (ingredient_id, date_mouvement),
     INDEX idx_ms_commande (commande_id)
