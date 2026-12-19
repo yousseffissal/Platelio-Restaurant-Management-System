@@ -8,7 +8,7 @@ Je fais ce point pour vous expliquer où j'en suis sur ma branche et pour qu'on 
 
 Au début, je me suis surtout concentré sur le Core du backend et la gestion du personnel. Ensuite, j'ai travaillé sur l'authentification, le dashboard administrateur et la gestion des sessions. J'ai aussi intégré les modules développés dans les autres branches afin de préparer la suite du frontend.
 
-Actuellement, je suis à l'étape de l'authentification des clients : le backend de cette partie est préparé et il reste à finaliser les tests locaux avant de passer au catalogue et aux interfaces.
+Depuis ce premier travail, j'ai préparé l'authentification des clients, développé le module Catalogue et ajouté la gestion des produits, des catégories et des photos dans le dashboard Responsable. Je suis maintenant à la fin de cette partie : il reste à vérifier le parcours complet sur notre environnement local avant de passer à l'interface client.
 
 ## 1. Ce que j'ai réalisé sur ma branche
 
@@ -64,6 +64,8 @@ L'interface administrateur comprend déjà :
 - Planning.
 - Journal des actions avec recherche, filtres et pagination.
 - Gestion des sessions.
+- Gestion des produits (prix, disponibilité, temps de préparation et photos).
+- Gestion des catégories du menu.
 - Fenêtres de confirmation et notifications de connexion/déconnexion.
 
 J'ai ajouté les logos et une identité visuelle commune. Les couleurs et la configuration Tailwind sont centralisées pour faciliter les changements de design.
@@ -102,7 +104,7 @@ Pour préparer les prochaines interfaces, j'ai récupéré le travail de mes co�
 
 Les modules Client et Salle, déjà présents dans ma version, sont également conservés. Il ne s'agit donc pas d'une réécriture des modules du reste de l'équipe, mais de leur intégration dans la structure commune.
 
-Dans la version de travail actuelle, le `Main.java` charge sept modules :
+Dans la version de travail actuelle, le `Main.java` charge huit modules :
 
 | Module | Fonction |
 |---|---|
@@ -110,6 +112,7 @@ Dans la version de travail actuelle, le `Main.java` charge sept modules :
 | Personnel | Employés, authentification, planning, journal et sessions |
 | Client | Fiches clients, notifications et nouvelle authentification client |
 | Salle | Tables et réservations |
+| Catalogue | Produits, catégories, disponibilité et images |
 | Commande | Création, suivi et historique des commandes |
 | Cuisine | Postes de cuisine et incidents |
 | Livraison | Création, affectation et suivi des livraisons |
@@ -198,7 +201,7 @@ Ces routes existaient avant la dernière intégration et doivent servir aux inte
 
 Les fiches clients sont gérées par le responsable, le serveur et le caissier ; les notifications de cette API sont réservées au responsable. Les opérations d'écriture sur les tables et réservations sont réservées au responsable et au serveur.
 
-## 3. Étape actuelle : authentification des clients
+## 3. Authentification des clients
 
 En regardant le module Client, je me suis rendu compte qu'il servait surtout à gérer les fiches clients depuis les interfaces du personnel. Or, un client doit aussi pouvoir se connecter à son propre espace, consulter les produits, passer une commande et suivre son état.
 
@@ -241,7 +244,134 @@ L'inscription renvoie le profil ; la connexion renvoie le token et le profil. Le
 
 Le code de cette étape est préparé, mais je dois encore valider l'ensemble du scénario avec Maven, MySQL et Postman avant de considérer cette partie terminée. L'interface client React n'est pas encore développée. La vérification de l'email, la récupération du mot de passe, l'activation des anciennes fiches et la limitation des tentatives de connexion restent à ajouter avant une ouverture au public.
 
-## 4. Comment lancer ma version du projet
+## 4. Module Catalogue et gestion des produits dans le dashboard
+
+Après avoir préparé l'authentification du client, j'ai travaillé sur le catalogue. Je voulais que le client et les employés consultent les mêmes produits, et que le responsable puisse gérer le menu sans modifier le code ou la base de données à la main.
+
+### Organisation du backend
+
+J'ai ajouté le module `catalogue` en gardant l'organisation des autres modules (`model`, `dto`, `dao`, `service`, `handler`, avec un dossier `media` pour le traitement des images). Il utilise le Core commun pour les requêtes, les transactions, la pagination et le contrôle des accès.
+
+Le module réutilise la table `produit` déjà présente dans le schéma. Il n'y a donc pas de deuxième catalogue indépendant. Le `CatalogueModule` est chargé dans `Main.java` avant le module Commande. Celui-ci récupère le `CatalogueService` dans l'AppContext au lieu de dupliquer les règles du catalogue.
+
+J'ai ajouté :
+
+- La consultation publique des produits disponibles, même pour un visiteur non connecté.
+- La consultation et la gestion de tous les produits par le responsable.
+- La recherche par nom ou description, les filtres par type ou catégorie et la pagination côté serveur.
+- La création et la modification du nom, de la description, du prix, de la catégorie, du temps de préparation et de la disponibilité d'un produit.
+- Des contrôles côté serveur sur les champs, notamment le prix, le temps de préparation et la catégorie.
+
+La suppression physique d'un produit n'est pas proposée : on le retire de la vente pour préserver ses liens avec les anciennes commandes. Lors de la création d'une commande, le `CommandeService` appelle le catalogue dans sa transaction pour vérifier le prix et la disponibilité des produits. Si le prix a changé depuis la sélection du client ou si le produit n'est plus disponible, la commande est refusée. Les anciennes lignes de commande conservent leurs prix historiques.
+
+### Catégories dynamiques et types métier
+
+Au début, le produit était classé seulement selon six types fixes :
+
+`ENTREE`, `PLAT`, `DESSERT`, `BOISSON`, `ACCOMPAGNEMENT`, `AUTRE`.
+
+J'ai gardé ces types pour préserver le contrat entre les modules, notamment avec la cuisine. En revanche, j'ai ajouté une table `categorie_produit` pour permettre au responsable de créer de nouvelles catégories sans changer le code Java.
+
+Par exemple, on peut créer « Pizzas », « Burgers » et « Tajines », toutes rattachées au type `PLAT`. Le type d'une catégorie existante reste fixe, mais on peut changer son nom et son état. Chaque ancien produit est rattaché à la catégorie de base correspondant à son type lors de la migration.
+
+Un produit possède maintenant deux niveaux de disponibilité :
+
+```text
+Disponibilité effective = disponibleManuellement ET categorieActive
+```
+
+Désactiver une catégorie masque tous ses produits du catalogue public, sans changer les réglages individuels. Si on la réactive, seuls les produits dont la vente était autorisée redeviennent disponibles. Le responsable voit toujours les produits indisponibles et les catégories inactives.
+
+Le lien entre la table produit et la catégorie garantit aussi que le type historique du produit correspond à celui de sa catégorie. Cela évite d'introduire de nouvelles valeurs incompatibles avec le reste du projet. Le stock et les recettes ne calculent pas encore automatiquement la disponibilité.
+
+### Stockage et gestion des images
+
+Pour les photos, j'ai finalement choisi un stockage de fichiers côté backend plutôt que d'enregistrer les images elles-mêmes dans MySQL. La colonne `produit.image_url` conserve uniquement le chemin de l'image.
+
+Le dossier par défaut est `backend/uploads/produits/` lorsqu'on lance Maven depuis `backend/demo`. Il est configurable avec `catalogue.images.dir` dans `application.properties` ou avec la variable `CATALOGUE_IMAGES_DIR`. Le dossier d'uploads doit rester hors du code source versionné ; il faut le sauvegarder avec la base pour conserver les photos.
+
+Le fonctionnement est le suivant :
+
+```text
+Dashboard Responsable
+    -> POST /api/produits/{id}/image (multipart/form-data, champ image)
+    -> ProduitImageHandler
+    -> ImageProduitService
+    -> ProduitImageStorage : validation, décodage et stockage avec un nom unique
+    -> Mise à jour de produit.image_url dans MySQL et du journal
+    -> Retour du produit avec son chemin d'image
+    -> GET /uploads/produits/{nom} pour afficher la photo
+```
+
+Les fichiers acceptés pour l'upload sont JPEG et PNG, dans la limite de 5 Mio, de 4 000 pixels par dimension et de 12 millions de pixels au total. Le serveur vérifie le contenu réel de l'image, ne réutilise pas le nom fourni par le navigateur et ne permet pas l'accès à un dossier arbitraire. L'ajout, le remplacement et la suppression passent par des routes dédiées ; en cas de remplacement réussi, l'ancien fichier géré est supprimé après la mise à jour en base. Les références externes HTTPS ou les anciens chemins statiques restent compatibles.
+
+La photo peut être changée ou retirée sans supprimer le produit. Ce stockage est adapté à notre environnement de développement ; il faudra prévoir des sauvegardes et éventuellement un stockage partagé si on déploie plusieurs instances du serveur.
+
+### Journal et échanges entre modules
+
+Les opérations administratives sur les produits, les catégories et les photos sont enregistrées avec le `JournalService` du module Personnel. J'ai ajouté les libellés correspondants dans le journal du dashboard et le filtre Catalogue.
+
+Pour vérifier un produit avant de créer une commande, je passe directement par `CatalogueService`, et non par l'EventBus, car la réponse doit être immédiate et faire partie de la même transaction. L'EventBus reste utile pour notifier les autres modules d'un changement métier (création, changement de statut ou annulation de commande). Les événements catalogue nécessaires au stock, aux notifications ou à d'autres automatisations pourront être ajoutés quand ces modules seront reliés ; ils ne sont pas nécessaires pour afficher et gérer le menu aujourd'hui.
+
+### Routes du catalogue
+
+Les URLs sont centralisées dans `frontend/src/tools/Endpoints.js`, comme pour les autres modules.
+
+| Méthode | Route | Accès |
+|---|---|---|
+| GET | `/api/catalogue/types` | Public |
+| GET | `/api/catalogue/categories` | Public — catégories actives |
+| GET | `/api/catalogue/produits` | Public — produits disponibles |
+| GET | `/api/catalogue/produits/{id}` | Public — produit disponible |
+| GET | `/api/categories` | Responsable — toutes les catégories |
+| GET | `/api/categories/{id}` | Responsable |
+| POST | `/api/categories` | Responsable |
+| PUT | `/api/categories/{id}` | Responsable |
+| PATCH | `/api/categories/{id}/activation` | Responsable |
+| GET | `/api/produits` | Responsable — tous les produits |
+| GET | `/api/produits/{id}` | Responsable |
+| POST | `/api/produits` | Responsable |
+| PUT | `/api/produits/{id}` | Responsable |
+| PATCH | `/api/produits/{id}/disponibilite` | Responsable |
+| POST | `/api/produits/{id}/image` | Responsable |
+| DELETE | `/api/produits/{id}/image` | Responsable |
+| GET | `/uploads/produits/{nom}` | Public — image gérée |
+
+Les listes de produits renvoient `elements`, `page`, `taille` et `total`. Les paramètres de recherche sont `q`, `categorie` (type fixe), `categorieId`, `page` et `taille`. Le responsable peut en plus filtrer avec `disponible=true/false`. Les catégories de gestion sont renvoyées sous forme de liste.
+
+Exemple de création d'un produit après avoir créé sa catégorie (adapter l'ID à la base locale) :
+
+```json
+{
+  "nom": "Pizza Margherita",
+  "description": "Tomate et mozzarella",
+  "prixUnitaire": 49.90,
+  "categorieId": 3,
+  "disponibleManuellement": true,
+  "tempsPreparationEstimeMin": 15
+}
+```
+
+Le type est déduit de la catégorie par le serveur. Une fois le produit créé, on utilise son ID pour envoyer sa photo.
+
+### Extension du dashboard Responsable
+
+J'ai ensuite relié le catalogue à deux nouvelles pages React, en gardant les layouts, les couleurs, les composants et les popups du dashboard existant :
+
+| Page | Route frontend | Fonctionnalités |
+|---|---|---|
+| Produits | `/admin/produits` | Cartes avec photos, prix en MAD, catégories, temps de préparation, statuts, recherche, filtres et pagination ; création, modification et activation/désactivation de la vente |
+| Catégories | `/admin/categories` | Liste des catégories et types, recherche, filtres et compteurs ; création, modification et activation/désactivation |
+
+J'ai séparé la page Produits, les cartes, le formulaire produit et la fenêtre de gestion des photos. Après la création d'un produit, cette dernière s'ouvre pour permettre d'ajouter une photo, mais le produit peut aussi être créé sans image. On peut remplacer ou supprimer une image directement depuis cette fenêtre.
+
+J'ai conservé les composants communs de confirmation, de chargement et de gestion des erreurs. Les appels administratifs du catalogue sont regroupés dans `frontend/src/dashboards/admin/api/catalogueApi.js` ; la gestion multipart et la résolution des URLs d'image restent dans `frontend/src/api/productImages.js`. Les deux pages sont intégrées au routeur et à la sidebar de l'administration. Le `RoleGuard` continue de protéger l'espace Responsable et le backend vérifie également les droits.
+
+J'ai aussi corrigé la configuration de l'URL Axios pour éviter le double préfixe `/api/api` lorsqu'une ancienne variable `VITE_API_URL` se termine par `/api`.
+
+Le code des deux pages est préparé. Les appels API (dont le multipart), le rendu des composants et ESLint ont été vérifiés avec des tests isolés. L'essai complet de l'interface avec notre serveur Java et MySQL reste à faire localement ; le build Vite n'a pas pu être vérifié dans l'environnement de test Linux à cause d'une dépendance native manquante de Rolldown.
+
+## 5. Comment lancer ma version du projet
 
 Pour ceux qui veulent tester mon avancement en local, il faut partir de la branche `youssef` à jour avec les changements concernés, sans écraser vos modifications non enregistrées. Je précise que les dernières modifications préparées doivent encore être validées et intégrées au dépôt si elles ne sont pas déjà présentes.
 
@@ -249,7 +379,8 @@ Pour ceux qui veulent tester mon avancement en local, il faut partir de la branc
 
 - Java (le projet Maven cible Java 17), Maven, MySQL/XAMPP et Node.js/npm.
 - Copier `backend/demo/src/main/resources/application.example.properties` vers `application.properties` dans le même dossier et adapter les paramètres MySQL et JWT. Utiliser une clé JWT personnelle.
-- Copier `frontend/.env.example` vers `frontend/.env`.
+- Copier `frontend/.env.example` vers `frontend/.env` et utiliser `VITE_API_URL=http://localhost:8080` (les endpoints contiennent déjà `/api`).
+- Vérifier que le backend peut écrire dans le dossier configuré pour les images (`catalogue.images.dir`). Ne pas inclure les uploads locaux dans Git.
 - Démarrer MySQL dans XAMPP.
 
 Sur une base neuve uniquement, importer `backend/demo/src/main/resources/schemas.sql` pour créer `restaurant_db`.
@@ -260,8 +391,10 @@ Si vous avez déjà une base de données avec vos informations, il ne faut surto
 |---|---|
 | `001_session_employe.sql` | Ajout des sessions employés |
 | `002_client_auth.sql` | Ajout des comptes et sessions clients |
+| `003_catalogue_image.sql` | Ajout de la colonne `produit.image_url` sur l'ancien schéma |
+| `004_catalogue_categories.sql` | Création des catégories dynamiques, catégories de base, rattachement des produits existants et contrainte de cohérence type/catégorie |
 
-Les migrations se trouvent dans `backend/demo/src/main/resources/migrations/`. Elles ne sont pas destinées à effacer vos données. Les modules Commande, Cuisine et Livraison utilisent les tables déjà prévues dans le schéma commun ; vérifier le schéma local avant de les tester, notamment la colonne `client.adresse_livraison`.
+Les migrations se trouvent dans `backend/demo/src/main/resources/migrations/`. Elles ne sont pas destinées à effacer vos données. Le schéma complet de la version actuelle contient déjà ces ajouts ; sur une base existante, sauvegarder les données et arrêter le backend avant d'appliquer les migrations manquantes. Après la migration 004, le fichier facultatif `backend/demo/src/main/resources/seeds/003_catalogue_demo.sql` permet d'ajouter 20 produits fictifs de démonstration sans effacer les produits existants. Les modules Commande, Cuisine et Livraison utilisent les tables déjà prévues dans le schéma commun ; vérifier le schéma local avant de les tester, notamment la colonne `client.adresse_livraison`.
 
 ### Backend
 
@@ -296,14 +429,30 @@ Les collections de test préparées pour partager et vérifier le comportement d
 - `Platelio_Sessions.postman_collection.json` : authentification, sessions multiples, droits et révocation.
 - `Platelio_Interfaces.postman_collection.json` : modules Client, Salle, Commande, Cuisine et Livraison.
 - `Platelio_Client_Auth.postman_collection.json` : 19 requêtes pour l'inscription du client, les connexions, l'isolation des rôles et la révocation des sessions.
+- `Platelio_Catalogue.postman_collection.json` : consultation publique, gestion des produits et vérification des prix et de la disponibilité avant commande.
+- `Platelio_Categories.postman_collection.json` : catégories dynamiques, validation, activation et disponibilité effective.
+- `Platelio_Product_Images.postman_collection.json` : ajout, consultation, remplacement et suppression des images, et contrôle des permissions.
 
 Utiliser les identifiants de vos comptes de test dans les variables de collection sans partager les mots de passe ni les tokens. Pour les modules métier, vérifiez les IDs de produits, tables et postes de cuisine avant les opérations d'écriture. Certains scénarios créent des données ou désactivent un compte de test : ne les lancez pas sur une base de production.
 
 Les principaux résultats attendus sont : `200/201` pour les opérations réussies, `204` pour une déconnexion, `401` pour une session absente ou révoquée, `403` pour un accès interdit et `409` pour une inscription en double.
 
-La gestion du personnel et le dashboard ont déjà été testés au cours du développement. Pour les dernières intégrations et l'authentification client, les contrôles de code et des tests unitaires de logique ont été effectués ; le scénario d'intégration complet sur une vraie base MySQL reste à valider.
+La gestion du personnel et le dashboard initial ont déjà été testés au cours du développement. Pour les dernières intégrations, l'authentification client et le catalogue, les contrôles de code et des tests isolés de logique ont été effectués ; le scénario d'intégration complet sur une vraie base MySQL reste à valider.
 
-## 5. Où j'en suis et ce que je compte faire ensuite
+### Test des nouvelles pages administrateur
+
+1. Se connecter en tant que Responsable et ouvrir Catégories.
+2. Créer une catégorie « Pizzas » du type `PLAT`.
+3. Depuis Produits, créer un produit avec cette catégorie, un prix et un temps de préparation.
+4. Ajouter une photo JPEG ou PNG, puis tester son remplacement et sa suppression.
+5. Tester la recherche, les filtres et la modification du prix.
+6. Désactiver la catégorie et vérifier que ses produits n'apparaissent plus dans le catalogue public ; la réactiver et vérifier la disponibilité individuelle.
+7. Vérifier les actions dans le journal.
+8. Se connecter comme Serveur et essayer d'accéder à `/admin/produits` et `/admin/categories` : l'accès doit être refusé (403).
+
+Ces étapes doivent permettre à chacun de vérifier les nouvelles fonctionnalités avec ses propres données de test.
+
+## 6. Où j'en suis et ce que je compte faire ensuite
 
 | Partie | État actuel |
 |---|---|
@@ -313,20 +462,22 @@ La gestion du personnel et le dashboard ont déjà été testés au cours du dé
 | Gestion des sessions employés | En place |
 | Client et Salle (gestion interne) | Backend présent ; interfaces à faire |
 | Commande, Cuisine et Livraison | Modules de l'équipe intégrés et adaptés ; tests d'intégration à terminer |
-| Authentification du client | Étape actuelle : code préparé, validation locale à finaliser |
-| Catalogue et produits | API à développer ou à intégrer avec le module de l'équipe |
+| Authentification du client | Backend préparé ; validation locale à finaliser |
+| Catalogue et produits | Backend préparé ; connecté au module Commande et au journal |
+| Catégories dynamiques et images | Backend préparé ; migrations et tests locaux à vérifier |
+| Dashboard Responsable — catalogue | Dernière étape réalisée : pages Produits et Catégories reliées aux APIs ; test complet à finaliser |
 | Portail client, panier et commande en ligne | À faire |
 | Dashboards Serveur, Cuisinier, Caissier et Livreur | Routes et structures prévues ; fonctionnalités à compléter |
 | Facturation, paiements et stock | À intégrer et à relier aux autres modules |
 
 Pour la suite, mon objectif est de travailler dans cet ordre :
 
-1. Terminer les tests de l'authentification client.
-2. Développer ou intégrer le module Catalogue/Produits avec le coéquipier responsable de cette partie.
-3. Créer l'interface client (connexion, inscription, catalogue et panier), puis relier la réservation, la commande et son suivi au backend.
+1. Valider localement l'authentification client, les APIs catalogue et la gestion des produits, catégories et photos dans le dashboard Responsable, puis intégrer les changements concernés dans la branche.
+2. Créer l'interface client (inscription, connexion, catalogue public, détail des produits et panier).
+3. Ajouter les opérations de commande et de réservation en ligne avec des routes dédiées au client. L'identité devra être déduite de son JWT, afin qu'il ne puisse pas consulter ou commander au nom d'un autre client. Relier ensuite le suivi des commandes et livraisons à son espace.
 4. Compléter les interfaces du personnel selon les responsabilités de chaque rôle : serveur (salle et commandes), cuisinier (préparation), caissier (encaissement) et livreur (livraisons).
 5. Relier les modules aux événements, au journal, au stock et à la facturation, puis tester le parcours complet.
 
 L'idée est de faire avancer les interfaces à partir d'APIs réellement disponibles plutôt que de construire des écrans avec des données fictives ou des actions qui ne fonctionnent pas encore. De votre côté, vous pouvez continuer à développer vos modules avec le Core commun. Quand on doit modifier un modèle partagé, un rôle, un statut SQL ou le format d'une réponse API, il vaut mieux se mettre d'accord avant de faire la fusion pour éviter de casser le travail des autres.
 
-Voilà où j'en suis pour le moment sur `youssef`. Je vais maintenant me concentrer sur la validation du portail client côté backend, puis passer au catalogue.
+Voilà où j'en suis pour le moment sur `youssef`. La prochaine étape sera le portail client React, après les vérifications locales du catalogue et de l'authentification. On disposera ainsi d'un menu géré par le responsable et consultable par les clients à partir des mêmes données.
