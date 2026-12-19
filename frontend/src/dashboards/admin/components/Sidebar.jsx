@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, Laptop, X } from "lucide-react";
+import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, Laptop, UtensilsCrossed, Tags, X } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
 
 const items = [
@@ -8,6 +8,8 @@ const items = [
   { to: "/admin/planning", label: "Planning", icon: CalendarDays },
   { to: "/admin/journal", label: "Journal", icon: ClipboardList },
   { to: "/admin/sessions", label: "Sessions", icon: Laptop },
+  { to: "/admin/produits", label: "Produits", icon: UtensilsCrossed },
+  { to: "/admin/categories", label: "Catégories", icon: Tags },
 ];
 
 export default function Sidebar({ open, onClose }) {
@@ -22,7 +24,7 @@ export default function Sidebar({ open, onClose }) {
           </NavLink>
           <button type="button" aria-label="Fermer le menu" onClick={onClose} className="rounded-lg p-1.5 text-white/70 lg:hidden"><X size={20} /></button>
         </div>
-        <nav aria-label="Navigation de l’administration" className="flex-1 space-y-1 px-3">
+        <nav aria-label="Navigation de l’administration" className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3">
           {items.map(({ to, label, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} onClick={onClose}
               className={({ isActive }) => `relative flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm font-medium transition ${isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>

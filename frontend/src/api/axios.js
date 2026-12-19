@@ -3,7 +3,9 @@ import ENDPOINTS from "../tools/Endpoints";
 
 export const SESSION_EXPIRED_EVENT = "platelio:session-expired";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080";
+// Les chemins centralisés contiennent déjà /api. Accepte aussi l’ancien .env.
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8080")
+    .replace(/\/+$/, "").replace(/\/api$/, "");
 
 const api = axios.create({
     baseURL: API_URL,
