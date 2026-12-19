@@ -9,6 +9,7 @@ import { inputStyle, secondaryButton } from "../styles";
 
 const initialFilters = () => ({
   employeId: "",
+  categorie: "",
   debut: localDate(shiftDate(new Date(), -30)),
   fin: localDate(),
 });
@@ -25,6 +26,7 @@ export default function Journal() {
   const load = useCallback((signal) => getJournal({
     page, taille: size, debut: applied.debut, fin: applied.fin,
     ...(applied.employeId ? { employeId: applied.employeId } : {}),
+    ...(applied.categorie ? { categorie: applied.categorie } : {}),
   }, signal), [page, size, applied]);
   const { data, loading, error, refresh } = useRequest(load);
   const change = (key, value) => setFilters((old) => ({ ...old, [key]: value }));
@@ -44,15 +46,21 @@ export default function Journal() {
       </PageHeading>
       <ErrorNotice message={employees.error} retry={employees.refresh} />
       <Panel>
-        <form onSubmit={search} className="grid items-end gap-4 border-b border-[#f1e7e3] p-5 sm:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_auto]">
+        <form onSubmit={search} className="grid items-end gap-4 border-b border-[#f1e7e3] p-5 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_1fr_auto]">
           <Field label="Auteur de l’action"><select className={inputStyle} value={filters.employeId} disabled={employees.loading || Boolean(employees.error)} onChange={(e) => change("employeId", e.target.value)}>
             <option value="">Tous les auteurs</option>
             {(employees.data || []).map((employee) => <option key={employee.id} value={employee.id}>{employeeName(employee)} — {employee.matricule}</option>)}
           </select></Field>
+          <Field label="Catégorie"><select className={inputStyle} value={filters.categorie} onChange={(e) => change("categorie", e.target.value)}>
+            <option value="">Toutes les activités</option>
+            <option value="AUTHENTIFICATION">Authentification</option>
+            <option value="PERSONNEL">Personnel</option>
+            <option value="PLANNING">Planning</option>
+          </select></Field>
           <Field label="Du"><input className={inputStyle} type="date" required value={filters.debut} onChange={(e) => change("debut", e.target.value)} /></Field>
           <Field label="Au"><input className={inputStyle} type="date" required value={filters.fin} onChange={(e) => change("fin", e.target.value)} /></Field>
           <button type="submit" className={secondaryButton}><Filter size={17} /> Appliquer</button>
-          {filterError && <div className="sm:col-span-2 xl:col-span-4"><ErrorNotice message={filterError} /></div>}
+          {filterError && <div className="sm:col-span-2 xl:col-span-5"><ErrorNotice message={filterError} /></div>}
         </form>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1e7e3] px-5 py-3">
           <p className="text-sm font-semibold">{data ? `${data.total} opération(s)` : "Opérations"}</p>
