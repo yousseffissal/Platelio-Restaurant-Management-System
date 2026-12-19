@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, X } from "lucide-react";
+import { CalendarDays, ClipboardList, LayoutDashboard, UsersRound, Laptop, X } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
 
 const items = [
@@ -7,6 +7,7 @@ const items = [
   { to: "/admin/employes", label: "Employés", icon: UsersRound },
   { to: "/admin/planning", label: "Planning", icon: CalendarDays },
   { to: "/admin/journal", label: "Journal", icon: ClipboardList },
+  { to: "/admin/sessions", label: "Sessions", icon: Laptop },
 ];
 
 export default function Sidebar({ open, onClose }) {

@@ -10,6 +10,9 @@ const ENDPOINTS = {
     AUTH: {
         LOGIN: `${API}/auth/login`,
         ME: `${API}/auth/me`,
+        LOGOUT: `${API}/auth/logout`,
+        SESSIONS: `${API}/auth/sessions`,
+        REVOKE_SESSION: (id) => `${API}/auth/sessions/${id}`,
     },
 
     EMPLOYES: {
@@ -25,6 +28,10 @@ const ENDPOINTS = {
 
         ACTIVATION: (id) =>
             `${API}/employes/${id}/activation`,
+
+        SESSIONS: (id) => `${API}/employes/${id}/sessions`,
+        REVOKE_SESSION: (id, sessionId) =>
+            `${API}/employes/${id}/sessions/${sessionId}`,
     },
 
     PLANNING: {

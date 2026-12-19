@@ -13,6 +13,7 @@ public class Context {
     private int status = 200;
     private boolean sent;
     private AuthUser user;
+    private String sessionJti;
 
     Context(HttpExchange ex) { this.ex = ex; }
 
@@ -58,4 +59,7 @@ public class Context {
     void currentUser(AuthUser u) { user = u; }
     /** Null sur une route publique. */
     public AuthUser currentUser() { return user; }
+    void currentSessionJti(String jti) { sessionJti = jti; }
+    /** Identifiant de la session ayant authentifié la requête. */
+    public String currentSessionJti() { return sessionJti; }
 }

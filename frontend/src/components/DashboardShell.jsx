@@ -1,14 +1,18 @@
+import { useState } from "react";
 import {
     LogOut,
+    Laptop,
     LayoutDashboard
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 import BrandLogo from "./BrandLogo";
+import SessionManager from "./SessionManager";
 
 export default function DashboardShell({ title, children }) {
 
-    const { user, logout } = useAuth();
+    const { user, logout, loggingOut } = useAuth();
+    const [showSessions, setShowSessions] = useState(false);
 
     return (
 
@@ -37,7 +41,19 @@ export default function DashboardShell({ title, children }) {
                     </div>
 
                     <button
+                        type="button"
+                        aria-expanded={showSessions}
+                        onClick={() => setShowSessions(value => !value)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#e7d9d4] px-3 py-3 text-sm font-semibold text-platelio-dark hover:bg-platelio-cream/40"
+                    >
+                        <Laptop size={20} />
+                        <span className="hidden sm:inline">Mes sessions</span>
+                        <span className="sr-only sm:hidden">Mes sessions</span>
+                    </button>
+
+                    <button
                         onClick={logout}
+                        disabled={loggingOut}
                         aria-label="Se déconnecter"
                         className="rounded-xl bg-platelio-cream p-3 text-platelio-primary transition hover:bg-platelio-peach"
                     >
@@ -71,6 +87,12 @@ export default function DashboardShell({ title, children }) {
                     Bienvenue, {user.prenom}.
 
                 </p>
+
+                {showSessions && (
+                    <div className="my-6">
+                        <SessionManager />
+                    </div>
+                )}
 
                 {children}
 

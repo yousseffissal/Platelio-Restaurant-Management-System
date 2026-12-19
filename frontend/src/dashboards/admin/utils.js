@@ -49,6 +49,9 @@ const ACTIONS = {
   PLANNING_CREE: "Affectation créée",
   PLANNING_MODIFIE: "Affectation modifiée",
   PLANNING_SUPPRIME: "Affectation supprimée",
+  SESSION_CREE: "Connexion",
+  SESSION_DECONNECTEE: "Déconnexion",
+  SESSION_REVOQUEE: "Session révoquée",
 };
 
 export function actionLabel(value) {
