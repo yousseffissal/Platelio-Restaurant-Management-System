@@ -11,6 +11,7 @@ import com.restaurant.demo.DemoModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.commande.CommandeModule;
 import com.restaurant.cuisine.CuisineModule;
+import com.restaurant.livraison.LivraisonModule;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -20,7 +21,8 @@ public class Main {
                 new DemoModule(),
                 new PersonnelModule(),
                 new CommandeModule(),
-                new CuisineModule());
+                new CuisineModule(),
+                new LivraisonModule());
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 
