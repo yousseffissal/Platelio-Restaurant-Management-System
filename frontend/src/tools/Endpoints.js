@@ -48,6 +48,64 @@ const ENDPOINTS = {
             `${API}/planning/${id}`,
     },
 
+    // CLIENT / SALLE : modules déjà présents dans la branche youssef.
+    CLIENTS: {
+        GET_ALL: `${API}/clients`,
+        GET_ONE: (id) => `${API}/clients/${id}`,
+        CREATE: `${API}/clients`,
+        UPDATE: (id) => `${API}/clients/${id}`,
+        NOTIFICATIONS: (id) => `${API}/clients/${id}/notifications`,
+    },
+
+    TABLES: {
+        GET_ALL: `${API}/tables`,
+        CREATE: `${API}/tables`,
+        DISPONIBLES: `${API}/tables/disponibles`,
+        STATUT: (id) => `${API}/tables/${id}/statut`,
+    },
+
+    RESERVATIONS: {
+        GET_ALL: `${API}/reservations`,
+        CREATE: `${API}/reservations`,
+        CONFIRMER: (id) => `${API}/reservations/${id}/confirmer`,
+        ANNULER: (id) => `${API}/reservations/${id}/annuler`,
+        HONORER: (id) => `${API}/reservations/${id}/honorer`,
+        NON_HONOREE: (id) => `${API}/reservations/${id}/non-honoree`,
+        TABLE: (id) => `${API}/reservations/${id}/table`,
+    },
+
+    // Nouveaux modules.
+    COMMANDES: {
+        GET_ALL: `${API}/commandes`,
+        GET_ONE: (id) => `${API}/commandes/${id}`,
+        CREATE: `${API}/commandes`,
+        STATUT: (id) => `${API}/commandes/${id}/statut`,
+        ANNULER: (id) => `${API}/commandes/${id}/annuler`,
+    },
+
+    CUISINE: {
+        POSTES: {
+            GET_ALL: `${API}/cuisine/postes`,
+            CREATE: `${API}/cuisine/postes`,
+            UPDATE: (id) => `${API}/cuisine/postes/${id}`,
+            DELETE: (id) => `${API}/cuisine/postes/${id}`,
+        },
+        INCIDENTS: {
+            GET_ALL: `${API}/cuisine/incidents`,
+            CREATE: `${API}/cuisine/incidents`,
+            RESOLUTION: (id) => `${API}/cuisine/incidents/${id}/resolution`,
+        },
+    },
+
+    LIVRAISONS: {
+        GET_ALL: `${API}/livraisons`,
+        MES_LIVRAISONS: `${API}/livraisons/mes-livraisons`,
+        GET_ONE: (id) => `${API}/livraisons/${id}`,
+        CREATE: `${API}/livraisons`,
+        ASSIGNER: (id) => `${API}/livraisons/${id}/assigner`,
+        STATUT: (id) => `${API}/livraisons/${id}/statut`,
+    },
+
     JOURNAL: {
         GET_ALL: `${API}/journal`,
     },

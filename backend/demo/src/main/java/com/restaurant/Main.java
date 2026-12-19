@@ -11,6 +11,9 @@ import com.restaurant.demo.DemoModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.salle.SalleModule;
 import com.restaurant.client.ClientModule;
+import com.restaurant.commande.CommandeModule;
+import com.restaurant.cuisine.CuisineModule;
+import com.restaurant.livraison.LivraisonModule;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -18,7 +21,12 @@ public class Main {
         // Ajouter ici : new PersonnelModule(), new CatalogueModule(), ...
         List<Module> modules = List.of(
                 new DemoModule(),
-                new PersonnelModule(), new ClientModule(),new SalleModule());
+                new PersonnelModule(),
+                new ClientModule(),
+                new SalleModule(),
+                new CommandeModule(),
+                new CuisineModule(),
+                new LivraisonModule());
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 

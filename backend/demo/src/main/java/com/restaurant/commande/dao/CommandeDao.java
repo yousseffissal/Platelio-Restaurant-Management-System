@@ -1,0 +1,104 @@
+package com.restaurant.commande.dao;
+
+import com.restaurant.commande.dto.CommandeRequest;
+import com.restaurant.commande.model.Commande;
+import com.restaurant.commande.model.ModeConsommation;
+import com.restaurant.commande.model.StatutCommande;
+import com.restaurant.core.Database;
+import com.restaurant.core.GenericDao;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+public class CommandeDao extends GenericDao<Commande, Long> {
+    private static final String FILTRE =
+            " WHERE (? IS NULL OR statut = ?) AND (? IS NULL OR mode_consommation = ?)";
+
+    public CommandeDao(Database db) {
+        super(db, "commande", rs -> new Commande(
+                rs.getLong("id"),
+                rs.getString("numero_unique"),
+                rs.getObject("date_creation", LocalDateTime.class),
+                ModeConsommation.valueOf(rs.getString("mode_consommation")),
+                StatutCommande.valueOf(rs.getString("statut")),
+                rs.getBigDecimal("frais_livraison"),
+                rs.getBigDecimal("montant_total"),
+                rs.getInt("estimation_preparation_min"),
+                rs.getObject("employe_id", Long.class),
+                rs.getObject("client_id", Long.class),
+                rs.getObject("table_id", Long.class),
+                rs.getObject("reservation_id", Long.class)
+        ));
+    }
+
+    public Optional<Commande> lockById(long id) {
+        return queryOne("SELECT * FROM commande WHERE id = ? FOR UPDATE", id);
+    }
+
+    public Optional<Commande> findByNumero(String numeroUnique) {
+        return queryOne("SELECT * FROM commande WHERE numero_unique = ?", numeroUnique);
+    }
+
+    public List<Commande> lister(StatutCommande statut, ModeConsommation mode, int limite, int decalage) {
+        String s = statut == null ? null : statut.name();
+        String m = mode == null ? null : mode.name();
+        return query(
+                "SELECT * FROM commande" + FILTRE + " ORDER BY date_creation DESC, id DESC LIMIT ? OFFSET ?",
+                s, s, m, m, limite, decalage
+        );
+    }
+
+    public long compter(StatutCommande statut, ModeConsommation mode) {
+        String s = statut == null ? null : statut.name();
+        String m = mode == null ? null : mode.name();
+        return db.withConnection(c -> {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + FILTRE)) {
+                ps.setString(1, s);
+                ps.setString(2, s);
+                ps.setString(3, m);
+                ps.setString(4, m);
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
+            }
+        });
+    }
+
+    public long creer(String numeroUnique, CommandeRequest r, BigDecimal montantTotal, Long employeId) {
+        return insert(
+                """
+                INSERT INTO commande (
+                    numero_unique,
+                    date_creation,
+                    mode_consommation,
+                    statut,
+                    frais_livraison,
+                    montant_total,
+                    estimation_preparation_min,
+                    employe_id,
+                    client_id,
+                    table_id,
+                    reservation_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                numeroUnique,
+                LocalDateTime.now(),
+                r.modeConsommation().name(),
+                StatutCommande.EN_ATTENTE.name(),
+                r.fraisLivraisonOuZero(),
+                montantTotal,
+                r.estimationPreparationMin(),
+                employeId,
+                r.clientId(),
+                r.tableId(),
+                r.reservationId()
+        );
+    }
+
+    public void changerStatut(long id, StatutCommande statut) {
+        update("UPDATE commande SET statut = ? WHERE id = ?", statut.name(), id);
+    }
+}
