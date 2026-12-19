@@ -11,7 +11,7 @@ import SessionManager from "./SessionManager";
 
 export default function DashboardShell({ title, children }) {
 
-    const { user, logout, loggingOut } = useAuth();
+    const { user, requestLogout, loggingOut } = useAuth();
     const [showSessions, setShowSessions] = useState(false);
 
     return (
@@ -52,7 +52,7 @@ export default function DashboardShell({ title, children }) {
                     </button>
 
                     <button
-                        onClick={logout}
+                        onClick={requestLogout}
                         disabled={loggingOut}
                         aria-label="Se déconnecter"
                         className="rounded-xl bg-platelio-cream p-3 text-platelio-primary transition hover:bg-platelio-peach"

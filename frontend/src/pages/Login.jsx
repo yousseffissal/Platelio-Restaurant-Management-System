@@ -9,8 +9,7 @@ import {
     EyeOff,
     ArrowRight,
     LoaderCircle,
-    ShieldCheck,
-    AlertCircle
+    ShieldCheck
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -33,8 +32,6 @@ export default function Login() {
 
     const [submitting, setSubmitting] = useState(false);
 
-    const [error, setError] = useState("");
-
     function handleChange(event) {
 
         setForm(previous => ({
@@ -48,7 +45,6 @@ export default function Login() {
 
         event.preventDefault();
 
-        setError("");
         setSubmitting(true);
 
         try {
@@ -58,12 +54,8 @@ export default function Login() {
                 motDePasse: form.motDePasse
             });
 
-        } catch (error) {
-
-            setError(
-                error.response?.data?.message ||
-                "Impossible de se connecter au serveur."
-            );
+        } catch {
+            // AuthProvider affiche le message dans la notification partagée.
 
         } finally {
 
@@ -177,21 +169,6 @@ export default function Login() {
                         </p>
 
                     </div>
-
-                    {error && (
-
-                        <div
-                            role="alert"
-                            className="mb-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-                        >
-
-                            <AlertCircle size={20} className="shrink-0" />
-
-                            {error}
-
-                        </div>
-
-                    )}
 
                     <form
                         onSubmit={handleSubmit}

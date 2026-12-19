@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import api, { SESSION_EXPIRED_EVENT } from "../api/axios";
 import ENDPOINTS from "../tools/Endpoints";
+import { AuthToast, LogoutDialog } from "../components/AuthPopup";
 
 export default function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
@@ -9,13 +10,19 @@ export default function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
     const [loggingOut, setLoggingOut] = useState(false);
     const [logoutError, setLogoutError] = useState("");
+    const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+    const [notice, setNotice] = useState(null);
     const logoutPending = useRef(false);
+
+    const dismissNotice = useCallback(() => setNotice(null), []);
+    const dismissLogoutError = useCallback(() => setLogoutError(""), []);
 
     const clearSession = useCallback(() => {
         sessionStorage.removeItem("platelio_token");
         setUser(null);
         setPermissions([]);
         setLogoutError("");
+        setLogoutDialogOpen(false);
     }, []);
 
     useEffect(() => {
@@ -24,6 +31,14 @@ export default function AuthProvider({ children }) {
 
         function onExpired() {
             clearSession();
+            // Une réponse 401 pendant le logout sera traitée par logout().
+            if (!logoutPending.current) {
+                setNotice({
+                    kind: "info",
+                    title: "Session terminée",
+                    message: "Votre session n’est plus valide. Veuillez vous reconnecter.",
+                });
+            }
         }
 
         window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
@@ -60,38 +75,84 @@ export default function AuthProvider({ children }) {
     }, [clearSession]);
 
     async function login(formData) {
-        const response = await api.post(ENDPOINTS.AUTH.LOGIN, formData);
-        const { token, profil, permissions: returnedPermissions } = response.data;
+        setNotice(null);
+        try {
+            const response = await api.post(ENDPOINTS.AUTH.LOGIN, formData);
+            const { token, profil, permissions: returnedPermissions } = response.data;
 
-        // Le backend a déjà créé la session et vérifié le compte.
-        sessionStorage.setItem("platelio_token", token);
-        setUser(profil);
-        setPermissions(returnedPermissions || []);
-        setLogoutError("");
-        return profil;
+            // Le backend a déjà créé la session et vérifié le compte.
+            sessionStorage.setItem("platelio_token", token);
+            setUser(profil);
+            setPermissions(returnedPermissions || []);
+            setLogoutError("");
+            setLogoutDialogOpen(false);
+            setNotice({
+                kind: "success",
+                title: "Connexion réussie",
+                message: profil.prenom ? `Bienvenue, ${profil.prenom} !` : "Bienvenue dans votre espace de travail.",
+            });
+            return profil;
+        } catch (error) {
+            const message = error.response?.data?.message;
+            setNotice({
+                kind: "error",
+                title: "Connexion impossible",
+                message: typeof message === "string" && message
+                    ? message : "Impossible de se connecter au serveur.",
+            });
+            throw error;
+        }
     }
 
+    function requestLogout() {
+        if (!user || logoutPending.current) return;
+        setNotice(null);
+        setLogoutError("");
+        setLogoutDialogOpen(true);
+    }
+
+    function closeLogoutDialog() {
+        if (logoutPending.current) return;
+        setLogoutDialogOpen(false);
+        setLogoutError("");
+    }
+
+    function finishLogout(token) {
+        const currentToken = sessionStorage.getItem("platelio_token");
+        // Ne pas déconnecter un compte qui vient de se reconnecter pendant la requête.
+        if (currentToken && currentToken !== token) return;
+
+        clearSession();
+        setNotice({
+            kind: "success",
+            title: "Déconnexion réussie",
+            message: "Vous êtes déconnecté de cet appareil.",
+        });
+    }
+
+    // Appel direct après confirmation (également utilisé par SessionManager).
     async function logout() {
         if (logoutPending.current) return false;
 
         const token = sessionStorage.getItem("platelio_token");
         if (!token) {
-            clearSession();
+            finishLogout(null);
             return true;
         }
 
         logoutPending.current = true;
         setLoggingOut(true);
+        setNotice(null);
         setLogoutError("");
 
         try {
             await api.post(ENDPOINTS.AUTH.LOGOUT);
-            if (sessionStorage.getItem("platelio_token") === token) clearSession();
+            finishLogout(token);
             return true;
         } catch (error) {
             // 401 : la session est déjà invalide côté serveur.
             if (error.response?.status === 401) {
-                if (sessionStorage.getItem("platelio_token") === token) clearSession();
+                finishLogout(token);
                 return true;
             }
             // En cas de panne réseau, ne pas annoncer une déconnexion réussie.
@@ -106,16 +167,27 @@ export default function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={{
-            user, permissions, loading, loggingOut, login, logout,
+            user, permissions, loading, loggingOut, login, logout, requestLogout,
             isAuthenticated: Boolean(user)
         }}>
             {children}
-            {logoutError && (
-                <div role="alert" className="fixed bottom-4 left-4 right-4 z-[60] mx-auto flex max-w-xl items-center gap-3 rounded-xl border border-red-200 bg-white p-4 text-sm text-red-800 shadow-lg">
-                    <span className="flex-1">{logoutError}</span>
-                    <button type="button" className="font-semibold underline" disabled={loggingOut} onClick={() => void logout()}>Réessayer</button>
-                    <button type="button" className="font-semibold" aria-label="Fermer" onClick={() => setLogoutError("")}>×</button>
-                </div>
+            {logoutDialogOpen && (
+                <LogoutDialog
+                    busy={loggingOut}
+                    error={logoutError}
+                    onClose={closeLogoutDialog}
+                    onConfirm={logout}
+                />
+            )}
+            {!logoutDialogOpen && logoutError ? (
+                <AuthToast
+                    notice={{ kind: "error", title: "Déconnexion impossible", message: logoutError }}
+                    onDismiss={dismissLogoutError}
+                    onRetry={logout}
+                    busy={loggingOut}
+                />
+            ) : !logoutDialogOpen && notice && (
+                <AuthToast notice={notice} onDismiss={dismissNotice} />
             )}
         </AuthContext.Provider>
     );

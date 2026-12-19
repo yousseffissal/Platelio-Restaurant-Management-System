@@ -1,0 +1,21 @@
+$paths = @(
+    ".vscode/tasks.json",
+    ".gitignore",
+    "README.md",
+    "backend/demo/src",
+    "backend/demo/pom.xml",
+    "backend/.gitignore",
+    "frontend/src",
+    "frontend/public",
+    "frontend/.env.example",
+    "frontend/.gitignore",
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/index.html",
+    "frontend/eslint.config.js",
+    "frontend/postcss.config.js",
+    "frontend/tailwind.config.js",
+    "frontend/vite.config.js"
+) | Where-Object { Test-Path $_ }
+
+tar.exe -a -cf ../Platelio-source.zip --exclude="application.properties" --exclude="application-*.properties" --exclude=".env" @paths

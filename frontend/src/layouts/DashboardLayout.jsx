@@ -12,7 +12,7 @@ import { ROLE_LABELS } from "../tools/roles";
 
 export default function DashboardLayout({ title }) {
 
-    const { user, logout } = useAuth();
+    const { user, requestLogout, loggingOut } = useAuth();
 
     return (
 
@@ -51,7 +51,8 @@ export default function DashboardLayout({ title }) {
                     </div>
 
                     <button
-                        onClick={logout}
+                        onClick={requestLogout}
+                        disabled={loggingOut}
                         title="Se déconnecter"
                         aria-label="Se déconnecter"
                         className="rounded-xl border border-white/15 p-3 transition hover:bg-platelio-primary"
