@@ -1,194 +1,154 @@
-/* eslint-disable react-refresh/only-export-components -- Ce fichier réunit la configuration et les URL, pas des composants réutilisables. */
-import { lazy } from "react";
-import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
-import { ROLES } from "../tools/roles";
+import { createBrowserRouter } from "react-router-dom";
 
-// Toutes les URL de l'interface sont définies ici.
-export const CLIENT_ROUTES = {
-  HOME: "/client",
-  MENU: "/client/menu",
-  PRODUCT: (id) => `/client/menu/${id}`,
-  CART: "/client/panier",
-  FAVORITES: "/client/favoris",
-  LOGIN: "/client/login",
-  REGISTER: "/client/register",
-  ACCOUNT: "/client/compte",
-};
-export const STAFF_LOGIN = "/";
-export const DASHBOARDS = {
-  [ROLES.ADMIN]: "/admin",
-  [ROLES.SERVEUR]: "/employee/serveur",
-  [ROLES.CUISINIER]: "/employee/cuisinier",
-  [ROLES.CAISSIER]: "/employee/caissier",
-  [ROLES.LIVREUR]: "/employee/livreur",
-};
-export const ADMIN_ROUTES = {
-  HOME: DASHBOARDS[ROLES.ADMIN],
-  EMPLOYEES: "/admin/employes",
-  PLANNING: "/admin/planning",
-  JOURNAL: "/admin/journal",
-  SESSIONS: "/admin/sessions",
-  PRODUCTS: "/admin/produits",
-  CATEGORIES: "/admin/categories",
-};
+import Login from "../pages/Login";
+import ErrorPage from "../pages/ErrorPage";
 
-// Empêche une redirection de connexion vers un espace extérieur au client.
-export function clientReturnPath(value) {
-  if (typeof value !== "string") return CLIENT_ROUTES.ACCOUNT;
-  const path = value.split("?")[0];
-  const allowed = [
-    CLIENT_ROUTES.HOME,
-    CLIENT_ROUTES.MENU,
-    CLIENT_ROUTES.CART,
-    CLIENT_ROUTES.FAVORITES,
-    CLIENT_ROUTES.ACCOUNT,
-  ];
-  if (
-    allowed.includes(path) ||
-    (matchPath(CLIENT_ROUTES.PRODUCT(":id"), path) &&
-      /^\/client\/menu\/\d+$/.test(path))
-  )
-    return value;
-  return CLIENT_ROUTES.ACCOUNT;
-}
+import PrivateRoute from "../components/PrivateRoute";
+import RoleGuard from "../components/RoleGuard";
 
-// Les pages sont chargées uniquement lorsque l'utilisateur y accède.
-const Login = lazy(() => import("../pages/Login"));
-const ErrorPage = lazy(() => import("../pages/ErrorPage"));
-const AuthProvider = lazy(() => import("../context/AuthProvider"));
-const PrivateRoute = lazy(() => import("../components/PrivateRoute"));
-const RoleGuard = lazy(() => import("../components/RoleGuard"));
+import { ROLES, DASHBOARDS } from "../tools/roles";
 
-const AdminDashboard = lazy(
-  () => import("../dashboards/admin/pages/AdminDashboard"),
-);
-const Overview = lazy(() => import("../dashboards/admin/pages/Overview"));
-const Employees = lazy(() => import("../dashboards/admin/pages/Employees"));
-const Planning = lazy(() => import("../dashboards/admin/pages/Planning"));
-const Journal = lazy(() => import("../dashboards/admin/pages/Journal"));
-const Sessions = lazy(() => import("../dashboards/admin/pages/Sessions"));
-const Products = lazy(() => import("../dashboards/admin/pages/Products"));
-const Categories = lazy(() => import("../dashboards/admin/pages/Categories"));
-const ServeurDashboard = lazy(
-  () => import("../dashboards/serveur/pages/ServeurDashboard"),
-);
-const CuisinierDashboard = lazy(
-  () => import("../dashboards/cuisinier/pages/CuisinierDashboard"),
-);
-const CaissierDashboard = lazy(
-  () => import("../dashboards/caissier/pages/CaissierDashboard"),
-);
-const LivreurDashboard = lazy(
-  () => import("../dashboards/livreur/pages/LivreurDashboard"),
-);
+// Admin Dashboard
+import AdminDashboard from "../dashboards/admin/pages/AdminDashboard";
+import Overview from "../dashboards/admin/pages/Overview";
+import Employees from "../dashboards/admin/pages/Employees";
+import Planning from "../dashboards/admin/pages/Planning";
+import Journal from "../dashboards/admin/pages/Journal";
+import Sessions from "../dashboards/admin/pages/Sessions";
+import Products from "../dashboards/admin/pages/Products";
+import Categories from "../dashboards/admin/pages/Categories";
+import Tables from "../dashboards/admin/pages/Tables";
+import Reservations from "../dashboards/admin/pages/Reservations";
 
-const ClientLayout = lazy(() => import("../client/components/ClientLayout"));
-const ClientPrivateRoute = lazy(
-  () => import("../client/components/ClientPrivateRoute"),
-);
-const ClientHome = lazy(() => import("../client/pages/ClientHome"));
-const ClientMenu = lazy(() => import("../client/pages/ClientMenu"));
-const ClientProduct = lazy(() => import("../client/pages/ClientProduct"));
-const ClientCart = lazy(() => import("../client/pages/ClientCart"));
-const ClientAuthPage = lazy(() => import("../client/pages/ClientAuthPage"));
-const ClientAccount = lazy(() => import("../client/pages/ClientAccount"));
-const ClientFavorites = lazy(() => import("../client/pages/ClientFavorites"));
-const ClientErrorPage = lazy(() => import("../client/pages/ClientErrorPage"));
+// Employee Dashboards
+import ServeurDashboard from "../dashboards/serveur/pages/ServeurDashboard";
+import CuisinierDashboard from "../dashboards/cuisinier/pages/CuisinierDashboard";
+import CaissierDashboard from "../dashboards/caissier/pages/CaissierDashboard";
+import LivreurDashboard from "../dashboards/livreur/pages/LivreurDashboard";
 
-const C = CLIENT_ROUTES;
-const A = ADMIN_ROUTES;
 const router = createBrowserRouter([
-  // Le catalogue est public ; le compte, le panier et les favoris sont privés.
   {
-    path: C.HOME,
-    element: <ClientLayout />,
-    errorElement: <ClientErrorPage status={500} standalone />,
+    path: "/",
+    element: <Login />,
+  },
+
+  {
+    element: <PrivateRoute />,
+
     children: [
-      { index: true, element: <ClientHome /> },
-      { path: C.MENU, element: <ClientMenu /> },
-      { path: C.PRODUCT(":id"), element: <ClientProduct /> },
-      { path: C.LOGIN, element: <ClientAuthPage key="client-login" /> },
+      // ADMIN
       {
-        path: C.REGISTER,
-        element: <ClientAuthPage key="client-register" register />,
-      },
-      {
-        element: <ClientPrivateRoute />,
+        path: DASHBOARDS[ROLES.ADMIN],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.ADMIN]}>
+            <AdminDashboard />
+          </RoleGuard>
+        ),
+
         children: [
-          { path: C.CART, element: <ClientCart /> },
-          { path: C.FAVORITES, element: <ClientFavorites /> },
-          { path: C.ACCOUNT, element: <ClientAccount /> },
+          {
+            index: true,
+            element: <Overview />,
+          },
+
+          {
+            path: "employes",
+            element: <Employees />,
+          },
+
+          {
+            path: "planning",
+            element: <Planning />,
+          },
+
+          {
+            path: "journal",
+            element: <Journal />,
+          },
+
+          {
+            path: "sessions",
+            element: <Sessions />,
+          },
+
+          {
+            path: "produits",
+            element: <Products />,
+          },
+
+          {
+            path: "categories",
+            element: <Categories />,
+          },
+          { path: "salle", element: <Tables /> },
+          { path: "reservations", element: <Reservations /> },
+
+          {
+            path: "*",
+            element: <ErrorPage status={404} />,
+          },
         ],
       },
-      { path: "*", element: <ClientErrorPage status={404} /> },
+
+      // SERVEUR
+      {
+        path: DASHBOARDS[ROLES.SERVEUR],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.SERVEUR]}>
+            <ServeurDashboard />
+          </RoleGuard>
+        ),
+
+        children: [],
+      },
+
+      // CUISINIER
+      {
+        path: DASHBOARDS[ROLES.CUISINIER],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+            <CuisinierDashboard />
+          </RoleGuard>
+        ),
+
+        children: [],
+      },
+
+      // CAISSIER
+      {
+        path: DASHBOARDS[ROLES.CAISSIER],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.CAISSIER]}>
+            <CaissierDashboard />
+          </RoleGuard>
+        ),
+
+        children: [],
+      },
+
+      // LIVREUR
+      {
+        path: DASHBOARDS[ROLES.LIVREUR],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.LIVREUR]}>
+            <LivreurDashboard />
+          </RoleGuard>
+        ),
+
+        children: [],
+      },
     ],
   },
-  // L'authentification du personnel est séparée de celle des clients.
+
   {
-    element: (
-      <AuthProvider>
-        <Outlet />
-      </AuthProvider>
-    ),
-    children: [
-      { path: STAFF_LOGIN, element: <Login /> },
-      {
-        element: <PrivateRoute />,
-        children: [
-          {
-            path: A.HOME,
-            element: (
-              <RoleGuard allowedRoles={[ROLES.ADMIN]}>
-                <AdminDashboard />
-              </RoleGuard>
-            ),
-            children: [
-              { index: true, element: <Overview /> },
-              { path: A.EMPLOYEES, element: <Employees /> },
-              { path: A.PLANNING, element: <Planning /> },
-              { path: A.JOURNAL, element: <Journal /> },
-              { path: A.SESSIONS, element: <Sessions /> },
-              { path: A.PRODUCTS, element: <Products /> },
-              { path: A.CATEGORIES, element: <Categories /> },
-              { path: "*", element: <ErrorPage status={404} /> },
-            ],
-          },
-          {
-            path: DASHBOARDS[ROLES.SERVEUR],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.SERVEUR]}>
-                <ServeurDashboard />
-              </RoleGuard>
-            ),
-          },
-          {
-            path: DASHBOARDS[ROLES.CUISINIER],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-                <CuisinierDashboard />
-              </RoleGuard>
-            ),
-          },
-          {
-            path: DASHBOARDS[ROLES.CAISSIER],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.CAISSIER]}>
-                <CaissierDashboard />
-              </RoleGuard>
-            ),
-          },
-          {
-            path: DASHBOARDS[ROLES.LIVREUR],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.LIVREUR]}>
-                <LivreurDashboard />
-              </RoleGuard>
-            ),
-          },
-        ],
-      },
-      { path: "*", element: <ErrorPage status={404} /> },
-    ],
+    path: "*",
+    element: <ErrorPage status={404} />,
   },
 ]);
+
 export default router;

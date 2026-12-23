@@ -13,6 +13,7 @@ public class ClientHandler {
     public ClientHandler(Router r, ClientService clients, NotificationService notifications) {
         Set<Role> acces = Set.of(Role.SERVEUR, Role.CAISSIER, Role.RESPONSABLE);
         r.get("/api/clients", acces, c -> c.json(clients.rechercher(c.queryParam("q")).stream().map(ClientDto::from).toList()));
+        //creation d un client
         r.post("/api/clients", acces, c -> {
             ClientRequest q = c.body(ClientRequest.class);
             q.validate();
