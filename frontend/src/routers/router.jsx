@@ -17,6 +17,8 @@ import Journal from "../dashboards/admin/pages/Journal";
 import Sessions from "../dashboards/admin/pages/Sessions";
 import Products from "../dashboards/admin/pages/Products";
 import Categories from "../dashboards/admin/pages/Categories";
+import Tables from "../dashboards/admin/pages/Tables";
+import Reservations from "../dashboards/admin/pages/Reservations";
 
 // Employee Dashboards
 import ServeurDashboard from "../dashboards/serveur/pages/ServeurDashboard";
@@ -25,132 +27,128 @@ import CaissierDashboard from "../dashboards/caissier/pages/CaissierDashboard";
 import LivreurDashboard from "../dashboards/livreur/pages/LivreurDashboard";
 
 const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Login />,
+  },
 
-    {
-        path: "/",
-        element: <Login />,
-    },
+  {
+    element: <PrivateRoute />,
 
-    {
-        element: <PrivateRoute />,
+    children: [
+      // ADMIN
+      {
+        path: DASHBOARDS[ROLES.ADMIN],
+
+        element: (
+          <RoleGuard allowedRoles={[ROLES.ADMIN]}>
+            <AdminDashboard />
+          </RoleGuard>
+        ),
 
         children: [
+          {
+            index: true,
+            element: <Overview />,
+          },
 
-            // ADMIN
-            {
-                path: DASHBOARDS[ROLES.ADMIN],
+          {
+            path: "employes",
+            element: <Employees />,
+          },
 
-                element: (
-                    <RoleGuard allowedRoles={[ROLES.ADMIN]}>
-                        <AdminDashboard />
-                    </RoleGuard>
-                ),
+          {
+            path: "planning",
+            element: <Planning />,
+          },
 
-                children: [
+          {
+            path: "journal",
+            element: <Journal />,
+          },
 
-                    {
-                        index: true,
-                        element: <Overview />
-                    },
+          {
+            path: "sessions",
+            element: <Sessions />,
+          },
 
-                    {
-                        path: "employes",
-                        element: <Employees />
-                    },
+          {
+            path: "produits",
+            element: <Products />,
+          },
 
-                    {
-                        path: "planning",
-                        element: <Planning />
-                    },
+          {
+            path: "categories",
+            element: <Categories />,
+          },
+          { path: "salle", element: <Tables /> },
+          { path: "reservations", element: <Reservations /> },
 
-                    {
-                        path: "journal",
-                        element: <Journal />
-                    },
+          {
+            path: "*",
+            element: <ErrorPage status={404} />,
+          },
+        ],
+      },
 
-                    {
-                        path: "sessions",
-                        element: <Sessions />
-                    },
+      // SERVEUR
+      {
+        path: DASHBOARDS[ROLES.SERVEUR],
 
-                    {
-                        path: "produits",
-                        element: <Products />
-                    },
+        element: (
+          <RoleGuard allowedRoles={[ROLES.SERVEUR]}>
+            <ServeurDashboard />
+          </RoleGuard>
+        ),
 
-                    {
-                        path: "categories",
-                        element: <Categories />
-                    },
+        children: [],
+      },
 
-                    {
-                        path: "*",
-                        element: <ErrorPage status={404} />
-                    }
+      // CUISINIER
+      {
+        path: DASHBOARDS[ROLES.CUISINIER],
 
-                ]
-            },
+        element: (
+          <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+            <CuisinierDashboard />
+          </RoleGuard>
+        ),
 
-            // SERVEUR
-            {
-                path: DASHBOARDS[ROLES.SERVEUR],
+        children: [],
+      },
 
-                element: (
-                    <RoleGuard allowedRoles={[ROLES.SERVEUR]}>
-                        <ServeurDashboard />
-                    </RoleGuard>
-                ),
+      // CAISSIER
+      {
+        path: DASHBOARDS[ROLES.CAISSIER],
 
-                children: []
-            },
+        element: (
+          <RoleGuard allowedRoles={[ROLES.CAISSIER]}>
+            <CaissierDashboard />
+          </RoleGuard>
+        ),
 
-            // CUISINIER
-            {
-                path: DASHBOARDS[ROLES.CUISINIER],
+        children: [],
+      },
 
-                element: (
-                    <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-                        <CuisinierDashboard />
-                    </RoleGuard>
-                ),
+      // LIVREUR
+      {
+        path: DASHBOARDS[ROLES.LIVREUR],
 
-                children: []
-            },
+        element: (
+          <RoleGuard allowedRoles={[ROLES.LIVREUR]}>
+            <LivreurDashboard />
+          </RoleGuard>
+        ),
 
-            // CAISSIER
-            {
-                path: DASHBOARDS[ROLES.CAISSIER],
+        children: [],
+      },
+    ],
+  },
 
-                element: (
-                    <RoleGuard allowedRoles={[ROLES.CAISSIER]}>
-                        <CaissierDashboard />
-                    </RoleGuard>
-                ),
-
-                children: []
-            },
-
-            // LIVREUR
-            {
-                path: DASHBOARDS[ROLES.LIVREUR],
-
-                element: (
-                    <RoleGuard allowedRoles={[ROLES.LIVREUR]}>
-                        <LivreurDashboard />
-                    </RoleGuard>
-                ),
-
-                children: []
-            }
-
-        ]
-    },
-
-    {
-        path: "*",
-        element: <ErrorPage status={404} />
-    }
-
+  {
+    path: "*",
+    element: <ErrorPage status={404} />,
+  },
 ]);
 
 export default router;

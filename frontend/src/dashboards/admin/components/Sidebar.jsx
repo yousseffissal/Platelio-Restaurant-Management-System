@@ -1,8 +1,10 @@
 import { NavLink } from "react-router-dom";
 import {
+  CalendarCheck,
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
+  LayoutGrid,
   UsersRound,
   Laptop,
   UtensilsCrossed,
@@ -18,6 +20,8 @@ const items = [
   { to: "/admin/journal", label: "Journal", icon: ClipboardList },
   { to: "/admin/produits", label: "Produits", icon: UtensilsCrossed },
   { to: "/admin/categories", label: "Catégories", icon: Tags },
+  { to: "/admin/salle", label: "Plan de salle", icon: LayoutGrid },
+  { to: "/admin/reservations", label: "Réservations", icon: CalendarCheck },
   { to: "/admin/sessions", label: "Sessions", icon: Laptop },
 ];
 
