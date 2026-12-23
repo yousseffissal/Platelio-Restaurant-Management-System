@@ -28,6 +28,22 @@ CREATE TABLE employe (
         ('RESPONSABLE','SERVEUR','CUISINIER','CAISSIER','LIVREUR'))
 ) ENGINE=InnoDB;
 
+CREATE TABLE session_employe (
+    id                BIGINT AUTO_INCREMENT PRIMARY KEY,
+    employe_id        BIGINT NOT NULL,
+    jti               CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    date_creation     DATETIME NOT NULL,
+    date_expiration   DATETIME NOT NULL,
+    date_revocation   DATETIME NULL,
+    user_agent        VARCHAR(255) NULL,
+    CONSTRAINT uk_session_jti UNIQUE (jti),
+    CONSTRAINT fk_session_employe FOREIGN KEY (employe_id)
+        REFERENCES employe(id) ON DELETE CASCADE,
+    CONSTRAINT ck_session_dates CHECK (date_expiration > date_creation),
+    INDEX idx_session_employe_active (employe_id, date_revocation, date_expiration),
+    INDEX idx_session_expiration (date_expiration)
+) ENGINE=InnoDB;
+
 CREATE TABLE affectation_horaire (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     employe_id       BIGINT      NOT NULL,
@@ -61,6 +77,32 @@ CREATE TABLE client (
     telephone          VARCHAR(20),
     email              VARCHAR(120) UNIQUE,
     adresse_livraison  VARCHAR(255)
+) ENGINE=InnoDB;
+
+CREATE TABLE compte_client (
+    id                 BIGINT PRIMARY KEY,
+    email_connexion    VARCHAR(120) NOT NULL UNIQUE,
+    mot_de_passe_hash  VARCHAR(255) NOT NULL,
+    actif              BOOLEAN NOT NULL DEFAULT TRUE,
+    date_creation      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_compte_client FOREIGN KEY (id)
+        REFERENCES client(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Dates de session stockées en UTC.
+CREATE TABLE session_client (
+    id                BIGINT AUTO_INCREMENT PRIMARY KEY,
+    client_id         BIGINT NOT NULL,
+    jti               CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    date_creation     DATETIME NOT NULL,
+    date_expiration   DATETIME NOT NULL,
+    date_revocation   DATETIME NULL,
+    CONSTRAINT uk_session_client_jti UNIQUE (jti),
+    CONSTRAINT fk_session_compte_client FOREIGN KEY (client_id)
+        REFERENCES compte_client(id) ON DELETE CASCADE,
+    CONSTRAINT ck_session_client_dates CHECK (date_expiration > date_creation),
+    INDEX idx_session_client_active (client_id, date_revocation, date_expiration),
+    INDEX idx_session_client_expiration (date_expiration)
 ) ENGINE=InnoDB;
 
 CREATE TABLE table_restaurant (
@@ -108,17 +150,46 @@ CREATE TABLE ingredient (
     CONSTRAINT ck_ingr_qte CHECK (quantite_disponible >= 0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE categorie_produit (
+    id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nom       VARCHAR(80) NOT NULL UNIQUE,
+    `type`    VARCHAR(20) NOT NULL,
+    actif     BOOLEAN NOT NULL DEFAULT TRUE,
+    code_base VARCHAR(20) NULL UNIQUE,
+    CONSTRAINT ck_categorie_type CHECK (`type` IN
+        ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),
+    CONSTRAINT ck_categorie_base CHECK (code_base IS NULL OR code_base = `type`),
+    UNIQUE KEY uk_categorie_id_type (id, `type`)
+) ENGINE=InnoDB;
+
+-- Une catégorie de base par ancien type. Le code stable est indépendant du nom affiché.
+INSERT INTO categorie_produit (nom, `type`, code_base)
+SELECT d.nom, d.type, d.type
+FROM (
+    SELECT 'Entrées' AS nom, 'ENTREE' AS `type`
+    UNION ALL SELECT 'Plats', 'PLAT'
+    UNION ALL SELECT 'Desserts', 'DESSERT'
+    UNION ALL SELECT 'Boissons', 'BOISSON'
+    UNION ALL SELECT 'Accompagnements', 'ACCOMPAGNEMENT'
+    UNION ALL SELECT 'Autres', 'AUTRE'
+) AS d
+WHERE NOT EXISTS (SELECT 1 FROM categorie_produit c WHERE c.code_base = d.type);
+
 CREATE TABLE produit (
     id                          BIGINT AUTO_INCREMENT PRIMARY KEY,
     nom                         VARCHAR(120)  NOT NULL,
     description                 TEXT,
     prix_unitaire               DECIMAL(10,2) NOT NULL,
-    categorie                   VARCHAR(20)   NOT NULL,     -- CategorieProduit
+    categorie                   VARCHAR(20)   NOT NULL,     -- type fixe CategorieProduit
+    categorie_id                BIGINT        NOT NULL,     -- catégorie dynamique
     disponible_manuellement     BOOLEAN       NOT NULL DEFAULT TRUE,
     temps_preparation_estime_min INT          NOT NULL DEFAULT 0,
+    image_url                   VARCHAR(500),
     CONSTRAINT ck_produit_prix CHECK (prix_unitaire >= 0),
     CONSTRAINT ck_produit_categorie CHECK (categorie IN
         ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),
+    CONSTRAINT fk_produit_categorie_dynamique FOREIGN KEY (categorie_id, categorie)
+        REFERENCES categorie_produit(id, `type`),
     INDEX idx_produit_categorie (categorie)
 ) ENGINE=InnoDB;
 
@@ -352,7 +423,7 @@ CREATE TABLE incident_cuisine (
     resolu           BOOLEAN     NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_inc_commande FOREIGN KEY (commande_id) REFERENCES commande(id),
     CONSTRAINT fk_inc_employe  FOREIGN KEY (employe_id)  REFERENCES employe(id),
-    CONSTRAINT ck_inc_type CHECK (type IN
+    CONSTRAINT ck_inc_type CHECK (`type` IN
         ('INGREDIENT_MANQUANT','ERREUR_PREPARATION','PANNE_MATERIEL','RETARD','AUTRE'))
 ) ENGINE=InnoDB;
 
@@ -451,7 +522,7 @@ CREATE TABLE mouvement_stock (
     CONSTRAINT fk_ms_employe    FOREIGN KEY (employe_id)              REFERENCES employe(id),
     CONSTRAINT fk_ms_commande   FOREIGN KEY (commande_id)             REFERENCES commande(id),
     CONSTRAINT fk_ms_cf         FOREIGN KEY (commande_fournisseur_id) REFERENCES commande_fournisseur(id),
-    CONSTRAINT ck_ms_type CHECK (type IN
+    CONSTRAINT ck_ms_type CHECK (`type` IN
         ('ENTREE','SORTIE_CONSOMMATION','SORTIE_PERTE','SORTIE_PEREMPTION','AJUSTEMENT')),
     INDEX idx_ms_ingredient_date (ingredient_id, date_mouvement),
     INDEX idx_ms_commande (commande_id)

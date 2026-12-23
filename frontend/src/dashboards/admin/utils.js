@@ -49,6 +49,20 @@ const ACTIONS = {
   PLANNING_CREE: "Affectation créée",
   PLANNING_MODIFIE: "Affectation modifiée",
   PLANNING_SUPPRIME: "Affectation supprimée",
+  PRODUIT_CREE: "Produit créé",
+  PRODUIT_IMAGE_AJOUTEE: "Image ajoutée",
+  PRODUIT_IMAGE_REMPLACEE: "Image remplacée",
+  PRODUIT_IMAGE_SUPPRIMEE: "Image supprimée",
+  PRODUIT_CATEGORIE_CREE: "Catégorie créée",
+  PRODUIT_CATEGORIE_MODIFIE: "Catégorie modifiée",
+  PRODUIT_CATEGORIE_ACTIVE: "Catégorie activée",
+  PRODUIT_CATEGORIE_DESACTIVE: "Catégorie désactivée",
+  PRODUIT_MODIFIE: "Produit modifié",
+  PRODUIT_DISPONIBLE: "Produit disponible",
+  PRODUIT_INDISPONIBLE: "Produit indisponible",
+  SESSION_CREE: "Connexion",
+  SESSION_DECONNECTEE: "Déconnexion",
+  SESSION_REVOQUEE: "Session révoquée",
 };
 
 export function actionLabel(value) {

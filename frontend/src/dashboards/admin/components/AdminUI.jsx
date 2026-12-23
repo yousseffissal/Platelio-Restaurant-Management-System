@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
 import { secondaryButton } from "../styles";
 
@@ -95,22 +94,5 @@ export function StatusBadge({ active }) {
   );
 }
 
-export function Modal({ title, children, onClose, busy = false, wide = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  return (
-    <dialog ref={ref} aria-labelledby="admin-modal-title"
-      className={`m-auto max-h-[92vh] w-[calc(100%_-_2rem)] overflow-y-auto rounded-2xl border-0 bg-white p-0 text-platelio-dark shadow-2xl backdrop:bg-platelio-dark/50 ${wide ? "max-w-2xl" : "max-w-lg"}`}
-      onCancel={(event) => { event.preventDefault(); if (!busy) onClose(); }}>
-      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#f1e7e3] bg-white px-6 py-4">
-        <h2 id="admin-modal-title" className="text-lg font-bold">{title}</h2>
-        <button type="button" aria-label="Fermer" disabled={busy} onClick={onClose} className="rounded-lg p-2 text-[#78646d] hover:bg-platelio-cream/50"><X size={20} /></button>
-      </header>
-      {children}
-    </dialog>
-  );
-}
+// Le même composant est utilisé par les fenêtres de confirmation de toute l’application.
+export { default as Modal } from "../../../components/Modal";

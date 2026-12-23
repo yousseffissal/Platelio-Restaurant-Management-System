@@ -14,6 +14,9 @@ import Overview from "../dashboards/admin/pages/Overview";
 import Employees from "../dashboards/admin/pages/Employees";
 import Planning from "../dashboards/admin/pages/Planning";
 import Journal from "../dashboards/admin/pages/Journal";
+import Sessions from "../dashboards/admin/pages/Sessions";
+import Products from "../dashboards/admin/pages/Products";
+import Categories from "../dashboards/admin/pages/Categories";
 
 // Employee Dashboards
 import ServeurDashboard from "../dashboards/serveur/pages/ServeurDashboard";
@@ -63,6 +66,21 @@ const router = createBrowserRouter([
                     {
                         path: "journal",
                         element: <Journal />
+                    },
+
+                    {
+                        path: "sessions",
+                        element: <Sessions />
+                    },
+
+                    {
+                        path: "produits",
+                        element: <Products />
+                    },
+
+                    {
+                        path: "categories",
+                        element: <Categories />
                     },
 
                     {

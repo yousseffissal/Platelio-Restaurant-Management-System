@@ -1,0 +1,131 @@
+package com.restaurant.catalogue.service;
+
+import com.restaurant.catalogue.dao.ProduitRepository;
+import com.restaurant.catalogue.media.PolitiqueImageProduit;
+import com.restaurant.catalogue.dto.ProduitRequest;
+import com.restaurant.catalogue.model.CategorieProduit;
+import com.restaurant.catalogue.model.Produit;
+import com.restaurant.core.Database;
+import com.restaurant.core.PageResult;
+import com.restaurant.core.exception.BusinessException;
+import com.restaurant.core.exception.NotFoundException;
+import com.restaurant.core.exception.ValidationException;
+import com.restaurant.personnel.service.JournalService;
+import java.math.BigDecimal;
+
+public class CatalogueService {
+    private final ProduitRepository produits;
+    private final Database db;
+    private final JournalService journal;
+    private final CategorieService categories;
+
+    public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories) {
+        this.produits = produits;
+        this.db = db;
+        this.journal = journal;
+        this.categories = categories;
+    }
+
+    public PageResult<Produit> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
+        return rechercher(q, categorie, categorieId, true, page, taille);
+    }
+
+    public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie,
+                                                    Long categorieId, Boolean disponible, int page, int taille) {
+        return rechercher(q, categorie, categorieId, disponible, page, taille);
+    }
+
+    private PageResult<Produit> rechercher(String q, CategorieProduit categorie,
+                                           Long categorieId, Boolean disponible, int page, int taille) {
+        if (categorieId != null && categorieId <= 0)
+            throw new ValidationException("Identifiant catégorie invalide");
+        if (page < 1 || page > 100000)
+            throw new ValidationException("page : entre 1 et 100000");
+        if (taille < 1 || taille > 100)
+            throw new ValidationException("taille : entre 1 et 100");
+        String texte = q == null || q.isBlank() ? null : q.strip();
+        if (texte != null && texte.length() > 120)
+            throw new ValidationException("Recherche : 120 caractères maximum");
+
+        return produits.rechercher(texte, categorie, categorieId, disponible, page, taille);
+    }
+
+    public Produit getPublic(long id) {
+        verifierId(id);
+        return produits.findById(id)
+                .filter(Produit::disponible)
+                .orElseThrow(() -> new NotFoundException("Produit introuvable"));
+    }
+
+    public Produit getAdministration(long id) {
+        verifierId(id);
+        return produits.findById(id)
+                .orElseThrow(() -> new NotFoundException("Produit introuvable"));
+    }
+
+    public Produit creer(ProduitRequest request, long auteurId) {
+        return db.inTransaction(() -> {
+            Produit produit = request.versProduit(0, categories.resoudre(request.categorieId(), request.categorie()));
+            PolitiqueImageProduit.verifierCreation(produit.imageUrl());
+            long id = produits.creer(produit);
+            journal.enregistrer(auteurId, "PRODUIT_CREE", "Produit " + id + " — " + produit.nom());
+            return getAdministration(id);
+        });
+    }
+
+    public Produit modifier(long id, ProduitRequest request, long auteurId) {
+        verifierId(id);
+        return db.inTransaction(() -> {
+            Produit avant = verrouiller(id);
+            // Un ancien PUT avec le même type préserve la catégorie dynamique actuelle.
+            Long cible = request.categorieId() == null && request.categorie() == avant.categorie()
+                    ? Long.valueOf(avant.categorieId()) : request.categorieId();
+            Produit produit = request.versProduit(id, categories.resoudre(cible, request.categorie()));
+            produit = produit.avecImage(PolitiqueImageProduit.imagePourModification(avant.imageUrl(), produit.imageUrl()));
+            if (!avant.equals(produit)) {
+                produits.modifier(produit);
+                journal.enregistrer(auteurId, "PRODUIT_MODIFIE",
+                        "Produit " + id + " — " + produit.nom()
+                                + " | Prix : " + avant.prixUnitaire() + " -> " + produit.prixUnitaire());
+            }
+            return getAdministration(id);
+        });
+    }
+
+    public Produit changerDisponibilite(long id, boolean disponible, long auteurId) {
+        verifierId(id);
+        return db.inTransaction(() -> {
+            Produit avant = verrouiller(id);
+            if (avant.disponibleManuellement() != disponible) {
+                produits.changerDisponibilite(id, disponible);
+                journal.enregistrer(auteurId, disponible ? "PRODUIT_DISPONIBLE" : "PRODUIT_INDISPONIBLE",
+                        "Produit " + id + " — " + avant.nom());
+            }
+            return getAdministration(id);
+        });
+    }
+
+    /**
+     * Contrat partagé avec Commande : doit être appelé dans la transaction
+     * de création, afin de conserver le verrou jusqu'à l'insertion des lignes.
+     */
+    public Produit verifierPourCommande(long id, BigDecimal prixAttendu) {
+        verifierId(id);
+        Produit p = produits.lockById(id)
+                .orElseThrow(() -> new ValidationException("Produit introuvable : " + id));
+        if (!p.disponible())
+            throw new BusinessException("Produit indisponible : " + id);
+        if (prixAttendu == null || p.prixUnitaire().compareTo(prixAttendu) != 0)
+            throw new BusinessException("Prix du produit modifié : " + id);
+        return p;
+    }
+
+    private Produit verrouiller(long id) {
+        return produits.lockById(id)
+                .orElseThrow(() -> new NotFoundException("Produit introuvable"));
+    }
+
+    private static void verifierId(long id) {
+        if (id <= 0) throw new ValidationException("Identifiant produit invalide");
+    }
+}

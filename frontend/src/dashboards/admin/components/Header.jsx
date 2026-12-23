@@ -4,7 +4,7 @@ import BrandLogo from "../../../components/BrandLogo";
 import { employeeName, initials, roleLabel } from "../utils";
 
 export default function Header({ onMenu }) {
-  const { user, logout } = useAuth();
+  const { user, requestLogout, loggingOut } = useAuth();
   return (
     <header className="sticky top-0 z-30 flex min-h-[74px] items-center justify-between gap-3 border-b border-[#ecdfda] bg-white/95 px-4 backdrop-blur sm:px-7">
       <div className="flex items-center gap-3">
@@ -19,7 +19,7 @@ export default function Header({ onMenu }) {
           <p className="text-xs text-[#78646d]">{roleLabel(user?.role)}</p>
         </div>
         <span className="hidden h-8 w-px bg-[#eadeda] sm:block" />
-        <button type="button" onClick={logout} title="Déconnexion" aria-label="Se déconnecter" className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-platelio-primary hover:bg-platelio-cream/40">
+        <button type="button" onClick={requestLogout} disabled={loggingOut} title="Déconnexion" aria-label="Se déconnecter" className="flex h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-platelio-primary hover:bg-platelio-cream/40">
           <LogOut size={19} /><span className="hidden md:inline">Déconnexion</span>
         </button>
       </div>
