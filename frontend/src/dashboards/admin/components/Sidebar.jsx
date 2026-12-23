@@ -1,9 +1,11 @@
 import { ADMIN_ROUTES as A } from "../../../routers/router";
 import { NavLink } from "react-router-dom";
 import {
+  CalendarCheck,
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
+  LayoutGrid,
   UsersRound,
   Laptop,
   UtensilsCrossed,
@@ -13,13 +15,15 @@ import {
 import BrandLogo from "../../../components/BrandLogo";
 
 const items = [
-  { to: A.HOME, label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
-  { to: A.EMPLOYEES, label: "Employés", icon: UsersRound },
-  { to: A.PLANNING, label: "Planning", icon: CalendarDays },
-  { to: A.JOURNAL, label: "Journal", icon: ClipboardList },
-  { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
-  { to: A.CATEGORIES, label: "Catégories", icon: Tags },
-  { to: A.SESSIONS, label: "Sessions", icon: Laptop },
+  { to: "/admin", label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
+  { to: "/admin/employes", label: "Employés", icon: UsersRound },
+  { to: "/admin/planning", label: "Planning", icon: CalendarDays },
+  { to: "/admin/journal", label: "Journal", icon: ClipboardList },
+  { to: "/admin/produits", label: "Produits", icon: UtensilsCrossed },
+  { to: "/admin/categories", label: "Catégories", icon: Tags },
+  { to: "/admin/salle", label: "Plan de salle", icon: LayoutGrid },
+  { to: "/admin/reservations", label: "Réservations", icon: CalendarCheck },
+  { to: "/admin/sessions", label: "Sessions", icon: Laptop },
 ];
 
 export default function Sidebar({ open, onClose }) {

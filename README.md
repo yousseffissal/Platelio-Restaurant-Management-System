@@ -481,3 +481,4 @@ Pour la suite, mon objectif est de travailler dans cet ordre :
 L'idée est de faire avancer les interfaces à partir d'APIs réellement disponibles plutôt que de construire des écrans avec des données fictives ou des actions qui ne fonctionnent pas encore. De votre côté, vous pouvez continuer à développer vos modules avec le Core commun. Quand on doit modifier un modèle partagé, un rôle, un statut SQL ou le format d'une réponse API, il vaut mieux se mettre d'accord avant de faire la fusion pour éviter de casser le travail des autres.
 
 Voilà où j'en suis pour le moment sur `youssef`. La prochaine étape sera le portail client React, après les vérifications locales du catalogue et de l'authentification. On disposera ainsi d'un menu géré par le responsable et consultable par les clients à partir des mêmes données.
+L
