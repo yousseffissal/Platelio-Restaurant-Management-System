@@ -1,3 +1,4 @@
+import { ADMIN_ROUTES as A } from "../../../routers/router";
 import { NavLink } from "react-router-dom";
 import {
   CalendarDays,
@@ -12,13 +13,13 @@ import {
 import BrandLogo from "../../../components/BrandLogo";
 
 const items = [
-  { to: "/admin", label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
-  { to: "/admin/employes", label: "Employés", icon: UsersRound },
-  { to: "/admin/planning", label: "Planning", icon: CalendarDays },
-  { to: "/admin/journal", label: "Journal", icon: ClipboardList },
-  { to: "/admin/produits", label: "Produits", icon: UtensilsCrossed },
-  { to: "/admin/categories", label: "Catégories", icon: Tags },
-  { to: "/admin/sessions", label: "Sessions", icon: Laptop },
+  { to: A.HOME, label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
+  { to: A.EMPLOYEES, label: "Employés", icon: UsersRound },
+  { to: A.PLANNING, label: "Planning", icon: CalendarDays },
+  { to: A.JOURNAL, label: "Journal", icon: ClipboardList },
+  { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
+  { to: A.CATEGORIES, label: "Catégories", icon: Tags },
+  { to: A.SESSIONS, label: "Sessions", icon: Laptop },
 ];
 
 export default function Sidebar({ open, onClose }) {
@@ -37,7 +38,7 @@ export default function Sidebar({ open, onClose }) {
       >
         <div className="flex items-center justify-between px-6 pb-9 pt-8">
           <NavLink
-            to="/admin"
+            to={A.HOME}
             onClick={onClose}
             aria-label="Platelio — accueil de l’administration"
             className="flex min-w-0 flex-col items-start gap-2"

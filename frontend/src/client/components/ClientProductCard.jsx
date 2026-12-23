@@ -1,0 +1,76 @@
+import { Clock3, Plus, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { formatPrice, estimatedArrival } from "../cart";
+import { CLIENT_ROUTES as R } from "../../routers/router";
+import { FoodImage } from "./ClientUI";
+import { FavoriteButton, ProductRating } from "./ClientProductActions";
+import useClientActions from "../hooks/useClientActions";
+
+export default function ClientProductCard({ product }) {
+  const { addProduct, loading } = useClientActions();
+  return (
+    <article className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-client-line bg-client-surface p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-client max-xs:flex-row max-xs:gap-2">
+      <div className="relative min-w-0 max-xs:w-[34%] max-xs:shrink-0">
+        <Link
+          to={R.PRODUCT(product.id)}
+          className="block h-full overflow-hidden rounded-2xl xs:aspect-[1.3]"
+          aria-label={`Voir ${product.nom}`}
+        >
+          <FoodImage
+            product={product}
+            className="h-full min-h-[120px] w-full"
+          />
+          <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-client-primary">
+            <ArrowUpRight size={17} />
+          </span>
+        </Link>
+        <FavoriteButton
+          product={product}
+          className="absolute right-2 top-2 max-xs:bottom-2 max-xs:top-auto"
+        />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-2 xs:p-3">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-client-muted">
+          <span className="max-w-full truncate rounded-full bg-client-soft px-2 py-1 font-bold text-client-primary">
+            {product.categorieNom || "À la carte"}
+          </span>
+          {product.tempsPreparationEstimeMin >= 0 && (
+            <span
+              className="inline-flex items-center gap-1 whitespace-nowrap"
+              title="Préparation + livraison estimées"
+            >
+              <Clock3 size={13} />
+              {estimatedArrival(product)} min
+            </span>
+          )}
+        </div>
+        <Link
+          to={R.PRODUCT(product.id)}
+          className="break-words text-base font-extrabold leading-tight hover:text-client-primary sm:text-lg"
+        >
+          {product.nom}
+        </Link>
+        {product.description && (
+          <p className="line-clamp-2 break-words text-xs leading-relaxed text-client-muted sm:text-sm">
+            {product.description}
+          </p>
+        )}
+        <ProductRating product={product} compact />
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1">
+          <strong className="whitespace-nowrap text-base font-extrabold text-client-primary sm:text-lg">
+            {formatPrice(product.prixUnitaire)}
+          </strong>
+          <button
+            type="button"
+            onClick={() => addProduct(product)}
+            aria-label={`Ajouter ${product.nom} au panier`}
+            disabled={loading || product.disponible !== true}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-client-orange text-client-ink transition hover:bg-client-yellow focus-visible:outline focus-visible:outline-client-primary disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus size={22} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
