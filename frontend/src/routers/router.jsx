@@ -30,6 +30,8 @@ export const ADMIN_ROUTES = {
   SESSIONS: "/admin/sessions",
   PRODUCTS: "/admin/produits",
   CATEGORIES: "/admin/categories",
+  TABLES: "/admin/salle",
+  RESERVATIONS: "/admin/reservations",
 };
 
 // Empêche une redirection de connexion vers un espace extérieur au client.
@@ -69,6 +71,8 @@ const Journal = lazy(() => import("../dashboards/admin/pages/Journal"));
 const Sessions = lazy(() => import("../dashboards/admin/pages/Sessions"));
 const Products = lazy(() => import("../dashboards/admin/pages/Products"));
 const Categories = lazy(() => import("../dashboards/admin/pages/Categories"));
+const Tables = lazy(() => import("../dashboards/admin/pages/Tables"));
+const Reservations = lazy(() => import("../dashboards/admin/pages/Reservations"));
 const ServeurDashboard = lazy(
   () => import("../dashboards/serveur/pages/ServeurDashboard"),
 );
@@ -150,6 +154,8 @@ const router = createBrowserRouter([
               { path: A.SESSIONS, element: <Sessions /> },
               { path: A.PRODUCTS, element: <Products /> },
               { path: A.CATEGORIES, element: <Categories /> },
+              { path: A.TABLES, element: <Tables /> },
+              { path: A.RESERVATIONS, element: <Reservations /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },

@@ -1,9 +1,11 @@
 import { ADMIN_ROUTES as A } from "../../../routers/router";
 import { NavLink } from "react-router-dom";
 import {
+  CalendarCheck,
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
+  LayoutGrid,
   UsersRound,
   Laptop,
   UtensilsCrossed,
@@ -19,6 +21,8 @@ const items = [
   { to: A.JOURNAL, label: "Journal", icon: ClipboardList },
   { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
   { to: A.CATEGORIES, label: "Catégories", icon: Tags },
+  { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
+  { to: A.RESERVATIONS, label: "Réservations", icon: CalendarCheck },
   { to: A.SESSIONS, label: "Sessions", icon: Laptop },
 ];
 
