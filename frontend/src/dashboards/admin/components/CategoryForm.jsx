@@ -22,7 +22,10 @@ export default function CategoryForm({ category, types, onClose, onSaved }) {
     setError("");
     setBusy(true);
     try {
-      const result = await saveCategory(category?.id ?? null, { nom: name.trim(), type });
+      const result = await saveCategory(category?.id ?? null, {
+        nom: name.trim(),
+        type,
+      });
       onSaved(result, !category);
     } catch (err) {
       setError(errorMessage(err));
@@ -32,22 +35,67 @@ export default function CategoryForm({ category, types, onClose, onSaved }) {
   }
 
   return (
-    <Modal title={category ? "Modifier la catégorie" : "Nouvelle catégorie"} busy={busy} onClose={onClose}>
+    <Modal
+      title={category ? "Modifier la catégorie" : "Nouvelle catégorie"}
+      busy={busy}
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-5 p-6">
         <ErrorNotice message={error} />
         <Field label="Nom de la catégorie">
-          <input className={inputStyle} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required disabled={busy} placeholder="Ex. Pizzas, salades, jus…" />
+          <input
+            className={inputStyle}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={80}
+            required
+            disabled={busy}
+            placeholder="Ex. Pizzas, salades, jus…"
+          />
         </Field>
         <Field label="Type de produit">
-          <select className={inputStyle} value={type} onChange={(e) => setType(e.target.value)} required disabled={busy || Boolean(category)}>
+          <select
+            className={inputStyle}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            required
+            disabled={busy || Boolean(category)}
+          >
             <option value="">Choisir un type</option>
-            {[...new Set([...types, ...(category ? [category.type] : [])])].map((item) => <option value={item} key={item}>{typeLabel(item)}</option>)}
+            {[...new Set([...types, ...(category ? [category.type] : [])])].map(
+              (item) => (
+                <option value={item} key={item}>
+                  {typeLabel(item)}
+                </option>
+              ),
+            )}
           </select>
         </Field>
-        <p className="rounded-xl bg-platelio-cream/40 p-3 text-xs leading-relaxed text-[#78646d]">Le type est utilisé par les modules métier et ne peut plus être changé après la création.</p>
-        <div className="flex flex-wrap justify-end gap-3 border-t border-[#f1e7e3] pt-4">
-          <button type="button" className={secondaryButton} disabled={busy} onClick={onClose}>Annuler</button>
-          <button type="submit" className={primaryButton} disabled={busy || (!category && !types.length)}>{busy ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />} {category ? "Enregistrer" : "Créer la catégorie"}</button>
+        <p className="rounded-xl bg-platelio-cream/40 p-3 text-xs leading-relaxed text-platelio-muted">
+          Le type est utilisé par les modules métier et ne peut plus être changé
+          après la création.
+        </p>
+        <div className="flex flex-wrap justify-end gap-3 border-t border-platelio-border pt-4">
+          <button
+            type="button"
+            className={secondaryButton}
+            disabled={busy}
+            onClick={onClose}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            className={primaryButton}
+            disabled={busy || (!category && !types.length)}
+          >
+            {busy ? (
+              <Loader2 size={17} className="animate-spin" />
+            ) : (
+              <Save size={17} />
+            )}{" "}
+            {category ? "Enregistrer" : "Créer la catégorie"}
+          </button>
         </div>
       </form>
     </Modal>
