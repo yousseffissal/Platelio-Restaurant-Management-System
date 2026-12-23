@@ -1,20 +1,56 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, CircleOff, Pencil, Plus, Power, RefreshCw, Search, Tags, UtensilsCrossed } from "lucide-react";
-import { getCategories, getProductTypes, setCategoryActive } from "../api/catalogueApi";
+import {
+  CheckCircle2,
+  CircleOff,
+  Pencil,
+  Plus,
+  Power,
+  RefreshCw,
+  Search,
+  Tags,
+  UtensilsCrossed,
+} from "lucide-react";
+import {
+  getCategories,
+  getProductTypes,
+  setCategoryActive,
+} from "../api/catalogueApi";
 import useRequest from "../hooks/useRequest";
-import { Empty, ErrorNotice, Field, Loading, PageHeading, Panel, StatusBadge, SuccessNotice } from "../components/AdminUI";
+import {
+  Empty,
+  ErrorNotice,
+  Field,
+  Loading,
+  PageHeading,
+  Panel,
+  StatusBadge,
+  SuccessNotice,
+} from "../components/AdminUI";
 import CategoryForm from "../components/CategoryForm";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { typeLabel } from "../catalogueUtils";
 import { errorMessage } from "../utils";
-import { inputStyle, primaryButton, secondaryButton, tableCell, tableHead } from "../styles";
+import {
+  inputStyle,
+  primaryButton,
+  secondaryButton,
+  tableCell,
+  tableHead,
+} from "../styles";
 
 function CountCard({ label, value, icon: Icon, tone }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-[#ecdeda] bg-white p-4 sm:p-5">
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon size={23} /></span>
-      <div><p className="text-xs font-medium text-[#78646d]">{label}</p><p className="mt-1 text-2xl font-bold">{value}</p></div>
+    <div className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5">
+      <span
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}
+      >
+        <Icon size={23} />
+      </span>
+      <div>
+        <p className="text-xs font-medium text-platelio-muted">{label}</p>
+        <p className="mt-1 text-2xl font-bold">{value}</p>
+      </div>
     </div>
   );
 }
@@ -31,16 +67,26 @@ export default function Categories() {
   const [busy, setBusy] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [success, setSuccess] = useState("");
-  const rows = useMemo(() => (data ?? []).filter((category) =>
-    (!search.trim() || category.nom.toLocaleLowerCase("fr").includes(search.trim().toLocaleLowerCase("fr"))) &&
-    (!type || category.type === type) &&
-    (active === "" || category.actif === (active === "true"))
-  ), [data, search, type, active]);
+  const rows = useMemo(
+    () =>
+      (data ?? []).filter(
+        (category) =>
+          (!search.trim() ||
+            category.nom
+              .toLocaleLowerCase("fr")
+              .includes(search.trim().toLocaleLowerCase("fr"))) &&
+          (!type || category.type === type) &&
+          (active === "" || category.actif === (active === "true")),
+      ),
+    [data, search, type, active],
+  );
   const activeCount = data?.filter((category) => category.actif).length ?? 0;
 
   function saved(_category, created) {
     setForm(null);
-    setSuccess(created ? "La catégorie a été créée." : "La catégorie a été modifiée.");
+    setSuccess(
+      created ? "La catégorie a été créée." : "La catégorie a été modifiée.",
+    );
     setSearch("");
     setType("");
     setActive("");
@@ -53,7 +99,11 @@ export default function Categories() {
     setMutationError("");
     try {
       await setCategoryActive(selected.id, !selected.actif);
-      setSuccess(selected.actif ? "La catégorie a été désactivée. Ses produits sont masqués du catalogue public." : "La catégorie a été réactivée.");
+      setSuccess(
+        selected.actif
+          ? "La catégorie a été désactivée. Ses produits sont masqués du catalogue public."
+          : "La catégorie a été réactivée.",
+      );
       setSelected(null);
       refresh();
     } catch (err) {
@@ -65,84 +115,232 @@ export default function Categories() {
 
   return (
     <div className="space-y-5">
-      <PageHeading title="Catégories" description="Organisez le menu et contrôlez la visibilité des familles de produits.">
+      <PageHeading
+        title="Catégories"
+        description="Organisez le menu et contrôlez la visibilité des familles de produits."
+      >
         <div className="flex flex-wrap gap-2">
-          <Link to="../produits" className={secondaryButton}><UtensilsCrossed size={18} /> Produits</Link>
-          <button type="button" className={primaryButton} disabled={typesRequest.loading || !types.length} onClick={() => setForm({ category: null })}><Plus size={19} /> Nouvelle catégorie</button>
+          <Link to="../produits" className={secondaryButton}>
+            <UtensilsCrossed size={18} /> Produits
+          </Link>
+          <button
+            type="button"
+            className={primaryButton}
+            disabled={typesRequest.loading || !types.length}
+            onClick={() => setForm({ category: null })}
+          >
+            <Plus size={19} /> Nouvelle catégorie
+          </button>
         </div>
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
       <ErrorNotice message={typesRequest.error} retry={typesRequest.refresh} />
 
-      {data && <div className="grid gap-3 sm:grid-cols-3">
-        <CountCard label="Catégories" value={data.length} icon={Tags} tone="bg-platelio-cream text-platelio-primary" />
-        <CountCard label="Actives" value={activeCount} icon={CheckCircle2} tone="bg-emerald-50 text-emerald-700" />
-        <CountCard label="Inactives" value={data.length-activeCount} icon={CircleOff} tone="bg-stone-100 text-stone-600" />
-      </div>}
+      {data && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <CountCard
+            label="Catégories"
+            value={data.length}
+            icon={Tags}
+            tone="bg-platelio-cream text-platelio-primary"
+          />
+          <CountCard
+            label="Actives"
+            value={activeCount}
+            icon={CheckCircle2}
+            tone="bg-emerald-50 text-emerald-700"
+          />
+          <CountCard
+            label="Inactives"
+            value={data.length - activeCount}
+            icon={CircleOff}
+            tone="bg-stone-100 text-stone-600"
+          />
+        </div>
+      )}
 
       <Panel>
-        <div className="grid items-end gap-3 border-b border-[#f1e7e3] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_1fr_auto]">
+        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_1fr_auto]">
           <Field label="Recherche">
             <div className="relative">
-              <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-[#9e8c91]" />
-              <input className={`${inputStyle} pl-9`} placeholder="Nom de la catégorie…" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={80} />
+              <Search
+                size={17}
+                className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light"
+              />
+              <input
+                className={`${inputStyle} pl-9`}
+                placeholder="Nom de la catégorie…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                maxLength={80}
+              />
             </div>
           </Field>
           <Field label="Type">
-            <select className={inputStyle} value={type} onChange={(e) => setType(e.target.value)}>
+            <select
+              className={inputStyle}
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
               <option value="">Tous les types</option>
-              {[...new Set([...types, ...(data ?? []).map((category) => category.type)])].map((value) => <option key={value} value={value}>{typeLabel(value)}</option>)}
+              {[
+                ...new Set([
+                  ...types,
+                  ...(data ?? []).map((category) => category.type),
+                ]),
+              ].map((value) => (
+                <option key={value} value={value}>
+                  {typeLabel(value)}
+                </option>
+              ))}
             </select>
           </Field>
           <Field label="Statut">
-            <select className={inputStyle} value={active} onChange={(e) => setActive(e.target.value)}>
+            <select
+              className={inputStyle}
+              value={active}
+              onChange={(e) => setActive(e.target.value)}
+            >
               <option value="">Tous les statuts</option>
               <option value="true">Actives</option>
               <option value="false">Inactives</option>
             </select>
           </Field>
-          <button type="button" className={secondaryButton} onClick={() => { refresh(); typesRequest.refresh(); }}><RefreshCw size={17} className={loading ? "animate-spin" : ""} /> Actualiser</button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              refresh();
+              typesRequest.refresh();
+            }}
+          >
+            <RefreshCw size={17} className={loading ? "animate-spin" : ""} />{" "}
+            Actualiser
+          </button>
         </div>
-        {loading ? <Loading /> : error ? <div className="p-5"><ErrorNotice message={error} retry={refresh} /></div> : data && <>
-          {!rows.length
-            ? <Empty icon={Tags} title="Aucune catégorie trouvée" description="Modifiez vos filtres ou créez une catégorie." />
-            : <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left">
-                  <thead className="bg-[#faf6f3]"><tr>
-                    <th scope="col" className={tableHead}>Catégorie</th>
-                    <th scope="col" className={tableHead}>Type métier</th>
-                    <th scope="col" className={tableHead}>Statut</th>
-                    <th scope="col" className={`${tableHead} text-right`}>Actions</th>
-                  </tr></thead>
-                  <tbody className="divide-y divide-[#f1e7e3]">
-                    {rows.map((category) => <tr key={category.id} className="hover:bg-platelio-background/70">
-                      <td className={tableCell}>
-                        <div className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/70 text-platelio-primary"><Tags size={19} /></span>
-                          <div><p className="font-semibold">{category.nom}</p>{category.parDefaut && <p className="mt-0.5 text-xs text-[#78646d]">Catégorie de base</p>}</div>
-                        </div>
-                      </td>
-                      <td className={tableCell}>{typeLabel(category.type)}</td>
-                      <td className={tableCell}><StatusBadge active={category.actif} /></td>
-                      <td className={tableCell}><div className="flex justify-end gap-2">
-                        <button type="button" className={`${secondaryButton} px-3 text-xs`} aria-label={`Modifier ${category.nom}`} onClick={() => setForm({ category })}><Pencil size={15} /> Modifier</button>
-                        <button type="button" className={`${secondaryButton} px-3 text-xs ${category.actif ? "text-platelio-primary" : "text-emerald-700"}`} aria-label={`${category.actif ? "Désactiver" : "Activer"} ${category.nom}`} onClick={() => { setMutationError(""); setSelected(category); }}><Power size={15} /> {category.actif ? "Désactiver" : "Activer"}</button>
-                      </div></td>
-                    </tr>)}
-                  </tbody>
-                </table>
-              </div>}
-          <div className="border-t border-[#f1e7e3] px-5 py-4 text-sm text-[#78646d]">{rows.length} sur {data.length} catégorie(s)</div>
-        </>}
+        {loading ? (
+          <Loading />
+        ) : error ? (
+          <div className="p-5">
+            <ErrorNotice message={error} retry={refresh} />
+          </div>
+        ) : (
+          data && (
+            <>
+              {!rows.length ? (
+                <Empty
+                  icon={Tags}
+                  title="Aucune catégorie trouvée"
+                  description="Modifiez vos filtres ou créez une catégorie."
+                />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[680px] border-collapse text-left">
+                    <thead className="bg-platelio-subtle">
+                      <tr>
+                        <th scope="col" className={tableHead}>
+                          Catégorie
+                        </th>
+                        <th scope="col" className={tableHead}>
+                          Type métier
+                        </th>
+                        <th scope="col" className={tableHead}>
+                          Statut
+                        </th>
+                        <th scope="col" className={`${tableHead} text-right`}>
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-platelio-border">
+                      {rows.map((category) => (
+                        <tr
+                          key={category.id}
+                          className="hover:bg-platelio-background/70"
+                        >
+                          <td className={tableCell}>
+                            <div className="flex items-center gap-3">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/70 text-platelio-primary">
+                                <Tags size={19} />
+                              </span>
+                              <div>
+                                <p className="font-semibold">{category.nom}</p>
+                                {category.parDefaut && (
+                                  <p className="mt-0.5 text-xs text-platelio-muted">
+                                    Catégorie de base
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className={tableCell}>
+                            {typeLabel(category.type)}
+                          </td>
+                          <td className={tableCell}>
+                            <StatusBadge active={category.actif} />
+                          </td>
+                          <td className={tableCell}>
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                className={`${secondaryButton} px-3 text-xs`}
+                                aria-label={`Modifier ${category.nom}`}
+                                onClick={() => setForm({ category })}
+                              >
+                                <Pencil size={15} /> Modifier
+                              </button>
+                              <button
+                                type="button"
+                                className={`${secondaryButton} px-3 text-xs ${category.actif ? "text-platelio-primary" : "text-emerald-700"}`}
+                                aria-label={`${category.actif ? "Désactiver" : "Activer"} ${category.nom}`}
+                                onClick={() => {
+                                  setMutationError("");
+                                  setSelected(category);
+                                }}
+                              >
+                                <Power size={15} />{" "}
+                                {category.actif ? "Désactiver" : "Activer"}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">
+                {rows.length} sur {data.length} catégorie(s)
+              </div>
+            </>
+          )
+        )}
       </Panel>
-      {form && <CategoryForm category={form.category} types={types} onClose={() => setForm(null)} onSaved={saved} />}
-      {selected && <ConfirmDialog
-        title={selected.actif ? "Désactiver la catégorie" : "Activer la catégorie"}
-        description={selected.actif
-          ? `La catégorie « ${selected.nom} » et tous ses produits seront masqués du catalogue public. Les réglages individuels de disponibilité seront conservés.`
-          : `La catégorie « ${selected.nom} » sera réactivée. Seuls ses produits dont la vente est autorisée redeviendront disponibles.`}
-        label={selected.actif ? "Désactiver" : "Activer"}
-        busy={busy} error={mutationError} onClose={() => setSelected(null)} onConfirm={confirmActivation} />}
+      {form && (
+        <CategoryForm
+          category={form.category}
+          types={types}
+          onClose={() => setForm(null)}
+          onSaved={saved}
+        />
+      )}
+      {selected && (
+        <ConfirmDialog
+          title={
+            selected.actif ? "Désactiver la catégorie" : "Activer la catégorie"
+          }
+          description={
+            selected.actif
+              ? `La catégorie « ${selected.nom} » et tous ses produits seront masqués du catalogue public. Les réglages individuels de disponibilité seront conservés.`
+              : `La catégorie « ${selected.nom} » sera réactivée. Seuls ses produits dont la vente est autorisée redeviendront disponibles.`
+          }
+          label={selected.actif ? "Désactiver" : "Activer"}
+          busy={busy}
+          error={mutationError}
+          onClose={() => setSelected(null)}
+          onConfirm={confirmActivation}
+        />
+      )}
     </div>
   );
 }

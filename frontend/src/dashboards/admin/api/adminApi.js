@@ -2,17 +2,28 @@ import api from "../../../api/axios";
 import ENDPOINTS from "../../../tools/Endpoints";
 
 function pageResult(data) {
-  if (!data || !Array.isArray(data.elements) ||
-      !Number.isInteger(data.page) || data.page < 1 ||
-      !Number.isInteger(data.taille) || data.taille < 1 ||
-      !Number.isInteger(data.total) || data.total < 0) {
-    throw new Error("Format de pagination inattendu. Vérifiez le contrat de l’API.");
+  if (
+    !data ||
+    !Array.isArray(data.elements) ||
+    !Number.isInteger(data.page) ||
+    data.page < 1 ||
+    !Number.isInteger(data.taille) ||
+    data.taille < 1 ||
+    !Number.isInteger(data.total) ||
+    data.total < 0
+  ) {
+    throw new Error(
+      "Format de pagination inattendu. Vérifiez le contrat de l’API.",
+    );
   }
   return data;
 }
 
 export async function getEmployees(params = {}, signal) {
-  const { data } = await api.get(ENDPOINTS.EMPLOYES.GET_ALL, { params, signal });
+  const { data } = await api.get(ENDPOINTS.EMPLOYES.GET_ALL, {
+    params,
+    signal,
+  });
   return pageResult(data);
 }
 
@@ -34,12 +45,17 @@ export async function createEmployee(payload) {
 }
 
 export async function setEmployeeActive(id, actif) {
-  const { data } = await api.patch(ENDPOINTS.EMPLOYES.ACTIVATION(id), { actif });
+  const { data } = await api.patch(ENDPOINTS.EMPLOYES.ACTIVATION(id), {
+    actif,
+  });
   return data;
 }
 
 export async function getPlanning(params, signal) {
-  const { data } = await api.get(ENDPOINTS.PLANNING.GET_ALL, { params, signal });
+  const { data } = await api.get(ENDPOINTS.PLANNING.GET_ALL, {
+    params,
+    signal,
+  });
   if (!Array.isArray(data)) throw new Error("Format du planning inattendu.");
   return data;
 }

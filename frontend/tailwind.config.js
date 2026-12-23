@@ -1,41 +1,95 @@
 /** @type {import('tailwindcss').Config} */
-
 export default {
-    content: [
-        "./index.html",
-        "./src/**/*.{js,ts,jsx,tsx}",
-    ],
-
-    theme: {
-        extend: {
-            colors: {
-                platelio: {
-                    dark: "#381D2A",
-                    primary: "#C03221",
-                    accent: "#FF6B26",
-                    peach: "#FFB997",
-                    cream: "#FFE6C8",
-                    background: "#FFFAF5",
-                },
-            },
-
-            fontFamily: {
-                sans: ["Inter", "system-ui", "sans-serif"],
-            },
-
-            spacing: {
-                13: "3.25rem",
-                30: "7.5rem",
-                100: "25rem",
-                110: "27.5rem",
-                120: "30rem",
-            },
-
-            opacity: {
-                15: "0.15",
-            },
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {
+      // Toutes les couleurs de marque sont réunies ici.
+      colors: {
+        platelio: {
+          dark: "#381D2A",
+          primary: "#C03221",
+          "primary-hover": "#A3291B",
+          accent: "#FF6B26",
+          peach: "#FFB997",
+          cream: "#FFE6C8",
+          background: "#FFFAF5",
+          muted: "#78646D",
+          "muted-light": "#9E8C91",
+          border: "#F1E7E3",
+          "border-strong": "#E7D9D4",
+          input: "#E4D8D3",
+          subtle: "#FAF6F3",
+          "surface-muted": "#F7F3F1",
+          panel: "#ECDEDA",
+          separator: "#ECDFDA",
+          blush: "#F4ECEF",
+          "accent-soft": "#FFF0E7",
+          "accent-text": "#B64921",
+          "muted-warm": "#997C70",
+          "muted-border": "#B9A9A9",
+          "primary-dark": "#A52A1C",
+          rule: "#EADEDA",
+          "rule-soft": "#E9DDD9",
         },
+        client: {
+          primary: "#DC2D16",
+          "primary-hover": "#C62813",
+          red: "#FF0000",
+          orange: "#FF7400",
+          yellow: "#FFC100",
+          ink: "#292929",
+          muted: "#66635F",
+          placeholder: "#78736E",
+          surface: "#FFFFFF",
+          background: "#FFFFFF",
+          line: "#EEE7E0",
+          "line-hover": "#FFC493",
+          soft: "#FFF3E9",
+          peach: "#FFEAD8",
+          "gold-soft": "#FFF7D5",
+          green: "#26734B",
+          "success-soft": "#EAF6EE",
+          error: "#C62813",
+          "error-soft": "#FFF0EC",
+          warning: "#86500A",
+        },
+        // Les catégories ont leurs propres accents, indépendamment du thème.
+        food: {
+          salad: "#21804F",
+          "salad-bg": "#E7F7ED",
+          main: "#B54816",
+          "main-bg": "#FFF0DF",
+          dessert: "#AC3675",
+          "dessert-bg": "#FCE8F3",
+          drink: "#15769B",
+          "drink-bg": "#E6F6FC",
+          side: "#926207",
+          "side-bg": "#FFF4CF",
+          other: "#7357AD",
+          "other-bg": "#F2ECFC",
+        },
+      },
+      fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+      spacing: {
+        13: "3.25rem",
+        30: "7.5rem",
+        100: "25rem",
+        110: "27.5rem",
+        120: "30rem",
+      },
+      opacity: { 15: "0.15" },
+      screens: { xs: "400px", tablet: "861px" },
+      boxShadow: {
+        client: "0 9px 28px rgba(40,35,28,.07)",
+        header: "0 4px 20px rgba(41,41,41,.08)",
+      },
+      backgroundImage: {
+        // Le motif n'est utilisé que derrière le contenu, jamais dans les cartes.
+        "food-pattern":
+          'linear-gradient(#ffffffe5,#ffffffe5),url("/images/client/food-pattern.webp")',
+      },
+      backgroundSize: { pattern: "auto, 620px" },
     },
-
-    plugins: [],
+  },
+  plugins: [],
 };

@@ -1,3 +1,4 @@
+import { ADMIN_ROUTES as A } from "../../../routers/router";
 import { NavLink } from "react-router-dom";
 import {
   CalendarCheck,
@@ -41,7 +42,7 @@ export default function Sidebar({ open, onClose }) {
       >
         <div className="flex items-center justify-between px-6 pb-9 pt-8">
           <NavLink
-            to="/admin"
+            to={A.HOME}
             onClick={onClose}
             aria-label="Platelio — accueil de l’administration"
             className="flex min-w-0 flex-col items-start gap-2"

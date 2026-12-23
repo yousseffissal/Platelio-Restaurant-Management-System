@@ -2,11 +2,17 @@ import { ROLE_LABELS } from "../../tools/roles";
 
 export const employeeName = (employee) =>
   [employee?.prenom, employee?.nom].filter(Boolean).join(" ") ||
-  employee?.matricule || "Employé";
+  employee?.matricule ||
+  "Employé";
 
 export const initials = (employee) =>
-  [employee?.prenom, employee?.nom].filter(Boolean).map((v) => v[0]).join("").toUpperCase()
-    || employee?.matricule?.slice(0, 2).toUpperCase() || "PL";
+  [employee?.prenom, employee?.nom]
+    .filter(Boolean)
+    .map((v) => v[0])
+    .join("")
+    .toUpperCase() ||
+  employee?.matricule?.slice(0, 2).toUpperCase() ||
+  "PL";
 
 export const roleLabel = (role) => ROLE_LABELS[role] || role || "—";
 
@@ -34,12 +40,14 @@ export function formatDate(value, withTime = false) {
   const date = new Date(withTime ? value : `${value.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return String(value);
   return new Intl.DateTimeFormat("fr-FR", {
-    day: "2-digit", month: "short", year: "numeric",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   }).format(date);
 }
 
-export const formatTime = (value) => value ? String(value).slice(0, 5) : "—";
+export const formatTime = (value) => (value ? String(value).slice(0, 5) : "—");
 
 const ACTIONS = {
   EMPLOYE_CREE: "Employé créé",
@@ -66,13 +74,18 @@ const ACTIONS = {
 };
 
 export function actionLabel(value) {
-  return ACTIONS[value] || (value ? value.replaceAll("_", " ").toLowerCase() : "Action");
+  return (
+    ACTIONS[value] ||
+    (value ? value.replaceAll("_", " ").toLowerCase() : "Action")
+  );
 }
 
 export function errorMessage(error) {
   const status = error?.response?.status;
-  if (status === 401) return "Session expirée ou invalide. Déconnectez-vous puis reconnectez-vous.";
-  if (status === 403) return "Vous n’avez pas les droits nécessaires pour cette opération.";
+  if (status === 401)
+    return "Session expirée ou invalide. Déconnectez-vous puis reconnectez-vous.";
+  if (status === 403)
+    return "Vous n’avez pas les droits nécessaires pour cette opération.";
   const data = error?.response?.data;
   if (typeof data?.message === "string") return data.message;
   if (typeof data?.erreur === "string") return data.erreur;
