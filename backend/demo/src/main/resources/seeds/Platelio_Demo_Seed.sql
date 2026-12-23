@@ -1,126 +1,83 @@
 -- ============================================================================
--- PLATELIO - Reset et données de démonstration (MySQL / MariaDB, InnoDB)
--- ATTENTION : uniquement pour une base locale de test.
--- Supprime TOUTES les données des 31 tables du schéma initial, sauf la ligne
--- employe dont le matricule est ADMIN. Les tables, vues et contraintes restent.
--- Faire un export de sauvegarde avant exécution; arrêter le backend.
--- Tous les nouveaux comptes EMP001 à EMP017 :
--- mot de passe DEMO = PlatelioDemo123! (BCrypt $2a$, facteur 12).
--- Les noms, téléphones et emails .example sont fictifs.
--- Le compte ADMIN conserve son id, son profil et son hash existants.
+-- PLATELIO - Personnel, planning et journal de démonstration
+-- MySQL 8 / MariaDB 10.4 (XAMPP), base de développement uniquement.
+-- Ne supprime ni ne remplace les données existantes, y compris les sessions,
+-- les clients, les commandes et le catalogue.
+-- Crée les comptes EMP001 à EMP017 manquants. Mot de passe des nouveaux
+-- comptes : PlatelioDemo123! (hashs BCrypt de démonstration).
+-- Laisser le backend initialiser le compte ADMIN avant l'import.
+-- Arrêter le backend et sauvegarder la base avant d'exécuter ce fichier.
 -- ============================================================================
 SET NAMES utf8mb4;
 USE restaurant_db;
 
-DROP PROCEDURE IF EXISTS platelio_seed_demo_v1;
+DROP PROCEDURE IF EXISTS platelio_seed_demo;
 DELIMITER $$
 
-CREATE PROCEDURE platelio_seed_demo_v1()
+CREATE PROCEDURE platelio_seed_demo()
 BEGIN
     DECLARE v_admin_id BIGINT;
     DECLARE v_responsable_id BIGINT;
     DECLARE v_nb_admin INT;
-    DECLARE v_nb_tables INT;
-    DECLARE v_nb_expected INT;
     DECLARE v_now DATETIME;
-    DECLARE v_today DATE;
     DECLARE v_monday DATE;
+    DECLARE v_new_employes INT;
+    DECLARE v_new_affectations INT;
 
-    -- En cas d'erreur, annuler toutes les suppressions et insertions.
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
+        DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_plan;
+        DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_new;
+        DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_employes;
         RESIGNAL;
     END;
 
+    DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_plan;
+    DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_new;
+    DROP TEMPORARY TABLE IF EXISTS tmp_platelio_demo_employes;
+
+    CREATE TEMPORARY TABLE tmp_platelio_demo_employes (
+        matricule VARCHAR(30) PRIMARY KEY,
+        nom VARCHAR(80) NOT NULL,
+        prenom VARCHAR(80) NOT NULL,
+        telephone VARCHAR(20),
+        email VARCHAR(120) NOT NULL UNIQUE,
+        mot_de_passe_hash VARCHAR(255) NOT NULL,
+        role VARCHAR(20) NOT NULL,
+        actif BOOLEAN NOT NULL,
+        disponible_livraison BOOLEAN NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TEMPORARY TABLE tmp_platelio_demo_new (
+        matricule VARCHAR(30) PRIMARY KEY
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TEMPORARY TABLE tmp_platelio_demo_plan (
+        employe_id BIGINT NOT NULL,
+        jour DATE NOT NULL,
+        heure_debut TIME NOT NULL,
+        heure_fin TIME NOT NULL,
+        service_ou_poste VARCHAR(60) NOT NULL,
+        PRIMARY KEY (employe_id, jour)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
     START TRANSACTION;
 
-    -- Garde-fou : ne rien effacer si le schéma a évolué ou si une table
-    -- n'est pas transactionnelle. Les vues ne sont pas comptées.
-    SELECT COUNT(*) INTO v_nb_tables
-    FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_TYPE = 'BASE TABLE';
-
-    SELECT COUNT(*) INTO v_nb_expected
-    FROM information_schema.TABLES
-    WHERE TABLE_SCHEMA = DATABASE()
-      AND TABLE_TYPE = 'BASE TABLE'
-      AND ENGINE = 'InnoDB'
-      AND TABLE_NAME IN (
-            'affectation_horaire', 'journal_action', 'ligne_recette', 'menu_special_produit', 'produit_promotion',
-            'produit_option', 'ligne_commande_fournisseur', 'ligne_commande_option', 'historique_commande', 'incident_cuisine',
-            'notification', 'paiement', 'mouvement_stock', 'recette', 'menu_special',
-            'option_personnalisable', 'lot_ingredient', 'commande_fournisseur', 'ligne_commande', 'livraison',
-            'facture', 'ingredient', 'produit', 'promotion', 'fournisseur',
-            'poste_cuisine', 'commande', 'employe', 'reservation', 'client',
-            'table_restaurant'
-      );
-
-    IF v_nb_tables <> 31 OR v_nb_expected <> 31 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Schema different: aucune donnee supprimee. Verifier schemas.sql.';
-    END IF;
-
-    -- ADMIN doit exister, être actif et avoir le rôle RESPONSABLE.
+    -- Le compte ADMIN doit exister; son profil et son mot de passe restent intacts.
     SELECT COUNT(*), MAX(id) INTO v_nb_admin, v_admin_id
     FROM employe
-    WHERE matricule = 'ADMIN'
-      AND role = 'RESPONSABLE'
-      AND actif = TRUE;
-
+    WHERE matricule = 'ADMIN' AND role = 'RESPONSABLE' AND actif = TRUE;
     IF v_nb_admin <> 1 THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'ADMIN actif introuvable: aucune donnee supprimee.';
+            SET MESSAGE_TEXT = 'ADMIN actif introuvable. Demarrer le backend avant le seed.';
     END IF;
 
-    -- Calendrier relatif à la date du serveur, pas à une date figée.
     SET v_now = NOW();
-    SET v_today = CURDATE();
-    SET v_monday = DATE_SUB(v_today, INTERVAL WEEKDAY(v_today) DAY);
+    SET v_monday = DATE_SUB(CURDATE(), INTERVAL WEEKDAY(CURDATE()) DAY);
 
-    -- ========================================================================
-    -- 1. RESET : enfants avant parents, sans désactiver les Foreign Keys.
-    -- Pas de TRUNCATE ni de réinitialisation AUTO_INCREMENT.
-    -- ========================================================================
-    DELETE FROM affectation_horaire;
-    DELETE FROM journal_action;
-    DELETE FROM ligne_recette;
-    DELETE FROM menu_special_produit;
-    DELETE FROM produit_promotion;
-    DELETE FROM produit_option;
-    DELETE FROM ligne_commande_fournisseur;
-    DELETE FROM ligne_commande_option;
-    DELETE FROM historique_commande;
-    DELETE FROM incident_cuisine;
-    DELETE FROM notification;
-    DELETE FROM paiement;
-    DELETE FROM mouvement_stock;
-    DELETE FROM recette;
-    DELETE FROM menu_special;
-    DELETE FROM option_personnalisable;
-    DELETE FROM lot_ingredient;
-    DELETE FROM commande_fournisseur;
-    DELETE FROM ligne_commande;
-    DELETE FROM livraison;
-    DELETE FROM facture;
-    DELETE FROM ingredient;
-    DELETE FROM produit;
-    DELETE FROM promotion;
-    DELETE FROM fournisseur;
-    DELETE FROM poste_cuisine;
-    DELETE FROM commande;
-    DELETE FROM employe WHERE id <> v_admin_id;
-    DELETE FROM reservation;
-    DELETE FROM client;
-    DELETE FROM table_restaurant;
-
-    -- ========================================================================
-    -- 2. EMPLOYES : 17 comptes fictifs + ADMIN existant = 18 employés.
-    -- Deux comptes inactifs. Tous les mots de passe de démonstration sont
-    -- identiques côté utilisateur, mais les hashes BCrypt sont indépendants.
-    -- ========================================================================
-    INSERT INTO employe (
+    -- 1. Comptes fictifs (17 employés, tous les rôles représentés).
+    INSERT INTO tmp_platelio_demo_employes (
         matricule, nom, prenom, telephone, email, mot_de_passe_hash,
         role, actif, disponible_livraison
     ) VALUES
@@ -142,17 +99,42 @@ BEGIN
         ('EMP016', 'Berrada', 'Zakaria', '0600000116', 'emp016@platelio.example', '$2a$12$NbIUg9CqigHf6mGKfQFBleAKth2BOuVLyZXC1tHH6ObOGHg4dpUma', 'LIVREUR', 1, 0),
         ('EMP017', 'Amrani', 'Ilyas', '0600000117', 'emp017@platelio.example', '$2a$12$4CBYv6INLzwk96Itz8HvFOWeOaR2gDUaCsBqiKn6aTzkN9g64cT6O', 'LIVREUR', 0, 0);
 
-    SELECT id INTO v_responsable_id
-    FROM employe
-    WHERE matricule = 'EMP001';
+    -- Ne jamais remplacer un compte déjà existant. Signaler un conflit d'identité.
+    IF EXISTS (
+        SELECT 1 FROM employe e JOIN tmp_platelio_demo_employes d
+            ON e.matricule = d.matricule OR e.email = d.email
+        WHERE e.matricule <> d.matricule OR e.email <> d.email
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Conflit matricule/email avec un compte existant. Import annule.';
+    END IF;
 
-    -- ========================================================================
-    -- 3. AFFECTATIONS : 4 journées par employé actif pendant la semaine
-    -- en cours. Chaque employé n'a qu'une affectation par jour.
-    -- 16 employés actifs x 4 journées = 64 affectations.
-    -- ========================================================================
-    INSERT INTO affectation_horaire (
-        employe_id, `date`, heure_debut, heure_fin, service_ou_poste
+    INSERT INTO tmp_platelio_demo_new (matricule)
+    SELECT d.matricule
+    FROM tmp_platelio_demo_employes d
+    WHERE NOT EXISTS (
+        SELECT 1 FROM employe e WHERE e.matricule = d.matricule
+    );
+    SET v_new_employes = ROW_COUNT();
+
+    INSERT INTO employe (
+        matricule, nom, prenom, telephone, email, mot_de_passe_hash,
+        role, actif, disponible_livraison
+    )
+    SELECT d.matricule, d.nom, d.prenom, d.telephone, d.email, d.mot_de_passe_hash,
+           d.role, d.actif, d.disponible_livraison
+    FROM tmp_platelio_demo_employes d
+    JOIN tmp_platelio_demo_new n ON n.matricule = d.matricule;
+
+    SET v_responsable_id = COALESCE((
+        SELECT id FROM employe
+        WHERE matricule = 'EMP001' AND role = 'RESPONSABLE' AND actif = TRUE
+    ), v_admin_id);
+
+    -- 2. Planning de la semaine en cours pour ADMIN et les employés de démo.
+    -- Aucune nouvelle affectation pour une journée déjà planifiée.
+    INSERT INTO tmp_platelio_demo_plan (
+        employe_id, jour, heure_debut, heure_fin, service_ou_poste
     )
     SELECT
         e.id,
@@ -182,8 +164,12 @@ BEGIN
         SELECT id, role,
                CASE WHEN matricule = 'ADMIN' THEN 0
                     ELSE CAST(SUBSTRING(matricule, 4) AS UNSIGNED) END AS rotation
-        FROM employe
+        FROM employe e
         WHERE actif = TRUE
+          AND (id = v_admin_id OR EXISTS (
+              SELECT 1 FROM tmp_platelio_demo_employes d
+              WHERE d.matricule = e.matricule AND d.email = e.email
+          ))
     ) AS e
     CROSS JOIN (
         SELECT 0 AS jour UNION ALL SELECT 1 UNION ALL SELECT 2
@@ -191,21 +177,31 @@ BEGIN
         UNION ALL SELECT 6
     ) AS j
     WHERE MOD(e.rotation + j.jour, 7) < 4
+      AND NOT EXISTS (
+          SELECT 1 FROM affectation_horaire a
+          WHERE a.employe_id = e.id
+            AND a.`date` = DATE_ADD(v_monday, INTERVAL j.jour DAY)
+      )
     ORDER BY j.jour, e.id;
 
-    -- ========================================================================
-    -- 4. JOURNAL : historique fictif du dernier mois.
-    -- employe_id désigne l'AUTEUR de l'action (ADMIN ou EMP001).
-    -- Les identifiants des cibles sont récupérés depuis les données réelles.
-    -- ========================================================================
+    SET v_new_affectations = ROW_COUNT();
 
-    -- Création des 17 comptes.
+    INSERT INTO affectation_horaire (
+        employe_id, `date`, heure_debut, heure_fin, service_ou_poste
+    )
+    SELECT employe_id, jour, heure_debut, heure_fin, service_ou_poste
+    FROM tmp_platelio_demo_plan ORDER BY jour, employe_id;
+
+    -- 3. Historique entièrement fictif pour le dashboard de développement.
+    -- Ajouter des entrées uniquement pour les nouvelles données.
+    -- Création des nouveaux comptes uniquement.
     INSERT INTO journal_action (employe_id, date_heure, type_action, details)
     SELECT v_admin_id,
            DATE_SUB(v_now, INTERVAL (14 + MOD(e.id, 8)) DAY),
            'EMPLOYE_CREE',
            CONCAT('Employé ', e.id, ' - ', e.prenom, ' ', e.nom, ' (', e.matricule, ')')
     FROM employe e
+    JOIN tmp_platelio_demo_new n ON n.matricule = e.matricule
     WHERE e.id <> v_admin_id;
 
     -- Deux comptes réactivés et trois modifications de profil.
@@ -215,6 +211,7 @@ BEGIN
            'EMPLOYE_ACTIVE',
            CONCAT('Employé ', e.id, ' - ', e.matricule)
     FROM employe e
+    JOIN tmp_platelio_demo_new n ON n.matricule = e.matricule
     WHERE e.matricule IN ('EMP005', 'EMP016');
 
     INSERT INTO journal_action (employe_id, date_heure, type_action, details)
@@ -223,16 +220,20 @@ BEGIN
            'EMPLOYE_MODIFIE',
            CONCAT('Employé ', e.id, ' - ', e.matricule)
     FROM employe e
+    JOIN tmp_platelio_demo_new n ON n.matricule = e.matricule
     WHERE e.matricule IN ('EMP003', 'EMP010', 'EMP014');
 
-    -- Création des 64 affectations, répartie entre les responsables.
+    -- Création des nouvelles affectations, répartie entre les responsables.
     INSERT INTO journal_action (employe_id, date_heure, type_action, details)
     SELECT IF(MOD(a.id, 3) = 0, v_responsable_id, v_admin_id),
            DATE_SUB(v_now, INTERVAL (2 + MOD(a.id, 4)) DAY),
            'PLANNING_CREE',
            CONCAT('Affectation ', a.id, ' - Employé ', a.employe_id,
                   ' - ', DATE_FORMAT(a.`date`, '%d/%m/%Y'))
-    FROM affectation_horaire a;
+    FROM affectation_horaire a
+    JOIN tmp_platelio_demo_plan p
+        ON p.employe_id = a.employe_id AND p.jour = a.`date`
+        AND p.heure_debut = a.heure_debut AND p.heure_fin = a.heure_fin;
 
     -- Six modifications récentes de planning (données de journal simulées).
     INSERT INTO journal_action (employe_id, date_heure, type_action, details)
@@ -242,6 +243,9 @@ BEGIN
            CONCAT('Affectation ', a.id, ' - Employé ', a.employe_id,
                   ' - ', DATE_FORMAT(a.`date`, '%d/%m/%Y'))
     FROM affectation_horaire a
+    JOIN tmp_platelio_demo_plan p
+        ON p.employe_id = a.employe_id AND p.jour = a.`date`
+        AND p.heure_debut = a.heure_debut AND p.heure_fin = a.heure_fin
     ORDER BY a.`date`, a.id
     LIMIT 6;
 
@@ -252,42 +256,21 @@ BEGIN
            'EMPLOYE_DESACTIVE',
            CONCAT('Employé ', e.id, ' - ', e.matricule)
     FROM employe e
+    JOIN tmp_platelio_demo_new n ON n.matricule = e.matricule
     WHERE e.actif = FALSE;
 
-    -- Vérification des volumes avant validation.
-    IF (SELECT COUNT(*) FROM employe) <> 18
-       OR (SELECT COUNT(*) FROM affectation_horaire) <> 64
-       OR (SELECT COUNT(*) FROM journal_action) <> 94 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Volumes inattendus: transaction annulee.';
-    END IF;
-
     COMMIT;
+
+    SELECT v_new_employes AS nouveaux_employes,
+           v_new_affectations AS nouvelles_affectations,
+           (SELECT COUNT(*) FROM employe) AS employes_total,
+           (SELECT COUNT(*) FROM journal_action) AS actions_total;
+
+    DROP TEMPORARY TABLE tmp_platelio_demo_plan;
+    DROP TEMPORARY TABLE tmp_platelio_demo_new;
+    DROP TEMPORARY TABLE tmp_platelio_demo_employes;
 END$$
 
 DELIMITER ;
-
-CALL platelio_seed_demo_v1();
-DROP PROCEDURE IF EXISTS platelio_seed_demo_v1;
-
--- ============================================================================
--- 5. CONTROLES : ne jamais afficher les hashes de mot de passe.
--- ============================================================================
-SELECT role,
-       COUNT(*) AS total,
-       SUM(actif = TRUE) AS actifs,
-       SUM(actif = FALSE) AS inactifs
-FROM employe
-GROUP BY role
-ORDER BY FIELD(role, 'RESPONSABLE', 'SERVEUR', 'CUISINIER', 'CAISSIER', 'LIVREUR');
-
-SELECT
-    (SELECT COUNT(*) FROM employe) AS employes,
-    (SELECT COUNT(*) FROM employe WHERE actif = TRUE) AS comptes_actifs,
-    (SELECT COUNT(*) FROM affectation_horaire) AS affectations_semaine,
-    (SELECT COUNT(*) FROM affectation_horaire WHERE `date` = CURDATE()) AS affectations_aujourdhui,
-    (SELECT COUNT(*) FROM journal_action) AS actions_journal;
-
-SELECT id, matricule, role, actif
-FROM employe
-WHERE matricule = 'ADMIN';
+CALL platelio_seed_demo();
+DROP PROCEDURE IF EXISTS platelio_seed_demo;

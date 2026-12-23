@@ -1,12 +1,15 @@
 -- ============================================================================
 --  LDD GLOBAL - Application de gestion de restaurant
---  SGBD cible : MySQL 8.0.16+ (InnoDB)  -- voir notes PostgreSQL en fin de fichier
+--  SGBD cible : MySQL 8.0.16+ / MariaDB 10.4+ (InnoDB)
+--  Installation initiale uniquement (base absente ou vide).
+--  Ne supprime jamais une base existante. Pour une base déjà installée,
+--  appliquer les migrations nécessaires, puis les scripts de seeds.
 --  Convention : tables en snake_case, PK = id, FK = <table>_id
 --  Les enums Java sont stockés en VARCHAR (@Enumerated(EnumType.STRING)) + CHECK
 -- ============================================================================
 
-DROP DATABASE IF EXISTS restaurant_db;
-CREATE DATABASE restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SET NAMES utf8mb4;
+CREATE DATABASE IF NOT EXISTS restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE restaurant_db;
 
 -- ============================================================================
@@ -184,7 +187,7 @@ CREATE TABLE produit (
     categorie_id                BIGINT        NOT NULL,     -- catégorie dynamique
     disponible_manuellement     BOOLEAN       NOT NULL DEFAULT TRUE,
     temps_preparation_estime_min INT          NOT NULL DEFAULT 0,
-    image_url                   VARCHAR(500),
+    image_url                   VARCHAR(500),                 -- chemin /uploads/produits/<fichier>, pas le fichier
     CONSTRAINT ck_produit_prix CHECK (prix_unitaire >= 0),
     CONSTRAINT ck_produit_categorie CHECK (categorie IN
         ('ENTREE','PLAT','DESSERT','BOISSON','ACCOMPAGNEMENT','AUTRE')),
@@ -561,6 +564,8 @@ GROUP BY i.id, i.designation, DATE(m.date_mouvement);
 
 -- ============================================================================
 -- NOTES
+--  * Données de démonstration : importer seeds/003_catalogue_demo.sql
+--    et seeds/Platelio_Demo_Seed.sql (après création du compte ADMIN).
 --  * PostgreSQL : remplacer "BIGINT AUTO_INCREMENT PRIMARY KEY" par
 --    "BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY", DOUBLE -> DOUBLE PRECISION,
 --    supprimer "ENGINE=InnoDB", TIMESTAMPDIFF -> EXTRACT(EPOCH FROM ...)/60.
