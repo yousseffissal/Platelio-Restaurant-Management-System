@@ -2,7 +2,8 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
-
+import FilePreparation from "../dashboards/cuisinier/pages/FilePreparation";
+import Incidents from "../dashboards/cuisinier/pages/Incidents";
 // Toutes les URL de l'interface sont définies ici.
 export const CLIENT_ROUTES = {
   HOME: "/client",
@@ -168,13 +169,19 @@ const router = createBrowserRouter([
             ),
           },
           {
-            path: DASHBOARDS[ROLES.CUISINIER],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-                <CuisinierDashboard />
-              </RoleGuard>
-            ),
-          },
+           
+  path: DASHBOARDS[ROLES.CUISINIER],
+  element: (
+    <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+      <CuisinierDashboard />
+    </RoleGuard>
+  ),
+  children: [
+    { index: true, element: <FilePreparation /> },
+    { path: "incidents", element: <Incidents /> },
+    { path: "*", element: <ErrorPage status={404} /> },
+  ],
+},
           {
             path: DASHBOARDS[ROLES.CAISSIER],
             element: (
