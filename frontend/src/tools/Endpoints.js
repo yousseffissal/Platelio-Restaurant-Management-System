@@ -139,6 +139,20 @@ const ENDPOINTS = {
   JOURNAL: {
     GET_ALL: `${API}/journal`,
   },
+
+  FOURNISSEURS: {
+  GET_ALL: "/api/fournisseurs",
+  CREATE: "/api/fournisseurs",
+  UPDATE: (id) => `/api/fournisseurs/${id}`,
+},
+COMMANDES_FOURNISSEURS: {
+  GET_ALL: "/api/commandes-fournisseurs",
+  CREATE: "/api/commandes-fournisseurs",
+  SUGGESTIONS: "/api/commandes-fournisseurs/suggestions",
+  DETAIL: (id) => `/api/commandes-fournisseurs/${id}`,
+  STATUT: (id) => `/api/commandes-fournisseurs/${id}/statut`,
+  RECEPTION: (id) => `/api/commandes-fournisseurs/${id}/reception`,
+},
 };
 
 export default ENDPOINTS;

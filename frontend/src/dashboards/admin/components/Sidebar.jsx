@@ -11,6 +11,7 @@ import {
   UtensilsCrossed,
   Tags,
   X,
+  Truck,
 } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
 
@@ -23,7 +24,10 @@ const items = [
   { to: A.CATEGORIES, label: "Catégories", icon: Tags },
   { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
   { to: A.RESERVATIONS, label: "Réservations", icon: CalendarCheck },
+   { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
   { to: A.SESSIONS, label: "Sessions", icon: Laptop },
+  
+ 
 ];
 
 export default function Sidebar({ open, onClose }) {
