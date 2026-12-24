@@ -6,7 +6,7 @@ import {
 import { clientAuthApi, clientError, CLIENT_TOKEN_KEY } from "../api/clientApi";
 import { useDispatch } from "react-redux";
 import { clearCart } from "../../store/cartSlice";
-import { clearClientPreferences } from "../../store/clientPreferencesSlice";
+import { clearClientPreferences, loadClientPreferences } from "../../store/clientPreferencesSlice";
 import { ClientAuthContext } from "./ClientAuthContext";
 
 function readToken() {
@@ -83,6 +83,12 @@ export default function ClientAuthProvider({ children }) {
     return () => controller.abort();
   }, [revision, clearSelections]);
 
+  // Recharge les préférences persistantes dès que le compte a été authentifié.
+  const clientId = session.profile?.id;
+  useEffect(() => {
+    if (clientId) dispatch(loadClientPreferences());
+  }, [clientId, dispatch]);
+
   async function login(form) {
     if (operation.current) return false;
     operation.current = true;
@@ -143,6 +149,7 @@ export default function ClientAuthProvider({ children }) {
         ...session,
         login,
         retry,
+        notify: setNotice,
         requestLogout: () => {
           setLogoutError("");
           setLogoutOpen(true);

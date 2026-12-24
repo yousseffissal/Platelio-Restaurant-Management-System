@@ -1,6 +1,9 @@
 package com.restaurant.catalogue.service;
 
 import com.restaurant.catalogue.dao.ProduitRepository;
+import com.restaurant.catalogue.dao.PreferenceProduitDao;
+import com.restaurant.catalogue.dto.ProduitPublicDto;
+import com.restaurant.catalogue.dto.StatistiquesEvaluation;
 import com.restaurant.catalogue.media.PolitiqueImageProduit;
 import com.restaurant.catalogue.dto.ProduitRequest;
 import com.restaurant.catalogue.model.CategorieProduit;
@@ -12,22 +15,28 @@ import com.restaurant.core.exception.NotFoundException;
 import com.restaurant.core.exception.ValidationException;
 import com.restaurant.personnel.service.JournalService;
 import java.math.BigDecimal;
+import java.util.List;
 
 public class CatalogueService {
     private final ProduitRepository produits;
     private final Database db;
     private final JournalService journal;
     private final CategorieService categories;
+    private final PreferenceProduitDao preferences;
 
-    public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories) {
+    public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories,
+                            PreferenceProduitDao preferences) {
         this.produits = produits;
         this.db = db;
         this.journal = journal;
         this.categories = categories;
+        this.preferences = preferences;
     }
 
-    public PageResult<Produit> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
-        return rechercher(q, categorie, categorieId, true, page, taille);
+    public PageResult<ProduitPublicDto> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
+        var resultat = rechercher(q, categorie, categorieId, true, page, taille);
+        return new PageResult<>(enrichir(resultat.elements()), resultat.page(),
+                resultat.taille(), resultat.total());
     }
 
     public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie,
@@ -50,11 +59,20 @@ public class CatalogueService {
         return produits.rechercher(texte, categorie, categorieId, disponible, page, taille);
     }
 
-    public Produit getPublic(long id) {
+    public ProduitPublicDto getPublic(long id) {
         verifierId(id);
-        return produits.findById(id)
+        Produit produit = produits.findById(id)
                 .filter(Produit::disponible)
                 .orElseThrow(() -> new NotFoundException("Produit introuvable"));
+        return ProduitPublicDto.from(produit, preferences.statistiques(id));
+    }
+
+    // Réutilisé par la liste privée des favoris.
+    List<ProduitPublicDto> enrichir(List<Produit> liste) {
+        var stats = preferences.statistiques(liste.stream().map(Produit::id).toList());
+        return liste.stream()
+                .map(p -> ProduitPublicDto.from(p, stats.getOrDefault(p.id(), StatistiquesEvaluation.VIDE)))
+                .toList();
     }
 
     public Produit getAdministration(long id) {

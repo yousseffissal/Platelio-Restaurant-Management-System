@@ -1,19 +1,24 @@
-import { Heart, Star } from "lucide-react";
+import { Heart, Star, LoaderCircle } from "lucide-react";
 import { useSelector } from "react-redux";
 import {
   selectIsFavorite,
   selectRating,
+  selectFavoritePending,
+  selectRatingPending,
+  selectRatingSummary,
 } from "../../store/clientPreferencesSlice";
 import useClientActions from "../hooks/useClientActions";
 
 export function FavoriteButton({ product, className = "" }) {
   const selected = useSelector((state) => selectIsFavorite(state, product.id));
-  const { loading, favoriteProduct } = useClientActions();
+  const pending = useSelector((state) => selectFavoritePending(state, product.id));
+  const { loading, preferencesLoading, favoriteProduct } = useClientActions();
   return (
     <button
       type="button"
-      disabled={loading}
+      disabled={loading || preferencesLoading || pending || (!product.disponible && !selected)}
       aria-pressed={selected}
+      aria-busy={pending}
       aria-label={
         selected
           ? `Retirer ${product.nom} des favoris`
@@ -22,46 +27,93 @@ export function FavoriteButton({ product, className = "" }) {
       onClick={() => favoriteProduct(product)}
       className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-client-line bg-client-surface text-client-primary shadow-sm transition hover:scale-105 hover:bg-client-soft focus-visible:outline focus-visible:outline-client-primary disabled:opacity-50 ${className}`}
     >
-      <Heart size={19} className={selected ? "fill-client-primary" : ""} />
+      {pending ? (
+        <LoaderCircle size={19} className="animate-spin" />
+      ) : (
+        <Heart size={19} className={selected ? "fill-client-primary" : ""} />
+      )}
     </button>
   );
 }
 
-// La note affichée appartient uniquement au client connecté, pas aux autres utilisateurs.
+const formatRating = new Intl.NumberFormat("fr-FR", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2,
+});
+
+// La moyenne publique est distincte de la note personnelle du client.
 export function ProductRating({ product, compact = false }) {
-  const rating = useSelector((state) => selectRating(state, product.id));
-  const { rate, loading } = useClientActions();
+  const personalRating = useSelector((state) => selectRating(state, product.id));
+  const savedSummary = useSelector((state) => selectRatingSummary(state, product.id));
+  const pending = useSelector((state) => selectRatingPending(state, product.id));
+  const { rate, loading, preferencesLoading } = useClientActions();
+  const disabled = loading || preferencesLoading || pending || !product.disponible;
+
+  // Privilégie la réponse du dernier vote si le catalogue n'a pas encore été rechargé.
+  const summary = savedSummary && savedSummary.ratingsReadAt >= (product.ratingsReadAt || 0)
+    ? savedSummary
+    : product;
+  const count = Number(summary.nombreEvaluations) || 0;
+  const average = Number(summary.noteMoyenne) || 0;
+
   return (
-    <div
-      className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 ${compact ? "" : "rounded-2xl border border-client-line p-3"}`}
-      role="group"
-      aria-label="Votre note"
-    >
-      <div className="flex items-center">
-        {[1, 2, 3, 4, 5].map((value) => (
-          <button
-            key={value}
-            type="button"
-            disabled={loading}
-            aria-label={`Noter ${product.nom} ${value} sur 5`}
-            aria-pressed={rating === value}
-            onClick={() => rate(product.id, value)}
-            className="grid h-7 w-7 place-items-center rounded focus-visible:outline focus-visible:outline-client-primary hover:scale-110 transition disabled:opacity-50"
-          >
-            <Star
-              size={compact ? 15 : 18}
-              className={
-                value <= rating
-                  ? "fill-client-yellow text-client-warning"
-                  : "text-client-warning/60"
-              }
-            />
-          </button>
-        ))}
+    <div className={compact ? "min-w-0" : "w-full rounded-2xl border border-client-line bg-client-soft/30 p-3 sm:p-4"}>
+      {!compact && <h2 className="mb-2 font-extrabold">Évaluations</h2>}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1" aria-live="polite">
+        <Star
+          size={compact ? 17 : 22}
+          className="shrink-0 fill-client-yellow text-client-warning"
+          aria-hidden="true"
+        />
+        {count > 0 ? (
+          <>
+            <strong className={compact ? "text-sm" : "text-lg"}>
+              {formatRating.format(average)}/5
+            </strong>
+            <span className="text-xs text-client-muted">
+              ({count} avis)
+            </span>
+          </>
+        ) : (
+          <span className="text-xs font-medium text-client-muted">Pas encore de note</span>
+        )}
       </div>
-      <span className="text-xs text-client-muted">
-        {rating ? `Votre note : ${rating}/5` : "Votre note"}
-      </span>
+      {!compact && (
+        <div className="mt-3 border-t border-client-line pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-bold">Votre note</span>
+            {personalRating > 0 && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => rate(product.id, 0)}
+                className="text-xs font-semibold text-client-primary underline underline-offset-2 disabled:opacity-50"
+              >
+                Retirer ma note
+              </button>
+            )}
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1" role="group" aria-label="Votre note">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                disabled={disabled}
+                aria-label={`Noter ${product.nom} ${value} sur 5`}
+                aria-pressed={personalRating === value}
+                onClick={() => rate(product.id, value)}
+                className="grid h-10 w-10 place-items-center rounded-lg transition hover:bg-client-soft focus-visible:outline focus-visible:outline-client-primary disabled:opacity-50"
+              >
+                <Star size={25} className={value <= personalRating ? "fill-client-yellow text-client-warning" : "text-client-warning/60"} />
+              </button>
+            ))}
+            {pending && <LoaderCircle size={17} className="animate-spin text-client-primary" aria-label="Enregistrement" />}
+          </div>
+          <p className="mt-1 text-xs text-client-muted" aria-live="polite">
+            {personalRating ? `Votre note : ${personalRating}/5` : "Choisissez de 1 à 5 étoiles."}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

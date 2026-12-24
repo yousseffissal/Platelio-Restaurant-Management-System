@@ -39,6 +39,15 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
         return query(SELECT + " ORDER BY p.nom, p.id");
     }
 
+    // Inclut les favoris devenus indisponibles, pour pouvoir les retirer.
+    public List<Produit> listerFavoris(long clientId) {
+        return query(SELECT + """
+                JOIN favori_client f ON f.produit_id = p.id
+                WHERE f.client_id = ?
+                ORDER BY f.date_ajout DESC, p.id DESC
+                """, clientId);
+    }
+
     @Override public Optional<Produit> lockById(long id) {
         // Verrouille le produit et sa catégorie pour la vérification de disponibilité.
         return queryOne(SELECT + " WHERE p.id = ? FOR UPDATE", id);

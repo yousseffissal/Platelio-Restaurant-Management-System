@@ -22,6 +22,13 @@ const ENDPOINTS = {
     LOGOUT: `${API}/client/auth/logout`,
   },
 
+  CLIENT_PREFERENCES: {
+    FAVORIS: `${API}/client/favoris`,
+    FAVORI: (id) => `${API}/client/favoris/${id}`,
+    EVALUATIONS: `${API}/client/evaluations`,
+    EVALUATION: (id) => `${API}/client/evaluations/${id}`,
+  },
+
   EMPLOYES: {
     GET_ALL: `${API}/employes`,
 

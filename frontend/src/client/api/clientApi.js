@@ -37,6 +37,9 @@ export const clientAuthApi = {
   },
 };
 
+// Date du début de lecture : une réponse plus ancienne ne doit pas écraser un vote récent.
+const withRatingsReadAt = (product, ratingsReadAt) => ({ ...product, ratingsReadAt });
+
 export const clientCatalogueApi = {
   async categories(signal) {
     const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.CATEGORIES, {
@@ -47,6 +50,7 @@ export const clientCatalogueApi = {
     return data;
   },
   async products(params, signal) {
+    const ratingsReadAt = Date.now();
     const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.GET_ALL, {
       params,
       signal,
@@ -59,11 +63,49 @@ export const clientCatalogueApi = {
     ) {
       throw new Error("Réponse du catalogue invalide.");
     }
-    return data;
+    return {
+      ...data,
+      elements: data.elements.map((product) => withRatingsReadAt(product, ratingsReadAt)),
+    };
   },
   async product(id, signal) {
-    return (await clientHttp.get(ENDPOINTS.CATALOGUE.GET_ONE(id), { signal }))
-      .data;
+    const ratingsReadAt = Date.now();
+    const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.GET_ONE(id), { signal });
+    return withRatingsReadAt(data, ratingsReadAt);
+  },
+};
+
+const P = ENDPOINTS.CLIENT_PREFERENCES;
+
+export const clientPreferencesApi = {
+  async favorites(token, signal) {
+    const ratingsReadAt = Date.now();
+    const { data } = await clientHttp.get(P.FAVORIS, authConfig(token, signal));
+    if (!Array.isArray(data)) throw new Error("Réponse des favoris invalide.");
+    return data.map((product) => withRatingsReadAt(product, ratingsReadAt));
+  },
+  async ratings(token, signal) {
+    const { data } = await clientHttp.get(P.EVALUATIONS, authConfig(token, signal));
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw new Error("Réponse des évaluations invalide.");
+    return data;
+  },
+  async addFavorite(token, id) {
+    const { data } = await clientHttp.put(P.FAVORI(id), null, authConfig(token));
+    return withRatingsReadAt(data, Date.now());
+  },
+  async removeFavorite(token, id) {
+    await clientHttp.delete(P.FAVORI(id), authConfig(token));
+  },
+  async rate(token, id, note) {
+    const request = note === 0
+      ? clientHttp.delete(P.EVALUATION(id), authConfig(token))
+      : clientHttp.put(P.EVALUATION(id), { note }, authConfig(token));
+    const { data } = await request;
+    if (data?.produitId !== id || data.note !== note ||
+        !Number.isFinite(data.noteMoyenne) || !Number.isInteger(data.nombreEvaluations))
+      throw new Error("Réponse de l’évaluation invalide.");
+    return { ...data, ratingsReadAt: Date.now() };
   },
 };
 

@@ -37,7 +37,7 @@ export function ClientAuthToast({ notice, onDismiss }) {
       </span>
       <div className="min-w-0 flex-1 break-words">
         <strong>{notice.title}</strong>
-        <p className="text-client-muted">{notice.message}</p>
+        {notice.message && <p className="text-client-muted">{notice.message}</p>}
       </div>
       <button
         type="button"
@@ -84,8 +84,8 @@ export function ClientLogoutDialog({ busy, error, onConfirm, onClose }) {
         Se déconnecter ?
       </h2>
       <p className="text-sm leading-relaxed text-client-muted">
-        Votre session actuelle sera terminée. Votre panier, vos favoris et vos
-        notes temporaires seront effacés.
+        Votre session actuelle sera terminée et votre panier sera vidé.
+        Vos favoris et vos évaluations restent enregistrés dans votre compte.
       </p>
       {error && (
         <div

@@ -1,6 +1,9 @@
 package com.restaurant.catalogue;
 
 import com.restaurant.catalogue.dao.ProduitDao;
+import com.restaurant.catalogue.dao.PreferenceProduitDao;
+import com.restaurant.catalogue.handler.PreferenceProduitHandler;
+import com.restaurant.catalogue.service.PreferenceProduitService;
 import com.restaurant.catalogue.dao.CategorieDao;
 import com.restaurant.catalogue.handler.CategorieHandler;
 import com.restaurant.catalogue.handler.ProduitImageHandler;
@@ -21,8 +24,12 @@ public class CatalogueModule implements Module {
                 ctx.database(), ctx.get(JournalService.class));
         ctx.register(CategorieService.class, categories);
         ProduitDao produits = new ProduitDao(ctx.database());
-        ctx.register(CatalogueService.class, new CatalogueService(
-                produits, ctx.database(), ctx.get(JournalService.class), categories));
+        PreferenceProduitDao preferences = new PreferenceProduitDao(ctx.database());
+        CatalogueService catalogue = new CatalogueService(
+                produits, ctx.database(), ctx.get(JournalService.class), categories, preferences);
+        ctx.register(CatalogueService.class, catalogue);
+        ctx.register(PreferenceProduitService.class, new PreferenceProduitService(
+                preferences, produits, catalogue, ctx.database()));
         String dossier = ctx.config().getOrDefault("catalogue.images.dir", "../uploads/produits");
         if (dossier.isBlank()) throw new IllegalStateException("catalogue.images.dir ne doit pas être vide");
         ProduitImageStorage stockage = new ProduitImageStorage(Path.of(dossier));
@@ -35,5 +42,6 @@ public class CatalogueModule implements Module {
         new CategorieHandler(ctx.router(), ctx.get(CategorieService.class));
         new CatalogueHandler(ctx.router(), ctx.get(CatalogueService.class));
         new ProduitImageHandler(ctx.router(), ctx.get(ImageProduitService.class));
+        new PreferenceProduitHandler(ctx.router(), ctx.get(PreferenceProduitService.class));
     }
 }

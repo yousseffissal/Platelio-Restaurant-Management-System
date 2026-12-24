@@ -26,7 +26,8 @@ const drawerClass = ({ isActive }) =>
 export default function ClientHeader() {
   const { profile, loading } = useClientAuth();
   const count = useSelector(selectCartCount);
-  const favorites = useSelector(selectFavoriteCount);
+  const favoriteCount = useSelector(selectFavoriteCount);
+  const favorites = profile ? favoriteCount : 0;
   const drawer = useRef(null);
   const location = useLocation();
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8);

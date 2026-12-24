@@ -4,6 +4,7 @@ import ClientAuthProvider from "../context/ClientAuthProvider";
 import CartNotification from "./CartNotification";
 import ClientHeader from "./ClientHeader";
 import ClientFooter from "./ClientFooter";
+import ClientPreferencesNotice from "./ClientPreferencesNotice";
 
 export default function ClientLayout() {
   return (
@@ -27,6 +28,7 @@ function ClientShell() {
         id="client-main"
         className="flex min-h-screen flex-col justify-start bg-client-background bg-food-pattern bg-pattern bg-repeat pt-[80px] sm:pt-[88px] tablet:pt-[98px]"
       >
+        <ClientPreferencesNotice />
         <Outlet />
       </main>
       <ClientFooter />

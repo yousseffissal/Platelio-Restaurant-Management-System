@@ -1,5 +1,6 @@
 import {
   Mail,
+  Heart,
   MapPin,
   Phone,
   UserRound,
@@ -11,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { selectCartCount, selectCartSubtotal } from "../../store/cartSlice";
+import { selectFavoriteCount, selectPreferencesStatus } from "../../store/clientPreferencesSlice";
 import { useClientAuth } from "../context/ClientAuthContext";
 import { formatPrice } from "../cart";
 import {
@@ -26,6 +28,8 @@ import { CLIENT_ROUTES as R } from "../../routers/router";
 export default function ClientAccount() {
   const { profile, requestLogout } = useClientAuth();
   const count = useSelector(selectCartCount);
+  const favoriteCount = useSelector(selectFavoriteCount);
+  const preferenceStatus = useSelector(selectPreferencesStatus);
   const subtotal = useSelector(selectCartSubtotal);
   const initials = [profile.prenom, profile.nom]
     .map((name) => Array.from(name?.trim() || "")[0] || "")
@@ -90,6 +94,20 @@ export default function ClientAccount() {
               value={profile.adresse || "Non renseignée"}
             />
           </dl>
+        </article>
+        <article className={`${panel} col-span-full flex flex-wrap items-center gap-4 p-5`}>
+          <span className={accentIcon}><Heart size={25} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-extrabold">Mes favoris</h2>
+            <p className="text-sm text-client-muted">
+              {preferenceStatus === "ready"
+                ? `${favoriteCount} plat${favoriteCount === 1 ? "" : "s"} enregistré${favoriteCount === 1 ? "" : "s"}`
+                : "Retrouvez vos plats enregistrés."}
+            </p>
+          </div>
+          <Link className={secondary} to={R.FAVORITES}>
+            Voir mes favoris <ArrowRight size={18} />
+          </Link>
         </article>
         <article
           className={`${panel} col-span-full flex flex-wrap items-center gap-4 p-5`}

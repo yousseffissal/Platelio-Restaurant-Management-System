@@ -8,22 +8,29 @@ import useClientActions from "../hooks/useClientActions";
 
 export default function ClientProductCard({ product }) {
   const { addProduct, loading } = useClientActions();
+  const available = product.disponible === true;
+  const image = (
+    <FoodImage product={product} className="h-full min-h-[120px] w-full" />
+  );
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-client-line bg-client-surface p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-client max-xs:flex-row max-xs:gap-2">
       <div className="relative min-w-0 max-xs:w-[34%] max-xs:shrink-0">
-        <Link
-          to={R.PRODUCT(product.id)}
-          className="block h-full overflow-hidden rounded-2xl xs:aspect-[1.3]"
-          aria-label={`Voir ${product.nom}`}
-        >
-          <FoodImage
-            product={product}
-            className="h-full min-h-[120px] w-full"
-          />
-          <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-client-primary">
-            <ArrowUpRight size={17} />
-          </span>
-        </Link>
+        {available ? (
+          <Link
+            to={R.PRODUCT(product.id)}
+            className="block h-full overflow-hidden rounded-2xl xs:aspect-[1.3]"
+            aria-label={`Voir ${product.nom}`}
+          >
+            {image}
+            <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-client-primary">
+              <ArrowUpRight size={17} />
+            </span>
+          </Link>
+        ) : (
+          <div className="h-full overflow-hidden rounded-2xl xs:aspect-[1.3]">
+            {image}
+          </div>
+        )}
         <FavoriteButton
           product={product}
           className="absolute right-2 top-2 max-xs:bottom-2 max-xs:top-auto"
@@ -44,12 +51,23 @@ export default function ClientProductCard({ product }) {
             </span>
           )}
         </div>
-        <Link
-          to={R.PRODUCT(product.id)}
-          className="break-words text-base font-extrabold leading-tight hover:text-client-primary sm:text-lg"
-        >
-          {product.nom}
-        </Link>
+        {available ? (
+          <Link
+            to={R.PRODUCT(product.id)}
+            className="break-words text-base font-extrabold leading-tight hover:text-client-primary sm:text-lg"
+          >
+            {product.nom}
+          </Link>
+        ) : (
+          <h2 className="break-words text-base font-extrabold leading-tight sm:text-lg">
+            {product.nom}
+          </h2>
+        )}
+        {!available && (
+          <span className="self-start rounded-full bg-client-soft px-2 py-1 text-xs font-bold text-client-error">
+            Indisponible
+          </span>
+        )}
         {product.description && (
           <p className="line-clamp-2 break-words text-xs leading-relaxed text-client-muted sm:text-sm">
             {product.description}

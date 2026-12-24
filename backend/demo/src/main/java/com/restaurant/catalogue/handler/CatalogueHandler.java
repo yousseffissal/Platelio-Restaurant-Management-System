@@ -13,13 +13,13 @@ public class CatalogueHandler {
 
     public CatalogueHandler(Router r, CatalogueService catalogue) {
         // Le catalogue public ne renvoie jamais de produit indisponible, même avec un JWT.
-        r.get("/api/catalogue/produits", Role.PUBLIC, c -> c.json(catalogue.listerPublic(
+        r.get("/api/catalogue/produits", Role.PUBLIC, c -> c.noStore().json(catalogue.listerPublic(
                 c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),
                 entier(c.queryParam("page"), 1, "page"),
                 entier(c.queryParam("taille"), 20, "taille"))));
 
         r.get("/api/catalogue/produits/{id}", Role.PUBLIC,
-                c -> c.json(catalogue.getPublic(c.pathLong("id"))));
+                c -> c.noStore().json(catalogue.getPublic(c.pathLong("id"))));
 
         // Administration : le rôle RESPONSABLE garde l'accès à tous les produits.
         r.get("/api/produits", Role.RESPONSABLE, c -> c.json(catalogue.listerAdministration(
