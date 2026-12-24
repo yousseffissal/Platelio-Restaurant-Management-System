@@ -13,12 +13,12 @@ export default function ConfirmDialog({
 }) {
   return (
     <Modal title={title} onClose={onClose} busy={busy}>
-      <div className="space-y-5 p-6">
+      <div className="space-y-4 p-4 sm:space-y-5 sm:p-6">
         <p className="text-sm leading-relaxed text-platelio-muted">
           {description}
         </p>
         <ErrorNotice message={error} />
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"
             className={secondaryButton}

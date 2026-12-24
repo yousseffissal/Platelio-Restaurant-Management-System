@@ -88,7 +88,7 @@ export default function Planning() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Planning"
         description="Organisez les horaires et les affectations de votre équipe."

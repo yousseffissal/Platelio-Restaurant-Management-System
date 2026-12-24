@@ -113,7 +113,7 @@ export default function Products() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Produits"
         description="Gérez les articles du menu, leurs prix, photos et disponibilités."

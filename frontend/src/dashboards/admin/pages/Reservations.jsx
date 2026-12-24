@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, CheckCircle2, Clock, LayoutGrid, Plus, RefreshCw, UserCheck, UserX, Users, XCircle } from "lucide-react";
 import { getClient, getReservations, getTables, reservationAction } from "../api/salleApi";
@@ -22,11 +22,10 @@ const DIRECT = { confirmer: "La réservation a été confirmée.", honorer: "La 
 
 export default function Reservations() {
   const tablesRequest = useRequest(getTables);
-  const tables = tablesRequest.data ?? [];
+  const tables = useMemo(() => tablesRequest.data ?? [], [tablesRequest.data]);
   const [date, setDate] = useState(todayISO());
   const [statut, setStatut] = useState("");
-  const [state, setState] = useState({ data: null, error: "", loading: true });
-  const [tick, setTick] = useState(0);
+
   const [clients, setClients] = useState({});
   const [form, setForm] = useState(false);
   const [assign, setAssign] = useState(null);
@@ -34,16 +33,13 @@ export default function Reservations() {
   const [busy, setBusy] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [success, setSuccess] = useState("");
-  const refresh = () => setTick((t) => t + 1);
-
-  useEffect(() => {
-    let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: "" }));
-    getReservations({ date: date || undefined, statut: statut || undefined })
-      .then((data) => !cancelled && setState({ data, error: "", loading: false }))
-      .catch((err) => !cancelled && setState({ data: null, error: errorMessage(err), loading: false }));
-    return () => { cancelled = true; };
-  }, [date, statut, tick]);
+  // Même gestion du chargement et des erreurs que les autres pages.
+  const load = useCallback(
+    () => getReservations({ date: date || undefined, statut: statut || undefined }),
+    [date, statut],
+  );
+  const state = useRequest(load);
+  const { refresh } = state;
 
   // Noms des clients : l'API ne renvoie que clientId, on les charge une seule fois chacun.
   useEffect(() => {
@@ -100,7 +96,7 @@ export default function Reservations() {
 
   const small = `${secondaryButton} px-3 text-xs`;
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading title="Réservations" description="Planifiez les arrivées, attribuez les tables et suivez les présences.">
         <div className="flex flex-wrap gap-2">
           <Link to="../salle" className={secondaryButton}><LayoutGrid size={18} /> Plan de salle</Link>
@@ -118,7 +114,7 @@ export default function Reservations() {
       </div>}
 
       <Panel>
-        <div className="grid items-end gap-3 border-b border-[#f1e7e3] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto_auto]">
+        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto_auto]">
           <Field label="Date"><input className={inputStyle} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field>
           <Field label="Statut">
             <select className={inputStyle} value={statut} onChange={(e) => setStatut(e.target.value)}>
@@ -134,7 +130,7 @@ export default function Reservations() {
             ? <Empty icon={CalendarDays} title="Aucune réservation" description="Aucune réservation pour ces filtres. Créez-en une ou changez la date." />
             : <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] border-collapse text-left">
-                  <thead className="bg-[#faf6f3]"><tr>
+                  <thead className="bg-platelio-subtle"><tr>
                     <th scope="col" className={tableHead}>Arrivée</th>
                     <th scope="col" className={tableHead}>Client</th>
                     <th scope="col" className={tableHead}>Couverts</th>
@@ -142,12 +138,12 @@ export default function Reservations() {
                     <th scope="col" className={tableHead}>Statut</th>
                     <th scope="col" className={`${tableHead} text-right`}>Actions</th>
                   </tr></thead>
-                  <tbody className="divide-y divide-[#f1e7e3]">
+                  <tbody className="divide-y divide-platelio-border">
                     {rows.map((r) => <tr key={r.id} className="hover:bg-platelio-background/70">
-                      <td className={tableCell}><p className="font-semibold">{formatTime(r.dateHeure)}</p>{!date && <p className="mt-0.5 text-xs text-[#78646d]">{formatDateTime(r.dateHeure)}</p>}</td>
-                      <td className={tableCell}><p className="font-semibold">{name(r.clientId)}</p>{r.notes && <p className="mt-0.5 max-w-[240px] truncate text-xs text-[#78646d]" title={r.notes}>{r.notes}</p>}</td>
+                      <td className={tableCell}><p className="font-semibold">{formatTime(r.dateHeure)}</p>{!date && <p className="mt-0.5 text-xs text-platelio-muted">{formatDateTime(r.dateHeure)}</p>}</td>
+                      <td className={tableCell}><p className="font-semibold">{name(r.clientId)}</p>{r.notes && <p className="mt-0.5 max-w-[240px] truncate text-xs text-platelio-muted" title={r.notes}>{r.notes}</p>}</td>
                       <td className={tableCell}>{r.nombrePersonnes}</td>
-                      <td className={tableCell}>{r.tableId ? `Table ${tableNumber[r.tableId] ?? r.tableId}` : <span className="text-[#78646d]">À attribuer</span>}</td>
+                      <td className={tableCell}>{r.tableId ? `Table ${tableNumber[r.tableId] ?? r.tableId}` : <span className="text-platelio-muted">À attribuer</span>}</td>
                       <td className={tableCell}><StatusPill status={r.statut} map={RESERVATION_STATUS} /></td>
                       <td className={tableCell}><div className="flex flex-wrap justify-end gap-2">
                         {r.statut === "EN_ATTENTE" && <button type="button" className={small} disabled={busy} onClick={() => run(r, "confirmer")}><CheckCircle2 size={15} /> Confirmer</button>}
@@ -155,13 +151,13 @@ export default function Reservations() {
                         {r.statut === "CONFIRMEE" && <button type="button" className={small} disabled={busy} onClick={() => run(r, "honorer")}><UserCheck size={15} /> Honorée</button>}
                         {r.statut === "CONFIRMEE" && <button type="button" className={small} onClick={() => run(r, "non-honoree")}><UserX size={15} /> Non honorée</button>}
                         {isActive(r.statut) && <button type="button" className={`${small} text-platelio-primary`} onClick={() => run(r, "annuler")}><XCircle size={15} /> Annuler</button>}
-                        {!isActive(r.statut) && <span className="text-xs text-[#78646d]">—</span>}
+                        {!isActive(r.statut) && <span className="text-xs text-platelio-muted">—</span>}
                       </div></td>
                     </tr>)}
                   </tbody>
                 </table>
               </div>}
-          <div className="border-t border-[#f1e7e3] px-5 py-4 text-sm text-[#78646d]">{rows.length} réservation(s)</div>
+          <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} réservation(s)</div>
         </>}
       </Panel>
       {form && <ReservationForm onClose={() => setForm(false)} onSaved={saved} />}

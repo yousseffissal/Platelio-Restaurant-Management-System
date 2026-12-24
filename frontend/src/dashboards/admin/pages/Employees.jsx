@@ -75,7 +75,7 @@ export default function Employees() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Employés"
         description="Gérez les comptes et les accès du personnel."

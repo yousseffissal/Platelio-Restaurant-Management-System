@@ -6,17 +6,18 @@ import {
   Loader2,
   X,
 } from "lucide-react";
-import { secondaryButton } from "../styles";
+import { secondaryButton, panelStyle } from "../styles";
+import BaseModal from "../../../components/Modal";
 
 export function PageHeading({ title, description, children }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-platelio-dark sm:text-3xl">
+        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-platelio-dark sm:text-[34px]">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 text-sm text-platelio-muted">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-platelio-muted">{description}</p>
         )}
       </div>
       {children}
@@ -26,10 +27,10 @@ export function PageHeading({ title, description, children }) {
 
 export function Panel({ title, children, action }) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-platelio-panel bg-white shadow-[0_3px_16px_rgba(56,29,42,0.035)]">
+    <section className={panelStyle}>
       {title && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-4">
-          <h2 className="font-semibold text-platelio-dark">{title}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-5">
+          <h2 className="text-base font-bold tracking-tight text-platelio-dark">{title}</h2>
           {action}
         </div>
       )}
@@ -148,7 +149,7 @@ export function Pagination({ data, onPage }) {
 
 export function Field({ label, children }) {
   return (
-    <label className="block space-y-1.5 text-sm font-medium text-platelio-dark">
+    <label className="block min-w-0 space-y-1.5 text-sm font-medium text-platelio-dark">
       <span>{label}</span>
       {children}
     </label>
@@ -169,4 +170,6 @@ export function StatusBadge({ active }) {
 }
 
 // Le même composant est utilisé par les fenêtres de confirmation de toute l’application.
-export { default as Modal } from "../../../components/Modal";
+export function Modal(props) {
+  return <BaseModal {...props} appearance="admin" />;
+}

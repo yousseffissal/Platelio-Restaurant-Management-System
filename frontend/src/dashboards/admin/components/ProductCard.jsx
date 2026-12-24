@@ -3,17 +3,17 @@ import { formatPrice, productAvailability, typeLabel } from "../catalogueUtils";
 import ProductPhoto from "./ProductPhoto";
 
 const actionStyle =
-  "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-platelio-panel px-2 py-2 text-xs font-semibold transition hover:bg-platelio-cream/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-primary";
+  "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-platelio-panel px-2 py-2 text-xs font-semibold transition hover:bg-platelio-cream/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-primary";
 
 export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
   const status = productAvailability(product);
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-platelio-panel bg-white shadow-[0_3px_16px_rgba(56,29,42,0.035)]">
-      <div className="relative">
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-platelio-panel bg-white p-2.5 shadow-admin transition-shadow hover:shadow-admin-hover">
+      <div className="relative overflow-hidden rounded-2xl">
         <ProductPhoto
           path={product.imageUrl}
           name={product.nom}
-          className="aspect-[16/9] w-full"
+          className="aspect-[16/10] w-full"
         />
         <span
           className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm ${status.style}`}
@@ -22,9 +22,9 @@ export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
           {status.label}
         </span>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-3 px-2.5 pb-2.5 pt-4">
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-platelio-muted">
-          <span className="rounded-md bg-platelio-cream/50 px-2 py-1 text-platelio-dark">
+          <span className="rounded-full bg-platelio-cream/80 px-2 py-1 text-platelio-dark">
             {product.categorieNom || typeLabel(product.categorie)}
           </span>
           <span>· {typeLabel(product.categorie)}</span>

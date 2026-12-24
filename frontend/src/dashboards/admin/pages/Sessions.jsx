@@ -20,7 +20,7 @@ export default function Sessions() {
   const { data, loading, error, refresh } = useRequest(load);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Sessions"
         description="Gérez vos connexions et celles du personnel."
@@ -53,6 +53,7 @@ export default function Sessions() {
         </div>
       </Panel>
       <SessionManager
+        appearance="admin"
         key={employeeId || "self"}
         employeeId={employeeId ? Number(employeeId) : null}
       />

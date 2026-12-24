@@ -74,7 +74,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
       busy={busy}
       wide
     >
-      <form onSubmit={submit} className="space-y-5 p-6">
+      <form onSubmit={submit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
         <ErrorNotice message={error} />
         <Field label="Nom du produit">
           <input
@@ -110,7 +110,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
             catégorie est inactive.
           </p>
         )}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <Field label="Prix unitaire (MAD)">
             <input
               className={inputStyle}

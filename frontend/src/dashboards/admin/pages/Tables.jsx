@@ -47,7 +47,7 @@ export default function Tables() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading title="Plan de salle" description="Suivez l'état de chaque table et préparez le service.">
         <div className="flex flex-wrap gap-2">
           <Link to="../reservations" className={secondaryButton}><CalendarDays size={18} /> Réservations</Link>
@@ -65,10 +65,10 @@ export default function Tables() {
       </div>}
 
       <Panel>
-        <div className="grid items-end gap-3 border-b border-[#f1e7e3] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_auto]">
+        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_auto]">
           <Field label="Recherche">
             <div className="relative">
-              <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-[#9e8c91]" />
+              <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light" />
               <input className={`${inputStyle} pl-9`} placeholder="Numéro ou emplacement…" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={50} />
             </div>
           </Field>
@@ -83,10 +83,10 @@ export default function Tables() {
         {loading ? <Loading /> : error ? <div className="p-5"><ErrorNotice message={error} retry={refresh} /></div> : data && <>
           {!rows.length
             ? <Empty icon={LayoutGrid} title="Aucune table trouvée" description="Modifiez vos filtres ou créez une table." />
-            : <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
-                {rows.map((table) => <article key={table.id} className={`rounded-2xl border p-4 ${TABLE_STATUS[table.statut]?.tone ?? "border-[#ecdeda] bg-white"}`}>
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-xl font-bold text-platelio-dark">Table {table.numero}</h3>
+            : <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4">
+                {rows.map((table) => <article key={table.id} className="rounded-2xl border border-platelio-panel bg-white p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 text-lg font-bold text-platelio-dark"><span className={`grid h-10 w-10 place-items-center rounded-xl ${TABLE_STATUS[table.statut]?.tone ?? "bg-platelio-subtle"}`}><LayoutGrid size={19} /></span> Table {table.numero}</h3>
                     <StatusPill status={table.statut} map={TABLE_STATUS} />
                   </div>
                   <div className="mt-3 space-y-1.5 text-sm text-platelio-dark/80">
@@ -99,7 +99,7 @@ export default function Tables() {
                   </select>
                 </article>)}
               </div>}
-          <div className="border-t border-[#f1e7e3] px-5 py-4 text-sm text-[#78646d]">{rows.length} sur {data.length} table(s)</div>
+          <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} sur {data.length} table(s)</div>
         </>}
       </Panel>
       {form && <TableForm onClose={() => setForm(false)} onSaved={saved} />}

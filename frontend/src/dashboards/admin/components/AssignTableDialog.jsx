@@ -38,10 +38,10 @@ export default function AssignTableDialog({ reservation, tables, onClose, onAssi
   }
 
   return (
-    <SalleModal title="Attribuer une table" onClose={onClose}>
+    <SalleModal title="Attribuer une table" onClose={onClose} busy={busy}>
       {available === null ? <Loading /> : <form onSubmit={submit} className="space-y-4">
         <ErrorNotice message={error} />
-        <p className="text-sm text-[#78646d]">Table pour {reservation.nombrePersonnes} personne(s) sur ce créneau de 2 heures.</p>
+        <p className="text-sm text-platelio-muted">Table pour {reservation.nombrePersonnes} personne(s) sur ce créneau de 2 heures.</p>
         <Field label="Table">
           <select className={inputStyle} value={choice} onChange={(e) => setChoice(e.target.value)}>
             <option value="">Automatique (plus petite table adaptée)</option>
@@ -50,8 +50,8 @@ export default function AssignTableDialog({ reservation, tables, onClose, onAssi
             </option>)}
           </select>
         </Field>
-        <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Annuler</button>
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" className={secondaryButton} disabled={busy} onClick={onClose}>Annuler</button>
           <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Attribution…" : "Attribuer"}</button>
         </div>
       </form>}

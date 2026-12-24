@@ -44,7 +44,7 @@ function errorMessage(error) {
   );
 }
 
-export default function SessionManager({ employeeId = null }) {
+export default function SessionManager({ employeeId = null, appearance = "default" }) {
   const { logout, loggingOut } = useAuth();
   const [state, setState] = useState(initialState);
   const [version, setVersion] = useState(0);
@@ -99,7 +99,7 @@ export default function SessionManager({ employeeId = null }) {
   }
 
   return (
-    <section className="min-w-0 overflow-hidden rounded-2xl border border-platelio-panel bg-white">
+    <section className={`min-w-0 overflow-hidden border border-platelio-panel bg-white ${appearance === "admin" ? "rounded-[24px] shadow-admin" : "rounded-2xl"}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border p-5">
         <div>
           <h2 className="font-semibold text-platelio-dark">Sessions actives</h2>

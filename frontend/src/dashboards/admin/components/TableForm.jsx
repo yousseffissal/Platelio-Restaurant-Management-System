@@ -31,7 +31,7 @@ export default function TableForm({ onClose, onSaved }) {
   }
 
   return (
-    <SalleModal title="Nouvelle table" onClose={onClose}>
+    <SalleModal title="Nouvelle table" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorNotice message={error} />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -39,8 +39,8 @@ export default function TableForm({ onClose, onSaved }) {
           <Field label="Capacité (places)"><input className={inputStyle} type="number" min="1" max="50" required value={values.capacite} onChange={set("capacite")} /></Field>
         </div>
         <Field label="Emplacement"><input className={inputStyle} placeholder="Terrasse, salle, étage…" maxLength={50} value={values.localisation} onChange={set("localisation")} /></Field>
-        <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Annuler</button>
+        <div className="flex flex-wrap justify-end gap-2 pt-2">
+          <button type="button" className={secondaryButton} disabled={busy} onClick={onClose}>Annuler</button>
           <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Création…" : "Créer la table"}</button>
         </div>
       </form>

@@ -27,6 +27,7 @@ import {
   StatusBadge,
   SuccessNotice,
 } from "../components/AdminUI";
+import { CountCard } from "../components/SalleUI";
 import CategoryForm from "../components/CategoryForm";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { typeLabel } from "../catalogueUtils";
@@ -38,22 +39,6 @@ import {
   tableCell,
   tableHead,
 } from "../styles";
-
-function CountCard({ label, value, icon: Icon, tone }) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5">
-      <span
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}
-      >
-        <Icon size={23} />
-      </span>
-      <div>
-        <p className="text-xs font-medium text-platelio-muted">{label}</p>
-        <p className="mt-1 text-2xl font-bold">{value}</p>
-      </div>
-    </div>
-  );
-}
 
 export default function Categories() {
   const { data, error, loading, refresh } = useRequest(getCategories);
@@ -114,7 +99,7 @@ export default function Categories() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Catégories"
         description="Organisez le menu et contrôlez la visibilité des familles de produits."

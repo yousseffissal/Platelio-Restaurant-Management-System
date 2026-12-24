@@ -40,7 +40,7 @@ export default function CategoryForm({ category, types, onClose, onSaved }) {
       busy={busy}
       onClose={onClose}
     >
-      <form onSubmit={submit} className="space-y-5 p-6">
+      <form onSubmit={submit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
         <ErrorNotice message={error} />
         <Field label="Nom de la catégorie">
           <input

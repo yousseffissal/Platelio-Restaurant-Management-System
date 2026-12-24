@@ -66,7 +66,7 @@ export default function Journal() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeading
         title="Journal des opérations"
         description="Consultez les actions effectuées dans le système."
