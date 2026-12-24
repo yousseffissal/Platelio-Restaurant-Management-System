@@ -2,8 +2,7 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
-import FilePreparation from "../dashboards/cuisinier/pages/FilePreparation";
-import Incidents from "../dashboards/cuisinier/pages/Incidents";
+
 // Toutes les URL de l'interface sont définies ici.
 export const CLIENT_ROUTES = {
   HOME: "/client",
@@ -33,6 +32,7 @@ export const ADMIN_ROUTES = {
   CATEGORIES: "/admin/categories",
   TABLES: "/admin/salle",
   RESERVATIONS: "/admin/reservations",
+  REPORTS: "/admin/rapports",
 };
 
 // Empêche une redirection de connexion vers un espace extérieur au client.
@@ -74,11 +74,19 @@ const Products = lazy(() => import("../dashboards/admin/pages/Products"));
 const Categories = lazy(() => import("../dashboards/admin/pages/Categories"));
 const Tables = lazy(() => import("../dashboards/admin/pages/Tables"));
 const Reservations = lazy(() => import("../dashboards/admin/pages/Reservations"));
+const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
+
 const ServeurDashboard = lazy(
   () => import("../dashboards/serveur/pages/ServeurDashboard"),
 );
 const CuisinierDashboard = lazy(
   () => import("../dashboards/cuisinier/pages/CuisinierDashboard"),
+);
+const FilePreparation = lazy(
+  () => import("../dashboards/cuisinier/pages/FilePreparation"),
+);
+const Incidents = lazy(
+  () => import("../dashboards/cuisinier/pages/Incidents"),
 );
 const CaissierDashboard = lazy(
   () => import("../dashboards/caissier/pages/CaissierDashboard"),
@@ -157,6 +165,7 @@ const router = createBrowserRouter([
               { path: A.CATEGORIES, element: <Categories /> },
               { path: A.TABLES, element: <Tables /> },
               { path: A.RESERVATIONS, element: <Reservations /> },
+              { path: A.REPORTS, element: <Rapports /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },
@@ -169,19 +178,18 @@ const router = createBrowserRouter([
             ),
           },
           {
-           
-  path: DASHBOARDS[ROLES.CUISINIER],
-  element: (
-    <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-      <CuisinierDashboard />
-    </RoleGuard>
-  ),
-  children: [
-    { index: true, element: <FilePreparation /> },
-    { path: "incidents", element: <Incidents /> },
-    { path: "*", element: <ErrorPage status={404} /> },
-  ],
-},
+            path: DASHBOARDS[ROLES.CUISINIER],
+            element: (
+              <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+                <CuisinierDashboard />
+              </RoleGuard>
+            ),
+            children: [
+              { index: true, element: <FilePreparation /> },
+              { path: "incidents", element: <Incidents /> },
+              { path: "*", element: <ErrorPage status={404} /> },
+            ],
+          },
           {
             path: DASHBOARDS[ROLES.CAISSIER],
             element: (
