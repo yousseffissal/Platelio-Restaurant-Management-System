@@ -109,7 +109,7 @@ export default function ClientHeader() {
           </Link>
           <Link
             to={R.CART}
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-client-yellow px-2 text-sm font-bold text-client-ink transition hover:bg-client-orange sm:gap-2 sm:px-3"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-client-yellow px-2 text-sm font-bold text-client-ink transition hover:bg-client-orange hover:text-white sm:gap-2 sm:px-3"
             aria-label={`Panier, ${count} article(s)`}
           >
             <ShoppingBag size={20} />

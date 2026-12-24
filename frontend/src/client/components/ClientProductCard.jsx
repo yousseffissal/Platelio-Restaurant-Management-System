@@ -65,7 +65,7 @@ export default function ClientProductCard({ product }) {
             onClick={() => addProduct(product)}
             aria-label={`Ajouter ${product.nom} au panier`}
             disabled={loading || product.disponible !== true}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-client-orange text-client-ink transition hover:bg-client-yellow focus-visible:outline focus-visible:outline-client-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-client-orange text-white transition hover:bg-client-yellow focus-visible:outline focus-visible:outline-client-primary disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={22} />
           </button>
