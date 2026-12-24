@@ -12,6 +12,7 @@ import {
   Tags,
   X,
   Truck,
+  BarChart3,
 } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
 
@@ -25,6 +26,7 @@ const items = [
   { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
   { to: A.RESERVATIONS, label: "Réservations", icon: CalendarCheck },
    { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
+   { to: A.REPORTS, label: "Rapports", icon: BarChart3 },
   { to: A.SESSIONS, label: "Sessions", icon: Laptop },
   
  
