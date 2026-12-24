@@ -10,11 +10,11 @@ export default function DashboardShell({ title, children }) {
   const [showSessions, setShowSessions] = useState(false);
 
   return (
-    <div className="min-h-screen bg-platelio-background">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white px-6 py-4">
-        <BrandLogo variant="full-dark" className="h-12 w-auto max-w-full" />
+    <div className="theme-admin min-h-screen bg-platelio-background text-platelio-dark">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border bg-white px-3 py-4 sm:px-6">
+        <BrandLogo variant="full-dark" className="h-9 w-auto max-w-full sm:h-12" />
 
-        <div className="flex items-center gap-5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-5">
           <div className="text-right">
             <p className="text-sm font-semibold">
               {user.prenom} {user.nom}
@@ -45,7 +45,7 @@ export default function DashboardShell({ title, children }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl p-6 lg:p-10">
+      <main className="mx-auto max-w-7xl p-3 sm:p-6 lg:p-10">
         <div className="mb-6 flex items-center gap-3 text-sm text-stone-500">
           <LayoutDashboard size={18} />
           Tableau de bord

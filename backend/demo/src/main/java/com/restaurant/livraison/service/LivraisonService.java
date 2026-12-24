@@ -29,14 +29,16 @@ public class LivraisonService {
     private final EventBus eventBus;
     private final EmployeRepository employes;
     private final CommandeDao commandes;
+    private final com.restaurant.commande.service.CommandeService commandeService;
 
     public LivraisonService(LivraisonDao dao, Database db, EventBus eventBus,
-            EmployeRepository employes, CommandeDao commandes) {
+            EmployeRepository employes, CommandeDao commandes, com.restaurant.commande.service.CommandeService commandeService) {
         this.dao = dao;
         this.db = db;
         this.eventBus = eventBus;
         this.employes = employes;
         this.commandes = commandes;
+        this.commandeService = commandeService;
     }
 
     public Livraison getById(long id) {
@@ -88,6 +90,14 @@ public class LivraisonService {
 
     public Livraison assigner(long id, long employeId) {
         return db.inTransaction(() -> {
+            // Toujours verrouiller commande puis livraison, comme lors de l'annulation.
+            Livraison initiale = getById(id);
+            var commande = commandes.lockById(initiale.commandeId())
+                    .orElseThrow(() -> new NotFoundException("Commande introuvable"));
+            if (commande.statut().estFinale() || commande.statut() == StatutCommande.LIVREE)
+                throw new BusinessException("Cette commande est terminée");
+            if (!java.util.Set.of(StatutCommande.CONFIRMEE, StatutCommande.EN_PREPARATION, StatutCommande.PRETE).contains(commande.statut()))
+                throw new BusinessException("Confirmez la commande avant d'assigner un livreur");
             Livraison l = dao.lockById(id)
                     .orElseThrow(() -> new NotFoundException("Livraison introuvable"));
             if (l.statut() != StatutLivraison.EN_ATTENTE && l.statut() != StatutLivraison.ASSIGNEE) {
@@ -102,9 +112,20 @@ public class LivraisonService {
 
     public Livraison changerStatut(long id, StatutLivraisonRequest r, AuthUser auteur) {
         return db.inTransaction(() -> {
+            // Toujours verrouiller commande puis livraison, comme lors de l'annulation.
+            Livraison initiale = getById(id, auteur);
+            var commande = commandes.lockById(initiale.commandeId())
+                    .orElseThrow(() -> new NotFoundException("Commande introuvable"));
+            if (commande.statut().estFinale() || commande.statut() == StatutCommande.LIVREE)
+                throw new BusinessException("Cette commande est terminée");
             Livraison l = dao.lockById(id)
                     .orElseThrow(() -> new NotFoundException("Livraison introuvable"));
             verifierAcces(l, auteur);
+            if (r.statut() == StatutLivraison.RECUPEREE && commande.statut() != StatutCommande.PRETE)
+                throw new BusinessException("La commande doit être prête avant récupération");
+            if (r.statut() == StatutLivraison.ECHOUEE && commande.statut() != StatutCommande.PRETE
+                    && commande.statut() != StatutCommande.EN_LIVRAISON)
+                throw new BusinessException("La livraison ne peut pas encore être signalée en échec");
             if (r.statut() == StatutLivraison.ASSIGNEE)
                 throw new BusinessException("Utilisez la route d'assignation");
             if (l.employeId() == null)
@@ -118,6 +139,17 @@ public class LivraisonService {
             LocalDateTime remise = r.statut() == StatutLivraison.LIVREE ? LocalDateTime.now() : null;
 
             dao.changerStatut(id, r.statut(), r.motifEchec(), recuperation, depart, remise);
+            // Une seule transaction pour les deux statuts et l'historique.
+            StatutCommande cible = switch (r.statut()) {
+                case RECUPEREE -> StatutCommande.EN_LIVRAISON;
+                case LIVREE -> StatutCommande.LIVREE;
+                case ECHOUEE -> StatutCommande.ANNULEE;
+                default -> null;
+            };
+            if (cible != null) {
+                commandeService.changerStatut(commande.id(), new com.restaurant.commande.dto.StatutCommandeRequest(
+                        cible, r.statut() == StatutLivraison.ECHOUEE ? "Livraison échouée" : "Statut livraison : " + r.statut()), auteur.id());
+            }
             eventBus.publish(new LivraisonStatutChangeEvent(
                     id, l.commandeId(), l.employeId(), l.statut(), r.statut(), r.motifEchec()
             ));

@@ -19,6 +19,7 @@ import { clientCatalogueApi } from "../api/clientApi";
 import useClientResource from "../hooks/useClientResource";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import { formatPrice, unitCents } from "../cart";
+import ClientCheckout from "../components/ClientCheckout";
 import QuantityControl from "../components/QuantityControl";
 import { BackToMenu, FoodImage, EmptyState } from "../components/ClientUI";
 import {
@@ -226,6 +227,12 @@ export default function ClientCart() {
                 actualisez ou fermez la page.
               </p>
             </div>
+            <ClientCheckout
+              items={items}
+              productFor={(id) => statusFor(id)?.product}
+              disabled={check.loading || Boolean(check.error) || unavailable.length > 0 || unknown || !check.data}
+              total={totals / 100}
+            />
             <Link className={`${secondary} w-full`} to={R.MENU}>
               Continuer mes achats
             </Link>

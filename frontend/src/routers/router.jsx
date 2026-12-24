@@ -10,6 +10,7 @@ export const CLIENT_ROUTES = {
   PRODUCT: (id) => `/client/menu/${id}`,
   CART: "/client/panier",
   FAVORITES: "/client/favoris",
+  ORDERS: "/client/commandes",
   LOGIN: "/client/login",
   REGISTER: "/client/register",
   ACCOUNT: "/client/compte",
@@ -32,6 +33,7 @@ export const ADMIN_ROUTES = {
   CATEGORIES: "/admin/categories",
   TABLES: "/admin/salle",
   RESERVATIONS: "/admin/reservations",
+  ORDERS: "/admin/commandes",
 };
 
 // Empêche une redirection de connexion vers un espace extérieur au client.
@@ -43,6 +45,7 @@ export function clientReturnPath(value) {
     CLIENT_ROUTES.MENU,
     CLIENT_ROUTES.CART,
     CLIENT_ROUTES.FAVORITES,
+    CLIENT_ROUTES.ORDERS,
     CLIENT_ROUTES.ACCOUNT,
   ];
   if (
@@ -96,6 +99,8 @@ const ClientProduct = lazy(() => import("../client/pages/ClientProduct"));
 const ClientCart = lazy(() => import("../client/pages/ClientCart"));
 const ClientAuthPage = lazy(() => import("../client/pages/ClientAuthPage"));
 const ClientAccount = lazy(() => import("../client/pages/ClientAccount"));
+const ClientOrders = lazy(() => import("../client/pages/ClientOrders"));
+const AdminOrders = lazy(() => import("../dashboards/admin/pages/AdminOrders"));
 const ClientFavorites = lazy(() => import("../client/pages/ClientFavorites"));
 const ClientErrorPage = lazy(() => import("../client/pages/ClientErrorPage"));
 
@@ -121,6 +126,7 @@ const router = createBrowserRouter([
         children: [
           { path: C.CART, element: <ClientCart /> },
           { path: C.FAVORITES, element: <ClientFavorites /> },
+          { path: C.ORDERS, element: <ClientOrders /> },
           { path: C.ACCOUNT, element: <ClientAccount /> },
         ],
       },
@@ -156,6 +162,7 @@ const router = createBrowserRouter([
               { path: A.CATEGORIES, element: <Categories /> },
               { path: A.TABLES, element: <Tables /> },
               { path: A.RESERVATIONS, element: <Reservations /> },
+              { path: A.ORDERS, element: <AdminOrders /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },

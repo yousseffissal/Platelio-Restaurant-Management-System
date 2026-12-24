@@ -1,0 +1,50 @@
+import { Check, Clock3, MapPin, Phone, Truck, Utensils, CalendarClock } from "lucide-react";
+import OrderStatus from "./OrderStatus.jsx";
+import { labels, modes, dateOrder } from "./orderStatusUtils.js";
+import { formatPrice } from "../client/cart";
+
+export default function OrderDetail({ order, children }) {
+  const { livraison, historique = [], articles = [] } = order;
+  return <div className="grid min-w-0 gap-5">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-client-muted">Commande</p>
+        <h2 className="break-all text-lg font-extrabold sm:text-2xl">{order.numeroUnique}</h2>
+        <p className="mt-1 flex items-center gap-1 text-xs text-client-muted"><CalendarClock size={14}/>{dateOrder(order.dateCreation)} · {modes[order.modeConsommation]}</p>
+      </div>
+      <OrderStatus status={order.statut} />
+    </div>
+    {children}
+    <div className="rounded-2xl border border-client-line p-4">
+      <h3 className="mb-3 flex items-center gap-2 font-extrabold"><Utensils size={18} className="text-client-primary"/> Articles commandés</h3>
+      {articles.map((a, index) => <div key={`${a.produitId}-${index}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-client-line py-3 text-sm">
+        <div className="min-w-0 flex-1"><p className="break-words font-bold">{a.quantite} × {a.nom}</p>
+          {a.instructionsParticulieres && <p className="break-words text-xs text-client-muted">{a.instructionsParticulieres}</p>}
+        </div>
+        <span className="font-bold">{formatPrice(Number(a.prixUnitaire) * a.quantite)}</span>
+      </div>)}
+      <div className="flex justify-between border-t border-client-line pt-3 text-sm"><span>Livraison</span><span>{formatPrice(order.fraisLivraison)}</span></div>
+      <div className="mt-2 flex justify-between text-base font-extrabold text-client-primary"><span>Total</span><span>{formatPrice(order.montantTotal)}</span></div>
+    </div>
+    {livraison && <div className="grid gap-2 rounded-2xl border border-client-line p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="flex items-center gap-2 font-extrabold"><Truck size={19}/> Livraison</h3><OrderStatus status={livraison.statut}/></div>
+      {livraison.adresseLivraison && <p className="flex items-start gap-2 break-words"><MapPin size={16} className="mt-0.5 shrink-0 text-client-primary"/><span className="min-w-0 break-words">{livraison.adresseLivraison}</span></p>}
+      {livraison.telephoneContact && <p className="flex items-center gap-2"><Phone size={16}/>{livraison.telephoneContact}</p>}
+      {livraison.instructionsClient && <p className="break-words text-client-muted">{livraison.instructionsClient}</p>}
+      {livraison.heureRecuperation && <p>Récupérée : {dateOrder(livraison.heureRecuperation)}</p>}
+      {livraison.heureDepart && <p>Départ : {dateOrder(livraison.heureDepart)}</p>}
+      {livraison.heureRemise && <p>Remise : {dateOrder(livraison.heureRemise)}</p>}
+      {livraison.motifEchec && <p className="text-red-700">{livraison.motifEchec}</p>}
+    </div>}
+    <div className="rounded-2xl border border-client-line p-4">
+      <h3 className="mb-4 flex items-center gap-2 font-extrabold"><Clock3 size={19} className="text-client-primary"/> Suivi de la commande</h3>
+      <ol className="grid gap-0">
+        {historique.map((h, index) => <li key={`${h.dateHeure}-${index}`} className="relative flex min-w-0 gap-3 pb-4 last:pb-0">
+          {index < historique.length - 1 && <span className="absolute bottom-0 left-[13px] top-7 w-0.5 bg-client-line" aria-hidden="true"/>}
+          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${index === historique.length - 1 ? "bg-client-primary text-white" : "bg-client-soft text-client-primary"}`}><Check size={15}/></span>
+          <div className="min-w-0"><p className="font-bold">{labels[h.statut] || h.statut}</p><p className="text-xs text-client-muted">{dateOrder(h.dateHeure)}</p>{h.description && <p className="mt-1 break-words text-xs text-client-muted">{h.description}</p>}</div>
+        </li>)}
+      </ol>
+    </div>
+  </div>;
+}

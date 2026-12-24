@@ -77,6 +77,17 @@ const cartSlice = createSlice({
       }
     },
 
+    // Ne retire que les quantités confirmées par le serveur (même si le panier a changé entre-temps).
+    removePurchasedItems(state, { payload }) {
+      for (const article of payload) {
+        const index = state.items.findIndex((item) => item.id === article.produitId);
+        if (index < 0) continue;
+        const remaining = state.items[index].quantity - article.quantite;
+        if (remaining <= 0) state.items.splice(index, 1);
+        else state.items[index].quantity = remaining;
+      }
+      notify(state, "");
+    },
     clearCart(state) {
       state.items = [];
       notify(state, "");
@@ -95,6 +106,7 @@ export const {
   removeFromCart,
   refreshCartItem,
   clearCart,
+  removePurchasedItems,
   dismissCartNotification,
 } = cartSlice.actions;
 

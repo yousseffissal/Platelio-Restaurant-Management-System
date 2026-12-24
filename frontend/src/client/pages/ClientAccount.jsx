@@ -1,6 +1,7 @@
 import {
   Mail,
   Heart,
+  ClipboardList,
   MapPin,
   Phone,
   UserRound,
@@ -94,6 +95,16 @@ export default function ClientAccount() {
               value={profile.adresse || "Non renseignée"}
             />
           </dl>
+        </article>
+        <article className={`${panel} col-span-full flex flex-wrap items-center gap-4 p-5`}>
+          <span className={accentIcon}><ClipboardList size={25} /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-extrabold">Mes commandes</h2>
+            <p className="text-sm text-client-muted">Suivez vos commandes et retrouvez votre historique.</p>
+          </div>
+          <Link className={secondary} to={R.ORDERS}>
+            Suivre mes commandes <ArrowRight size={18} />
+          </Link>
         </article>
         <article className={`${panel} col-span-full flex flex-wrap items-center gap-4 p-5`}>
           <span className={accentIcon}><Heart size={25} /></span>

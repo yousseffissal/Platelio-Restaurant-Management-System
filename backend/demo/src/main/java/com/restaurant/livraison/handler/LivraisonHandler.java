@@ -15,24 +15,24 @@ public class LivraisonHandler {
     record AssignationRequest(Long employeId) {}
 
     public LivraisonHandler(Router r, LivraisonService service) {
-        Set<Role> createurs = Set.of(Role.RESPONSABLE, Role.CAISSIER, Role.SERVEUR);
+        Set<Role> createurs = Set.of(Role.RESPONSABLE, Role.CAISSIER);
         Set<Role> livreursOuResp = Set.of(Role.RESPONSABLE, Role.LIVREUR);
 
-        Set<Role> lectureDetail = Set.of(Role.RESPONSABLE, Role.CAISSIER, Role.SERVEUR, Role.LIVREUR);
+        Set<Role> lectureDetail = Set.of(Role.RESPONSABLE, Role.CAISSIER, Role.LIVREUR);
 
         r.get("/api/livraisons", createurs, c -> {
             StatutLivraison statut = parseStatut(c.queryParam("statut"));
             Long employeId = parseLong(c.queryParam("employeId"), "employeId");
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.json(service.lister(statut, employeId, page, taille));
+            c.noStore().json(service.lister(statut, employeId, page, taille));
         });
 
         r.get("/api/livraisons/mes-livraisons", Role.LIVREUR, c -> {
             StatutLivraison statut = parseStatut(c.queryParam("statut"));
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.json(service.lister(statut, c.currentUser().id(), page, taille));
+            c.noStore().json(service.lister(statut, c.currentUser().id(), page, taille));
         });
 
         r.get("/api/livraisons/{id}", lectureDetail, c ->

@@ -18,7 +18,8 @@ public class LivraisonModule implements Module {
                 db,
                 ctx.eventBus(),
                 new EmployeDao(db),
-                new CommandeDao(db)
+                new CommandeDao(db),
+                ctx.get(com.restaurant.commande.service.CommandeService.class)
         ));
     }
 

@@ -22,6 +22,12 @@ const ENDPOINTS = {
     LOGOUT: `${API}/client/auth/logout`,
   },
 
+  CLIENT_ORDERS: {
+    GET_ALL: `${API}/client/commandes`,
+    CREATE: `${API}/client/commandes`,
+    GET_ONE: (id) => `${API}/client/commandes/${id}`,
+  },
+
   CLIENT_PREFERENCES: {
     FAVORIS: `${API}/client/favoris`,
     FAVORI: (id) => `${API}/client/favoris/${id}`,
@@ -115,6 +121,7 @@ const ENDPOINTS = {
   COMMANDES: {
     GET_ALL: `${API}/commandes`,
     GET_ONE: (id) => `${API}/commandes/${id}`,
+    SUIVI: (id) => `${API}/commandes/${id}/suivi`,
     CREATE: `${API}/commandes`,
     STATUT: (id) => `${API}/commandes/${id}/statut`,
     ANNULER: (id) => `${API}/commandes/${id}/annuler`,

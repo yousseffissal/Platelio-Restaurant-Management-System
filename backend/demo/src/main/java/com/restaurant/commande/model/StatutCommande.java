@@ -23,7 +23,7 @@ public enum StatutCommande {
             case EN_ATTENTE -> cible == CONFIRMEE || cible == EN_PREPARATION || cible == ANNULEE;
             case CONFIRMEE -> cible == EN_PREPARATION || cible == ANNULEE;
             case EN_PREPARATION -> cible == PRETE || cible == ANNULEE;
-            case PRETE -> cible == SERVIE || cible == EN_LIVRAISON || cible == LIVREE || cible == TERMINEE;
+            case PRETE -> cible == ANNULEE || cible == SERVIE || cible == EN_LIVRAISON || cible == LIVREE || cible == TERMINEE;
             case SERVIE, LIVREE -> cible == TERMINEE;
             case EN_LIVRAISON -> cible == LIVREE || cible == ANNULEE;
             case TERMINEE, ANNULEE -> false;

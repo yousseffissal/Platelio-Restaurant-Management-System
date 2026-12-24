@@ -1,5 +1,6 @@
 import DashboardShell from "../../../components/DashboardShell";
+import StaffOrders from "../../../orders/StaffOrders";
 
-export default function ServeurPage() {
-  return <DashboardShell title="Espace serveur"></DashboardShell>;
+export default function ServeurDashboard() {
+  return <DashboardShell title="Espace serveur"><StaffOrders role="SERVEUR" /></DashboardShell>;
 }

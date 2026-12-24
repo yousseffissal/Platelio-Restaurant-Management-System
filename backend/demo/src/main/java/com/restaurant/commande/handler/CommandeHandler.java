@@ -25,42 +25,33 @@ public class CommandeHandler {
             ModeConsommation mode = parseEnum(ModeConsommation.class, c.queryParam("mode"), "Mode de consommation");
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.json(service.lister(statut, mode, page, taille));
+            c.noStore().json(service.listerVisible(statut, mode, page, taille, c.currentUser()));
         });
 
         r.get("/api/commandes/{id}", lecture, c ->
-                c.json(service.getById(c.pathLong("id"))));
+                c.noStore().json(service.getVisible(c.pathLong("id"), c.currentUser())));
 
         r.post("/api/commandes", priseCommande, c -> {
             CommandeRequest req = c.body(CommandeRequest.class);
             req.validate();
+            if (c.currentUser().role() == Role.SERVEUR && req.modeConsommation() != ModeConsommation.SUR_PLACE)
+                throw new ForbiddenException("Le serveur gère les commandes sur place");
             c.status(201).json(service.creer(req, c.currentUser().id()));
         });
 
         r.patch("/api/commandes/{id}/statut", lecture, c -> {
             StatutCommandeRequest req = c.body(StatutCommandeRequest.class);
             req.validate();
-            verifierTransition(c.currentUser().role(), req.statut());
-            c.json(service.changerStatut(c.pathLong("id"), req, c.currentUser().id()));
+            c.json(service.changerStatutPersonnel(c.pathLong("id"), req, c.currentUser()));
         });
 
         r.post("/api/commandes/{id}/annuler", priseCommande, c -> {
             AnnulationRequest req = c.body(AnnulationRequest.class);
-            c.json(service.annuler(c.pathLong("id"), req.motif(), c.currentUser().id()));
+            String motif = req.motif() == null || req.motif().isBlank() ? "Annulation de la commande" : req.motif();
+            var statut = new StatutCommandeRequest(StatutCommande.ANNULEE, motif);
+            statut.validate();
+            c.json(service.changerStatutPersonnel(c.pathLong("id"), statut, c.currentUser()));
         });
-    }
-
-    private static void verifierTransition(Role role, StatutCommande cible) {
-        boolean autorise = switch (role) {
-            case RESPONSABLE -> true;
-            case SERVEUR -> Set.of(StatutCommande.CONFIRMEE, StatutCommande.SERVIE,
-                    StatutCommande.ANNULEE).contains(cible);
-            case CAISSIER -> Set.of(StatutCommande.CONFIRMEE, StatutCommande.SERVIE,
-                    StatutCommande.TERMINEE, StatutCommande.ANNULEE).contains(cible);
-            case CUISINIER -> Set.of(StatutCommande.EN_PREPARATION, StatutCommande.PRETE).contains(cible);
-            default -> false;
-        };
-        if (!autorise) throw new ForbiddenException("Action non autorisée pour ce rôle");
     }
 
     private static <E extends Enum<E>> E parseEnum(Class<E> type, String raw, String champ) {

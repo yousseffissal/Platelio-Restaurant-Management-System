@@ -53,12 +53,20 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
         );
     }
 
+    // Le suivi global et celui des lignes avancent dans la même transaction.
+    public void demarrerPreparation(long commandeId) {
+        update("UPDATE ligne_commande SET statut_preparation = 'EN_PREPARATION', debut_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_ATTENTE'", commandeId);
+    }
+
+    public void terminerPreparation(long commandeId) {
+        update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_PREPARATION'", commandeId);
+    }
+
     public void annulerEnAttente(long commandeId) {
         update(
-                "UPDATE ligne_commande SET statut_preparation = ? WHERE commande_id = ? AND statut_preparation = ?",
+                "UPDATE ligne_commande SET statut_preparation = ? WHERE commande_id = ? AND statut_preparation IN ('EN_ATTENTE', 'EN_PREPARATION')",
                 StatutPreparation.ANNULEE.name(),
-                commandeId,
-                StatutPreparation.EN_ATTENTE.name()
+                commandeId
         );
     }
 }

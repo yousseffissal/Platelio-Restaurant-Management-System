@@ -8,6 +8,7 @@ import {
   House,
   Utensils,
   Heart,
+  ClipboardList,
   ChevronRight,
 } from "lucide-react";
 import BrandLogo from "../../components/BrandLogo";
@@ -82,6 +83,7 @@ export default function ClientHeader() {
           <NavLink to={R.MENU} className={navClass}>
             Notre menu
           </NavLink>
+          {profile && <NavLink to={R.ORDERS} className={navClass}>Commandes</NavLink>}
         </nav>
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <NavLink
@@ -175,6 +177,10 @@ export default function ClientHeader() {
               <b className="ml-auto rounded-full bg-client-soft px-2 text-client-primary">
                 {favorites}
               </b>
+            </NavLink>
+            <NavLink to={R.ORDERS} className={drawerClass} onClick={closeMenu}>
+              <ClipboardList size={21} /> Mes commandes
+              <ChevronRight className="ml-auto" size={17} />
             </NavLink>
             <NavLink to={R.CART} className={drawerClass} onClick={closeMenu}>
               <ShoppingBag size={21} /> Mon panier{" "}

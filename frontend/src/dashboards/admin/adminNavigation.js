@@ -1,7 +1,7 @@
 import { ADMIN_ROUTES as A } from "../../routers/router";
 import {
   CalendarCheck, CalendarDays, ClipboardList, LayoutDashboard,
-  LayoutGrid, UsersRound, Laptop, UtensilsCrossed, Tags,
+  LayoutGrid, UsersRound, Laptop, UtensilsCrossed, Tags, ShoppingBag,
 } from "lucide-react";
 
 // Les liens de navigation utilisent exclusivement le router central.
@@ -20,6 +20,7 @@ export const adminNavigation = [
   {
     label: "Restaurant",
     items: [
+      { to: A.ORDERS, label: "Commandes", icon: ShoppingBag },
       { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
       { to: A.CATEGORIES, label: "Catégories", icon: Tags },
       { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
