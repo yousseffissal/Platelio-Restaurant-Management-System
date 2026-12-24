@@ -13,7 +13,7 @@ import java.util.List;
 /** Lecture seule : aucune requête de modification dans cette classe. */
 public class ReportingDao {
     private static final String VENTES = "FROM ligne_commande lc JOIN commande c ON c.id = lc.commande_id JOIN produit p ON p.id = lc.produit_id "
-            + "WHERE c.date_creation >= ? AND c.date_creation < ? AND c.statut <> 'ANNULEE' ";
+            + "WHERE c.date_commande >= ? AND c.date_commande < ? AND c.statut <> 'ANNULEE' ";
     private static final String CA = "SUM(lc.quantite * lc.prix_unitaire_applique)";
     private final Database db;
     public ReportingDao(Database db) { this.db = db; }
@@ -25,7 +25,7 @@ public class ReportingDao {
         return points("SELECT p.categorie, " + CA + " " + VENTES + "GROUP BY p.categorie ORDER BY 2 DESC", d, f);
     }
     public List<PointDto> commandesParMode(LocalDateTime d, LocalDateTime f) {
-        return points("SELECT c.mode_consommation, COUNT(*) FROM commande c WHERE c.date_creation >= ? AND c.date_creation < ? "
+        return points("SELECT c.mode_consommation, COUNT(*) FROM commande c WHERE c.date_commande >= ? AND c.date_commande < ? "
                 + "AND c.statut <> 'ANNULEE' GROUP BY c.mode_consommation", d, f);
     }
     public List<PointDto> paiementsParMode(LocalDateTime d, LocalDateTime f) {
@@ -37,12 +37,12 @@ public class ReportingDao {
     /** Inclut les produits jamais vendus sur la période. */
     public List<PointDto> flopProduits(LocalDateTime d, LocalDateTime f, int limite) {
         return points("SELECT p.nom, COALESCE(v.q, 0) FROM produit p LEFT JOIN (SELECT lc.produit_id, SUM(lc.quantite) AS q FROM ligne_commande lc "
-                + "JOIN commande c ON c.id = lc.commande_id WHERE c.date_creation >= ? AND c.date_creation < ? AND c.statut <> 'ANNULEE' "
+                + "JOIN commande c ON c.id = lc.commande_id WHERE c.date_commande >= ? AND c.date_commande < ? AND c.statut <> 'ANNULEE' "
                 + "GROUP BY lc.produit_id) v ON v.produit_id = p.id ORDER BY COALESCE(v.q, 0), p.nom LIMIT ?", d, f, limite);
     }
     public List<PointDto> activiteParHeure(LocalDateTime d, LocalDateTime f) {
-        return points("SELECT CONCAT(LPAD(h, 2, '0'), 'h'), n FROM (SELECT HOUR(c.date_creation) AS h, COUNT(*) AS n FROM commande c "
-                + "WHERE c.date_creation >= ? AND c.date_creation < ? AND c.statut <> 'ANNULEE' GROUP BY h) t ORDER BY h", d, f);
+        return points("SELECT CONCAT(LPAD(h, 2, '0'), 'h'), n FROM (SELECT HOUR(c.date_commande) AS h, COUNT(*) AS n FROM commande c "
+                + "WHERE c.date_commande >= ? AND c.date_commande < ? AND c.statut <> 'ANNULEE' GROUP BY h) t ORDER BY h", d, f);
     }
     public List<PointDto> consommationIngredients(LocalDateTime d, LocalDateTime f, int limite) {
         return points("SELECT i.designation, -SUM(m.quantite) FROM mouvement_stock m JOIN ingredient i ON i.id = m.ingredient_id "
@@ -52,7 +52,7 @@ public class ReportingDao {
     public List<PerformanceEmployeDto> performancesEmployes(LocalDateTime d, LocalDateTime f) {
         return db.withConnection(c -> {
             try (PreparedStatement ps = c.prepareStatement("SELECT CONCAT(e.prenom, ' ', e.nom), COUNT(c.id), COALESCE(SUM(c.montant_total), 0) "
-                    + "FROM commande c JOIN employe e ON e.id = c.employe_id WHERE c.date_creation >= ? AND c.date_creation < ? "
+                    + "FROM commande c JOIN employe e ON e.id = c.employe_id WHERE c.date_commande >= ? AND c.date_commande < ? "
                     + "AND c.statut <> 'ANNULEE' GROUP BY e.id, e.prenom, e.nom ORDER BY 3 DESC")) {
                 ps.setObject(1, d);
                 ps.setObject(2, f);
@@ -71,13 +71,13 @@ public class ReportingDao {
     }
     public List<PointDto> delaiLivraison(LocalDateTime d, LocalDateTime f) {
         return points("SELECT 'Délai moyen de livraison (min)', COALESCE(AVG(TIMESTAMPDIFF(MINUTE, l.heure_depart, l.heure_remise)), 0) "
-                + "FROM livraison l JOIN commande c ON c.id = l.commande_id WHERE c.date_creation >= ? AND c.date_creation < ? "
+                + "FROM livraison l JOIN commande c ON c.id = l.commande_id WHERE c.date_commande >= ? AND c.date_commande < ? "
                 + "AND l.statut = 'LIVREE' AND l.heure_depart IS NOT NULL AND l.heure_remise IS NOT NULL", d, f);
     }
     /** Renvoie {annulées, total}. */
     public long[] compterCommandes(LocalDateTime d, LocalDateTime f) {
         return db.withConnection(c -> {
-            try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(SUM(statut = 'ANNULEE'), 0), COUNT(*) FROM commande WHERE date_creation >= ? AND date_creation < ?")) {
+            try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(SUM(statut = 'ANNULEE'), 0), COUNT(*) FROM commande WHERE date_commande >= ? AND date_commande < ?")) {
                 ps.setObject(1, d);
                 ps.setObject(2, f);
                 try (ResultSet rs = ps.executeQuery()) { rs.next(); return new long[] {rs.getLong(1), rs.getLong(2)}; }
