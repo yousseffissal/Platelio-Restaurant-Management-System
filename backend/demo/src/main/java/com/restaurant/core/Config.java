@@ -40,25 +40,20 @@ public class Config {
     }
 
     public String get(String key) {
-
-        String envKey = key.toUpperCase(Locale.ROOT)
-                           .replace('.', '_');
-
-        String env = System.getenv(envKey);
-
-        String value = env != null
-                     ? env
-                     : props.getProperty(key);
-
+        String value = getOrDefault(key, null);
         if (value == null) {
-
+            String envKey = key.toUpperCase(Locale.ROOT).replace('.', '_');
             throw new IllegalStateException(
-                "Configuration absente : " + key
-                + " (variable : " + envKey + ")"
-            );
+                    "Configuration absente : " + key + " (variable : " + envKey + ")");
         }
-
         return value;
+    }
+
+    /** Une variable d'environnement garde la priorité sur le fichier. */
+    public String getOrDefault(String key, String defaut) {
+        String envKey = key.toUpperCase(Locale.ROOT).replace('.', '_');
+        String env = System.getenv(envKey);
+        return env != null ? env : props.getProperty(key, defaut);
     }
 
     public int getInt(String key) {

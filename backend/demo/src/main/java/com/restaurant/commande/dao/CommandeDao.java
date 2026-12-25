@@ -66,6 +66,36 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         });
     }
 
+    // Les filtres de visibilité sont appliqués en SQL, avant la pagination.
+    public com.restaurant.core.PageResult<Commande> listerVisible(
+            StatutCommande statut, ModeConsommation mode, Long clientId,
+            com.restaurant.core.Role role, int page, int taille) {
+        String scope = switch (role) {
+            case CLIENT -> " AND client_id = ?";
+            case SERVEUR -> " AND mode_consommation = 'SUR_PLACE'";
+            case CUISINIER -> " AND statut <> 'EN_ATTENTE' AND (statut <> 'ANNULEE' OR EXISTS (SELECT 1 FROM historique_commande h WHERE h.commande_id = commande.id AND h.nouveau_statut = 'CONFIRMEE'))";
+            case CAISSIER, RESPONSABLE -> "";
+            default -> " AND 1=0";
+        };
+        String s = statut == null ? null : statut.name();
+        String m = mode == null ? null : mode.name();
+        var args = new java.util.ArrayList<Object>();
+        java.util.Collections.addAll(args, s, s, m, m);
+        if (role == com.restaurant.core.Role.CLIENT) args.add(clientId);
+        String filtre = FILTRE + scope;
+        long total = db.withConnection(c -> {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + filtre)) {
+                for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
+                try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+            }
+        });
+        args.add(taille);
+        args.add((page - 1) * taille);
+        return new com.restaurant.core.PageResult<>(
+                query("SELECT * FROM commande" + filtre + " ORDER BY date_creation DESC, id DESC LIMIT ? OFFSET ?", args.toArray()),
+                page, taille, total);
+    }
+
     public long creer(String numeroUnique, CommandeRequest r, BigDecimal montantTotal, Long employeId) {
         return insert(
                 """

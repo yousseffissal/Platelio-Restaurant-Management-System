@@ -1,31 +1,33 @@
 import { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "../utils";
 
+// Annule les anciennes requêtes et ignore leurs réponses si les filtres changent.
 export default function useRequest(load) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
+  const [result, setResult] = useState(null);
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
-    setData(null);
     Promise.resolve()
       .then(() => load(controller.signal))
-      .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+      .then((data) => {
+        if (!controller.signal.aborted)
+          setResult({ load, version, data, error: "" });
       })
-      .catch((err) => {
-        if (!controller.signal.aborted) setError(errorMessage(err));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setResult({ load, version, data: null, error: errorMessage(error) });
       });
     return () => controller.abort();
   }, [load, version]);
 
-  return { data, loading, error, refresh };
+  const current =
+    result?.load === load && result.version === version ? result : null;
+  return {
+    data: current?.data ?? null,
+    loading: !current,
+    error: current?.error ?? "",
+    refresh,
+  };
 }

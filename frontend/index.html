@@ -1,12 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap"
-      rel="stylesheet"
-    />
     <!-- Files in the public folder are served from the root (/) automatically, so we can reference them directly without specifying the full path -->
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -18,8 +14,10 @@
     <link rel="manifest" href="/site.webmanifest" />
     <title>Platelio</title>
   </head>
-  <body>
-    <div id="root"></div>
+  <body
+    class="m-0 min-h-screen min-w-[320px] bg-platelio-background font-sans text-platelio-dark antialiased selection:bg-platelio-peach"
+  >
+    <div id="root" class="min-h-screen"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -2,11 +2,17 @@ import { ROLE_LABELS } from "../../tools/roles";
 
 export const employeeName = (employee) =>
   [employee?.prenom, employee?.nom].filter(Boolean).join(" ") ||
-  employee?.matricule || "Employé";
+  employee?.matricule ||
+  "Employé";
 
 export const initials = (employee) =>
-  [employee?.prenom, employee?.nom].filter(Boolean).map((v) => v[0]).join("").toUpperCase()
-    || employee?.matricule?.slice(0, 2).toUpperCase() || "PL";
+  [employee?.prenom, employee?.nom]
+    .filter(Boolean)
+    .map((v) => v[0])
+    .join("")
+    .toUpperCase() ||
+  employee?.matricule?.slice(0, 2).toUpperCase() ||
+  "PL";
 
 export const roleLabel = (role) => ROLE_LABELS[role] || role || "—";
 
@@ -34,12 +40,14 @@ export function formatDate(value, withTime = false) {
   const date = new Date(withTime ? value : `${value.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return String(value);
   return new Intl.DateTimeFormat("fr-FR", {
-    day: "2-digit", month: "short", year: "numeric",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   }).format(date);
 }
 
-export const formatTime = (value) => value ? String(value).slice(0, 5) : "—";
+export const formatTime = (value) => (value ? String(value).slice(0, 5) : "—");
 
 const ACTIONS = {
   EMPLOYE_CREE: "Employé créé",
@@ -49,16 +57,35 @@ const ACTIONS = {
   PLANNING_CREE: "Affectation créée",
   PLANNING_MODIFIE: "Affectation modifiée",
   PLANNING_SUPPRIME: "Affectation supprimée",
+  PRODUIT_CREE: "Produit créé",
+  PRODUIT_IMAGE_AJOUTEE: "Image ajoutée",
+  PRODUIT_IMAGE_REMPLACEE: "Image remplacée",
+  PRODUIT_IMAGE_SUPPRIMEE: "Image supprimée",
+  PRODUIT_CATEGORIE_CREE: "Catégorie créée",
+  PRODUIT_CATEGORIE_MODIFIE: "Catégorie modifiée",
+  PRODUIT_CATEGORIE_ACTIVE: "Catégorie activée",
+  PRODUIT_CATEGORIE_DESACTIVE: "Catégorie désactivée",
+  PRODUIT_MODIFIE: "Produit modifié",
+  PRODUIT_DISPONIBLE: "Produit disponible",
+  PRODUIT_INDISPONIBLE: "Produit indisponible",
+  SESSION_CREE: "Connexion",
+  SESSION_DECONNECTEE: "Déconnexion",
+  SESSION_REVOQUEE: "Session révoquée",
 };
 
 export function actionLabel(value) {
-  return ACTIONS[value] || (value ? value.replaceAll("_", " ").toLowerCase() : "Action");
+  return (
+    ACTIONS[value] ||
+    (value ? value.replaceAll("_", " ").toLowerCase() : "Action")
+  );
 }
 
 export function errorMessage(error) {
   const status = error?.response?.status;
-  if (status === 401) return "Session expirée ou invalide. Déconnectez-vous puis reconnectez-vous.";
-  if (status === 403) return "Vous n’avez pas les droits nécessaires pour cette opération.";
+  if (status === 401)
+    return "Session expirée ou invalide. Déconnectez-vous puis reconnectez-vous.";
+  if (status === 403)
+    return "Vous n’avez pas les droits nécessaires pour cette opération.";
   const data = error?.response?.data;
   if (typeof data?.message === "string") return data.message;
   if (typeof data?.erreur === "string") return data.erreur;

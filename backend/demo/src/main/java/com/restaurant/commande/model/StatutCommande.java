@@ -8,11 +8,11 @@ public enum StatutCommande {
     SERVIE,
     EN_LIVRAISON,
     LIVREE,
-    PAYEE,
+    TERMINEE,
     ANNULEE;
 
     public boolean estFinale() {
-        return this == PAYEE || this == ANNULEE;
+        return this == TERMINEE || this == ANNULEE;
     }
 
     public boolean peutPasserA(StatutCommande cible) {
@@ -23,10 +23,10 @@ public enum StatutCommande {
             case EN_ATTENTE -> cible == CONFIRMEE || cible == EN_PREPARATION || cible == ANNULEE;
             case CONFIRMEE -> cible == EN_PREPARATION || cible == ANNULEE;
             case EN_PREPARATION -> cible == PRETE || cible == ANNULEE;
-            case PRETE -> cible == SERVIE || cible == EN_LIVRAISON || cible == LIVREE || cible == PAYEE;
-            case SERVIE, LIVREE -> cible == PAYEE;
+            case PRETE -> cible == ANNULEE || cible == SERVIE || cible == EN_LIVRAISON || cible == LIVREE || cible == TERMINEE;
+            case SERVIE, LIVREE -> cible == TERMINEE;
             case EN_LIVRAISON -> cible == LIVREE || cible == ANNULEE;
-            case PAYEE, ANNULEE -> false;
+            case TERMINEE, ANNULEE -> false;
         };
     }
 }

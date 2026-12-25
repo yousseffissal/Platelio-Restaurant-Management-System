@@ -26,7 +26,9 @@ public class AppContext {
         this.router = new Router(
                 new AuthFilter(
                         jwtService,
-                        id -> get(AuthUserResolver.class).resolve(id)
+                        id -> get(AuthUserResolver.class).resolve(id),
+                        claims -> get(AuthSessionValidator.class).validate(claims),
+                        () -> get(ClientAuthResolver.class)
                 ),
                 new CorsFilter(
                         config.get("cors.origin")

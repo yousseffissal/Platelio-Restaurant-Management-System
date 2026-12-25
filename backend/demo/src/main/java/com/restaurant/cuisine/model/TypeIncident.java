@@ -1,9 +1,9 @@
 package com.restaurant.cuisine.model;
 
 public enum TypeIncident {
-    RUPTURE_INGREDIENT,
+    INGREDIENT_MANQUANT,
     ERREUR_PREPARATION,
-    MATERIEL_PANNE,
+    PANNE_MATERIEL,
     RETARD,
     AUTRE
 }

@@ -1,50 +1,158 @@
 const API = "/api";
 
 const ENDPOINTS = {
+  CORE: {
+    HEALTH: `${API}/sante`,
+    DEMO_ME: `${API}/demo/moi`,
+  },
 
-    CORE: {
-        HEALTH: `${API}/sante`,
-        DEMO_ME: `${API}/demo/moi`,
+  AUTH: {
+    LOGIN: `${API}/auth/login`,
+    ME: `${API}/auth/me`,
+    LOGOUT: `${API}/auth/logout`,
+    SESSIONS: `${API}/auth/sessions`,
+    REVOKE_SESSION: (id) => `${API}/auth/sessions/${id}`,
+  },
+
+  // Authentification du portail client (indépendante de AUTH).
+  CLIENT_AUTH: {
+    REGISTER: `${API}/client/auth/register`,
+    LOGIN: `${API}/client/auth/login`,
+    ME: `${API}/client/auth/me`,
+    LOGOUT: `${API}/client/auth/logout`,
+  },
+
+  CLIENT_ORDERS: {
+    GET_ALL: `${API}/client/commandes`,
+    CREATE: `${API}/client/commandes`,
+    GET_ONE: (id) => `${API}/client/commandes/${id}`,
+  },
+
+  CLIENT_PREFERENCES: {
+    FAVORIS: `${API}/client/favoris`,
+    FAVORI: (id) => `${API}/client/favoris/${id}`,
+    EVALUATIONS: `${API}/client/evaluations`,
+    EVALUATION: (id) => `${API}/client/evaluations/${id}`,
+  },
+
+  EMPLOYES: {
+    GET_ALL: `${API}/employes`,
+
+    GET_ONE: (id) => `${API}/employes/${id}`,
+
+    CREATE: `${API}/employes`,
+
+    UPDATE: (id) => `${API}/employes/${id}`,
+
+    ACTIVATION: (id) => `${API}/employes/${id}/activation`,
+
+    SESSIONS: (id) => `${API}/employes/${id}/sessions`,
+    REVOKE_SESSION: (id, sessionId) =>
+      `${API}/employes/${id}/sessions/${sessionId}`,
+  },
+
+  PLANNING: {
+    GET_ALL: `${API}/planning`,
+
+    MY_PLANNING: `${API}/planning/mon-planning`,
+
+    CREATE: `${API}/planning`,
+
+    UPDATE: (id) => `${API}/planning/${id}`,
+
+    DELETE: (id) => `${API}/planning/${id}`,
+  },
+
+  // CLIENT / SALLE : modules déjà présents dans la branche youssef.
+  CLIENTS: {
+    GET_ALL: `${API}/clients`,
+    GET_ONE: (id) => `${API}/clients/${id}`,
+    CREATE: `${API}/clients`,
+    UPDATE: (id) => `${API}/clients/${id}`,
+    NOTIFICATIONS: (id) => `${API}/clients/${id}/notifications`,
+  },
+
+  TABLES: {
+    GET_ALL: `${API}/tables`,
+    CREATE: `${API}/tables`,
+    DISPONIBLES: `${API}/tables/disponibles`,
+    STATUT: (id) => `${API}/tables/${id}/statut`,
+  },
+
+  RESERVATIONS: {
+    GET_ALL: `${API}/reservations`,
+    CREATE: `${API}/reservations`,
+    CONFIRMER: (id) => `${API}/reservations/${id}/confirmer`,
+    ANNULER: (id) => `${API}/reservations/${id}/annuler`,
+    HONORER: (id) => `${API}/reservations/${id}/honorer`,
+    NON_HONOREE: (id) => `${API}/reservations/${id}/non-honoree`,
+    TABLE: (id) => `${API}/reservations/${id}/table`,
+  },
+
+  CATALOGUE: {
+    TYPES: `${API}/catalogue/types`,
+    CATEGORIES: `${API}/catalogue/categories`,
+    GET_ALL: `${API}/catalogue/produits`,
+    GET_ONE: (id) => `${API}/catalogue/produits/${id}`,
+  },
+
+  CATEGORIES: {
+    GET_ALL: `${API}/categories`,
+    GET_ONE: (id) => `${API}/categories/${id}`,
+    CREATE: `${API}/categories`,
+    UPDATE: (id) => `${API}/categories/${id}`,
+    ACTIVATION: (id) => `${API}/categories/${id}/activation`,
+  },
+
+  MEDIA: {
+    PRODUCT_IMAGE_PREFIX: "/uploads/produits/",
+  },
+
+  PRODUITS: {
+    GET_ALL: `${API}/produits`,
+    GET_ONE: (id) => `${API}/produits/${id}`,
+    CREATE: `${API}/produits`,
+    UPDATE: (id) => `${API}/produits/${id}`,
+    DISPONIBILITE: (id) => `${API}/produits/${id}/disponibilite`,
+    IMAGE: (id) => `${API}/produits/${id}/image`,
+  },
+
+  // Nouveaux modules.
+  COMMANDES: {
+    GET_ALL: `${API}/commandes`,
+    GET_ONE: (id) => `${API}/commandes/${id}`,
+    SUIVI: (id) => `${API}/commandes/${id}/suivi`,
+    CREATE: `${API}/commandes`,
+    STATUT: (id) => `${API}/commandes/${id}/statut`,
+    ANNULER: (id) => `${API}/commandes/${id}/annuler`,
+  },
+
+  CUISINE: {
+    POSTES: {
+      GET_ALL: `${API}/cuisine/postes`,
+      CREATE: `${API}/cuisine/postes`,
+      UPDATE: (id) => `${API}/cuisine/postes/${id}`,
+      DELETE: (id) => `${API}/cuisine/postes/${id}`,
     },
-
-    AUTH: {
-        LOGIN: `${API}/auth/login`,
-        ME: `${API}/auth/me`,
+    INCIDENTS: {
+      GET_ALL: `${API}/cuisine/incidents`,
+      CREATE: `${API}/cuisine/incidents`,
+      RESOLUTION: (id) => `${API}/cuisine/incidents/${id}/resolution`,
     },
+  },
 
-    EMPLOYES: {
-        GET_ALL: `${API}/employes`,
+  LIVRAISONS: {
+    GET_ALL: `${API}/livraisons`,
+    MES_LIVRAISONS: `${API}/livraisons/mes-livraisons`,
+    GET_ONE: (id) => `${API}/livraisons/${id}`,
+    CREATE: `${API}/livraisons`,
+    ASSIGNER: (id) => `${API}/livraisons/${id}/assigner`,
+    STATUT: (id) => `${API}/livraisons/${id}/statut`,
+  },
 
-        GET_ONE: (id) =>
-            `${API}/employes/${id}`,
-
-        CREATE: `${API}/employes`,
-
-        UPDATE: (id) =>
-            `${API}/employes/${id}`,
-
-        ACTIVATION: (id) =>
-            `${API}/employes/${id}/activation`,
-    },
-
-    PLANNING: {
-        GET_ALL: `${API}/planning`,
-
-        MY_PLANNING: `${API}/planning/mon-planning`,
-
-        CREATE: `${API}/planning`,
-
-        UPDATE: (id) =>
-            `${API}/planning/${id}`,
-
-        DELETE: (id) =>
-            `${API}/planning/${id}`,
-    },
-
-    JOURNAL: {
-        GET_ALL: `${API}/journal`,
-    },
-
+  JOURNAL: {
+    GET_ALL: `${API}/journal`,
+  },
 };
 
 export default ENDPOINTS;

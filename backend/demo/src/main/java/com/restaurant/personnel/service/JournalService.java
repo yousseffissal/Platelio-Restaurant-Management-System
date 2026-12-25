@@ -4,6 +4,7 @@ import com.restaurant.core.PageResult;
 import com.restaurant.core.exception.ValidationException;
 import com.restaurant.personnel.dao.JournalDao;
 import com.restaurant.personnel.model.JournalAction;
+import com.restaurant.personnel.model.JournalCategorie;
 
 import java.time.LocalDate;
 
@@ -47,6 +48,16 @@ public class JournalService {
             LocalDate fin,
             int page,
             int taille) {
+        return chercher(employeId, debut, fin, page, taille, JournalCategorie.TOUTES);
+    }
+
+    public PageResult<JournalAction> chercher(
+            Long employeId,
+            LocalDate debut,
+            LocalDate fin,
+            int page,
+            int taille,
+            JournalCategorie categorie) {
 
         if (employeId != null && employeId <= 0) {
             throw new ValidationException(
@@ -79,7 +90,8 @@ public class JournalService {
             debut,
             fin,
             page,
-            taille
+            taille,
+            categorie == null ? JournalCategorie.TOUTES : categorie
         );
     }
 }

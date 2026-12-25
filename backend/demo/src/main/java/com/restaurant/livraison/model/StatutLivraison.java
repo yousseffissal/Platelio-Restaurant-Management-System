@@ -1,15 +1,16 @@
 package com.restaurant.livraison.model;
 
+/** Statuts définis par schemas.sql. ASSIGNEE est produit par l'affectation d'un livreur. */
 public enum StatutLivraison {
     EN_ATTENTE,
     ASSIGNEE,
-    EN_COURS,
+    RECUPEREE,
+    EN_ROUTE,
     LIVREE,
-    ECHOUEE,
-    ANNULEE;
+    ECHOUEE;
 
     public boolean estFinale() {
-        return this == LIVREE || this == ECHOUEE || this == ANNULEE;
+        return this == LIVREE || this == ECHOUEE;
     }
 
     public boolean peutPasserA(StatutLivraison cible) {
@@ -17,10 +18,11 @@ public enum StatutLivraison {
             return false;
         }
         return switch (this) {
-            case EN_ATTENTE -> cible == ASSIGNEE || cible == ANNULEE;
-            case ASSIGNEE -> cible == EN_COURS || cible == ANNULEE;
-            case EN_COURS -> cible == LIVREE || cible == ECHOUEE || cible == ANNULEE;
-            case LIVREE, ECHOUEE, ANNULEE -> false;
+            case EN_ATTENTE -> cible == ASSIGNEE;
+            case ASSIGNEE -> cible == RECUPEREE || cible == ECHOUEE;
+            case RECUPEREE -> cible == EN_ROUTE || cible == ECHOUEE;
+            case EN_ROUTE -> cible == LIVREE || cible == ECHOUEE;
+            case LIVREE, ECHOUEE -> false;
         };
     }
 }

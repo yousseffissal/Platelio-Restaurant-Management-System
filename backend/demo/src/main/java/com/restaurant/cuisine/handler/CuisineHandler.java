@@ -14,8 +14,10 @@ public class CuisineHandler {
     public CuisineHandler(Router r, CuisineService service) {
         Set<Role> equipeCuisine = Set.of(Role.RESPONSABLE, Role.CUISINIER);
 
+        Set<Role> lecturePostes = Set.of(Role.RESPONSABLE, Role.SERVEUR, Role.CAISSIER, Role.CUISINIER);
+
         // Postes de cuisine
-        r.get("/api/cuisine/postes", Role.TOUS, c -> c.json(service.listerPostes()));
+        r.get("/api/cuisine/postes", lecturePostes, c -> c.json(service.listerPostes()));
         r.post("/api/cuisine/postes", Role.RESPONSABLE, c -> {
             PosteCuisineRequest req = c.body(PosteCuisineRequest.class);
             req.validate();
@@ -30,7 +32,7 @@ public class CuisineHandler {
                 service.supprimerPoste(c.pathLong("id")));
 
         // Incidents cuisine
-        r.get("/api/cuisine/incidents", Role.TOUS, c -> {
+        r.get("/api/cuisine/incidents", equipeCuisine, c -> {
             Boolean resolu = parseBoolean(c.queryParam("resolu"));
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");

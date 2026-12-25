@@ -1,6 +1,7 @@
 package com.restaurant.cuisine.dto;
 
 import com.restaurant.core.exception.ValidationException;
+import java.util.Set;
 
 public record PosteCuisineRequest(
         String nom,
@@ -16,8 +17,9 @@ public record PosteCuisineRequest(
         if (categorieAssociee == null || categorieAssociee.isBlank()) {
             throw new ValidationException("Catégorie associée obligatoire");
         }
-        if (categorieAssociee.length() > 20) {
-            throw new ValidationException("Catégorie : 20 caractères maximum");
+        if (!Set.of("ENTREE", "PLAT", "DESSERT", "BOISSON", "ACCOMPAGNEMENT", "AUTRE")
+                .contains(categorieAssociee.trim())) {
+            throw new ValidationException("Catégorie associée inconnue");
         }
     }
 }

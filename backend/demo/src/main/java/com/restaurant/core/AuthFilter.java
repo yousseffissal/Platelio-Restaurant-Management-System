@@ -1,61 +1,62 @@
 package com.restaurant.core;
 
-import com.restaurant.core.exception.*;
+import com.restaurant.core.exception.ForbiddenException;
+import com.restaurant.core.exception.UnauthorizedException;
 import java.util.Set;
+import java.util.function.Supplier;
 
 public class AuthFilter {
-
     private final JwtService jwt;
     private final AuthUserResolver resolver;
+    private final AuthSessionValidator sessions;
+    private final Supplier<ClientAuthResolver> clientAuth;
 
-    public AuthFilter(
-            JwtService jwt,
-            AuthUserResolver resolver) {
+    public AuthFilter(JwtService jwt, AuthUserResolver resolver, AuthSessionValidator sessions) {
+        this(jwt, resolver, sessions, () -> {
+            throw new UnauthorizedException("Authentification client indisponible");
+        });
+    }
 
+    public AuthFilter(JwtService jwt, AuthUserResolver resolver, AuthSessionValidator sessions,
+                      Supplier<ClientAuthResolver> clientAuth) {
         this.jwt = jwt;
         this.resolver = resolver;
+        this.sessions = sessions;
+        this.clientAuth = clientAuth;
     }
 
     public void check(Context ctx, Set<Role> roles) {
-
         if (roles.contains(Role.PUBLIC)) return;
 
         String header = ctx.header("Authorization");
+        if (header == null || !header.startsWith("Bearer "))
+            throw new UnauthorizedException("Authentification requise");
 
-        if (header == null || !header.startsWith("Bearer ")) {
+        // 1. Signature, expiration, domaine d'identité et identifiant JWT.
+        JwtService.Claims claims = jwt.verify(header.substring(7));
+        AuthUser tokenUser = claims.user();
 
-            throw new UnauthorizedException(
-                "Authentification requise"
-            );
+        // 2. Validation dans le bon domaine, même si les identifiants se recoupent.
+        AuthUser currentUser;
+        if (tokenUser.role() == Role.CLIENT) {
+            ClientAuthResolver auth = clientAuth.get();
+            auth.validate(claims);
+            currentUser = auth.resolve(tokenUser.id());
+        } else {
+            sessions.validate(claims);
+            currentUser = resolver.resolve(tokenUser.id());
         }
 
-        // Vérification du token
-        AuthUser tokenUser = jwt.verify(
-            header.substring(7)
-        );
+        // 3. Le compte et le rôle doivent toujours correspondre au jeton.
+        if (currentUser.id() != tokenUser.id() || currentUser.role() != tokenUser.role())
+            throw new UnauthorizedException("Compte ou rôle modifié, veuillez vous reconnecter");
 
-        // Vérification du compte actuel
-        AuthUser currentUser = resolver.resolve(
-            tokenUser.id()
-        );
-
-        // Vérification du rôle actuel
-        if (tokenUser.role() != currentUser.role()) {
-
-            throw new UnauthorizedException(
-                "Rôle modifié, veuillez vous reconnecter"
-            );
-        }
-
-        // Vérification des droits d'accès
-        if (!roles.contains(Role.TOUS)
-                && !roles.contains(currentUser.role())) {
-
-            throw new ForbiddenException(
-                "Accès refusé"
-            );
-        }
+        // 4. TOUS reste réservé aux employés ; CLIENT doit être explicitement autorisé.
+        boolean autorise = roles.contains(currentUser.role())
+                || (currentUser.role() != Role.CLIENT && roles.contains(Role.TOUS));
+        if (!autorise) throw new ForbiddenException("Accès refusé");
 
         ctx.currentUser(currentUser);
+        ctx.currentSessionJti(claims.jti());
     }
 }

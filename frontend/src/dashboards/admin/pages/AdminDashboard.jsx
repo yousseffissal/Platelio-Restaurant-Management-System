@@ -1,16 +1,23 @@
-import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
 
 export default function AdminDashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
   return (
-    <div className="min-h-screen bg-platelio-background text-platelio-dark lg:flex">
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+    <div className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:flex lg:items-start lg:gap-4 lg:p-4">
+      <Sidebar open={menuOpen} onClose={closeMenu} />
       <div className="min-w-0 flex-1">
-        <Header onMenu={() => setMenuOpen(true)} />
-        <main className="mx-auto max-w-[1550px] px-4 py-7 sm:px-7 lg:px-9 lg:py-8">
+        <Header onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-10 pt-5 sm:px-6 sm:pt-7 lg:px-3 xl:px-5">
           <Outlet />
         </main>
       </div>

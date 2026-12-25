@@ -8,6 +8,7 @@ import com.restaurant.commande.service.CommandeService;
 import com.restaurant.core.Role;
 import com.restaurant.core.Router;
 import com.restaurant.core.exception.ValidationException;
+import com.restaurant.core.exception.ForbiddenException;
 import java.util.Locale;
 import java.util.Set;
 
@@ -17,32 +18,39 @@ public class CommandeHandler {
     public CommandeHandler(Router r, CommandeService service) {
         Set<Role> priseCommande = Set.of(Role.RESPONSABLE, Role.SERVEUR, Role.CAISSIER);
 
-        r.get("/api/commandes", Role.TOUS, c -> {
+        Set<Role> lecture = Set.of(Role.RESPONSABLE, Role.SERVEUR, Role.CAISSIER, Role.CUISINIER);
+
+        r.get("/api/commandes", lecture, c -> {
             StatutCommande statut = parseEnum(StatutCommande.class, c.queryParam("statut"), "Statut");
             ModeConsommation mode = parseEnum(ModeConsommation.class, c.queryParam("mode"), "Mode de consommation");
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.json(service.lister(statut, mode, page, taille));
+            c.noStore().json(service.listerVisible(statut, mode, page, taille, c.currentUser()));
         });
 
-        r.get("/api/commandes/{id}", Role.TOUS, c ->
-                c.json(service.getById(c.pathLong("id"))));
+        r.get("/api/commandes/{id}", lecture, c ->
+                c.noStore().json(service.getVisible(c.pathLong("id"), c.currentUser())));
 
         r.post("/api/commandes", priseCommande, c -> {
             CommandeRequest req = c.body(CommandeRequest.class);
             req.validate();
+            if (c.currentUser().role() == Role.SERVEUR && req.modeConsommation() != ModeConsommation.SUR_PLACE)
+                throw new ForbiddenException("Le serveur gère les commandes sur place");
             c.status(201).json(service.creer(req, c.currentUser().id()));
         });
 
-        r.patch("/api/commandes/{id}/statut", Role.TOUS, c -> {
+        r.patch("/api/commandes/{id}/statut", lecture, c -> {
             StatutCommandeRequest req = c.body(StatutCommandeRequest.class);
             req.validate();
-            c.json(service.changerStatut(c.pathLong("id"), req, c.currentUser().id()));
+            c.json(service.changerStatutPersonnel(c.pathLong("id"), req, c.currentUser()));
         });
 
         r.post("/api/commandes/{id}/annuler", priseCommande, c -> {
             AnnulationRequest req = c.body(AnnulationRequest.class);
-            c.json(service.annuler(c.pathLong("id"), req.motif(), c.currentUser().id()));
+            String motif = req.motif() == null || req.motif().isBlank() ? "Annulation de la commande" : req.motif();
+            var statut = new StatutCommandeRequest(StatutCommande.ANNULEE, motif);
+            statut.validate();
+            c.json(service.changerStatutPersonnel(c.pathLong("id"), statut, c.currentUser()));
         });
     }
 

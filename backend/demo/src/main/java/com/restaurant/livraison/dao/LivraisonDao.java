@@ -71,44 +71,43 @@ public class LivraisonDao extends GenericDao<Livraison, Long> {
                     adresse_livraison,
                     telephone_contact,
                     instructions_client,
-                    statut,
-                    heure_recuperation
+                    statut
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 r.commandeId(),
                 r.employeId(),
                 r.adresseLivraison().trim(),
                 r.telephoneContact().trim(),
                 r.instructionsClient(),
-                assignee ? StatutLivraison.ASSIGNEE.name() : StatutLivraison.EN_ATTENTE.name(),
-                assignee ? LocalDateTime.now() : null
+                assignee ? StatutLivraison.ASSIGNEE.name() : StatutLivraison.EN_ATTENTE.name()
         );
     }
 
     public void assigner(long id, long employeId) {
         update(
-                "UPDATE livraison SET employe_id = ?, statut = ?, heure_recuperation = ? WHERE id = ?",
+                "UPDATE livraison SET employe_id = ?, statut = ? WHERE id = ?",
                 employeId,
                 StatutLivraison.ASSIGNEE.name(),
-                LocalDateTime.now(),
                 id
         );
     }
 
     public void changerStatut(long id, StatutLivraison statut, String motifEchec,
-            LocalDateTime heureDepart, LocalDateTime heureRemise) {
+            LocalDateTime heureRecuperation, LocalDateTime heureDepart, LocalDateTime heureRemise) {
         update(
                 """
                 UPDATE livraison
                 SET statut = ?,
                     motif_echec = COALESCE(?, motif_echec),
+                    heure_recuperation = COALESCE(?, heure_recuperation),
                     heure_depart = COALESCE(?, heure_depart),
                     heure_remise = COALESCE(?, heure_remise)
                 WHERE id = ?
                 """,
                 statut.name(),
                 motifEchec,
+                heureRecuperation,
                 heureDepart,
                 heureRemise,
                 id

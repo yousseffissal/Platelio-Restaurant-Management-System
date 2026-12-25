@@ -1,6 +1,8 @@
 package com.restaurant.livraison;
 
 import com.restaurant.core.AppContext;
+import com.restaurant.commande.dao.CommandeDao;
+import com.restaurant.personnel.dao.EmployeDao;
 import com.restaurant.core.Database;
 import com.restaurant.core.Module;
 import com.restaurant.livraison.dao.LivraisonDao;
@@ -14,7 +16,10 @@ public class LivraisonModule implements Module {
         ctx.register(LivraisonService.class, new LivraisonService(
                 new LivraisonDao(db),
                 db,
-                ctx.eventBus()
+                ctx.eventBus(),
+                new EmployeDao(db),
+                new CommandeDao(db),
+                ctx.get(com.restaurant.commande.service.CommandeService.class)
         ));
     }
 
