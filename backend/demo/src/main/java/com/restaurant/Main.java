@@ -1,4 +1,3 @@
-
 package com.restaurant;
 
 import com.restaurant.core.*;
@@ -8,7 +7,6 @@ import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.concurrent.Executors;   
 
-import com.restaurant.demo.DemoModule;
 import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
