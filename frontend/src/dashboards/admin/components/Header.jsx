@@ -2,7 +2,7 @@ import { ChevronRight, LogOut, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import BrandLogo from "../../../components/BrandLogo";
-import { ADMIN_ROUTES as A } from "../../../routers/router";
+import { ADMIN_ROUTES as A } from "../../../routers/routePaths";
 import { adminItems } from "../adminNavigation";
 import { iconButton } from "../styles";
 import { employeeName, initials, roleLabel } from "../utils";

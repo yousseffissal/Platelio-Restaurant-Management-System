@@ -2,7 +2,10 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
-
+import { ADMIN_ROUTES } from "./routePaths";
+export { ADMIN_ROUTES };
+import FilePreparation from "../dashboards/cuisinier/pages/FilePreparation";
+import Incidents from "../dashboards/cuisinier/pages/Incidents";
 // Toutes les URL de l'interface sont définies ici.
 export const CLIENT_ROUTES = {
   HOME: "/client",
@@ -25,18 +28,20 @@ export const DASHBOARDS = {
   [ROLES.CAISSIER]: "/employee/caissier",
   [ROLES.LIVREUR]: "/employee/livreur",
 };
-export const ADMIN_ROUTES = {
-  HOME: DASHBOARDS[ROLES.ADMIN],
-  EMPLOYEES: "/admin/employes",
-  PLANNING: "/admin/planning",
-  JOURNAL: "/admin/journal",
-  SESSIONS: "/admin/sessions",
-  PRODUCTS: "/admin/produits",
-  CATEGORIES: "/admin/categories",
-  TABLES: "/admin/salle",
-  RESERVATIONS: "/admin/reservations",
-  ORDERS: "/admin/commandes",
-};
+// export const ADMIN_ROUTES = {
+//   HOME: DASHBOARDS[ROLES.ADMIN],
+//   EMPLOYEES: "/admin/employes",
+//   PLANNING: "/admin/planning",
+//   JOURNAL: "/admin/journal",
+//   SESSIONS: "/admin/sessions",
+//   PRODUCTS: "/admin/produits",
+//   CATEGORIES: "/admin/categories",
+//   TABLES: "/admin/salle",
+//   RESERVATIONS: "/admin/reservations",
+//   ORDERS: "/admin/commandes",
+//   SUPPLIERS: "/admin/fournisseurs",
+//   REPORTS: "/admin/rapports",
+// };
 
 // Empêche une redirection de connexion vers un espace extérieur au client.
 export function clientReturnPath(value) {
@@ -107,7 +112,10 @@ const ClientOrders = lazy(() => import("../client/pages/ClientOrders"));
 const AdminOrders = lazy(() => import("../dashboards/admin/pages/AdminOrders"));
 const ClientFavorites = lazy(() => import("../client/pages/ClientFavorites"));
 const ClientErrorPage = lazy(() => import("../client/pages/ClientErrorPage"));
-
+const Fournisseurs = lazy(
+  () => import("../dashboards/admin/pages/Fournisseurs"),
+);
+const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
 const A = ADMIN_ROUTES;
 const router = createBrowserRouter([
@@ -169,6 +177,8 @@ const router = createBrowserRouter([
               { path: A.TABLES, element: <Tables /> },
               { path: A.RESERVATIONS, element: <Reservations /> },
               { path: A.ORDERS, element: <AdminOrders /> },
+              { path: A.SUPPLIERS, element: <Fournisseurs /> },
+              { path: A.REPORTS, element: <Rapports /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },
@@ -181,13 +191,19 @@ const router = createBrowserRouter([
             ),
           },
           {
-            path: DASHBOARDS[ROLES.CUISINIER],
-            element: (
-              <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-                <CuisinierDashboard />
-              </RoleGuard>
-            ),
-          },
+           
+  path: DASHBOARDS[ROLES.CUISINIER],
+  element: (
+    <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+      <CuisinierDashboard />
+    </RoleGuard>
+  ),
+  children: [
+    { index: true, element: <FilePreparation /> },
+    { path: "incidents", element: <Incidents /> },
+    { path: "*", element: <ErrorPage status={404} /> },
+  ],
+},
           {
             path: DASHBOARDS[ROLES.CAISSIER],
             element: (

@@ -1,14 +1,28 @@
-import { ADMIN_ROUTES as A } from "../../routers/router";
+
+import { ADMIN_ROUTES as A } from "../../routers/routePaths";
+
 import {
-  CalendarCheck, CalendarDays, ClipboardList, LayoutDashboard,
-  LayoutGrid, UsersRound, Laptop, UtensilsCrossed, Tags, ShoppingBag,
+  CalendarCheck,
+  CalendarDays,
+  ClipboardList,
+  LayoutDashboard,
+  LayoutGrid,
+  UsersRound,
+  Laptop,
+  UtensilsCrossed,
+  Tags,
+  ShoppingBag,
+  Truck,
+  BarChart3,
 } from "lucide-react";
 
-// Les liens de navigation utilisent exclusivement le router central.
 export const adminNavigation = [
   {
     label: "Pilotage",
-    items: [{ to: A.HOME, label: "Vue d’ensemble", icon: LayoutDashboard, end: true }],
+    items: [
+      { to: A.HOME, label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
+      { to: A.REPORTS, label: "Rapports", icon: BarChart3 },
+    ],
   },
   {
     label: "Personnel",
@@ -28,6 +42,12 @@ export const adminNavigation = [
     ],
   },
   {
+    label: "Approvisionnement",
+    items: [
+      { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
+    ],
+  },
+  {
     label: "Sécurité",
     items: [
       { to: A.JOURNAL, label: "Journal", icon: ClipboardList },
@@ -36,4 +56,6 @@ export const adminNavigation = [
   },
 ];
 
-export const adminItems = adminNavigation.flatMap((group) => group.items);
+export const adminItems = adminNavigation.flatMap(
+  (group) => group.items
+);
