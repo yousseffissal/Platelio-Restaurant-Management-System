@@ -5,7 +5,7 @@ import useClientResource from "../hooks/useClientResource";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import ClientProductCard from "../components/ClientProductCard";
 import ClientCategoryCard from "../components/ClientCategoryCard";
-import ClientHeroBanner from "../components/ClientHeroBanner";
+import ClientHomeHeroSlider from "../components/ClientHomeHeroSlider";
 import { LoadingState, ErrorState, EmptyState } from "../components/ClientUI";
 import {
   container,
@@ -29,16 +29,22 @@ export default function ClientHome() {
   return (
     <div className="pb-12">
       <section className={`${container} pt-7 sm:pt-10 lg:pt-14`}>
-        <ClientHeroBanner
+        <ClientHomeHeroSlider
           title="Le goût des"
           accent="bons moments."
           description="Une petite faim, une grande envie ? Parcourez notre carte et composez votre sélection, à votre rythme."
           image="restaurant-hero.webp"
+          teamImage="team-hero.webp"
+          teamAction={
+            <Link to={R.TEAM} className={primary}>
+              Rencontrer l'équipe <ArrowRight size={21} />
+            </Link>
+          }
         >
           <Link to={R.MENU} className={primary}>
             Découvrir le menu <ArrowRight size={21} />
           </Link>
-        </ClientHeroBanner>
+        </ClientHomeHeroSlider>
       </section>
       <section className={`${container} pt-9 sm:pt-12`}>
         <div className="mb-4 flex items-center justify-between gap-2 sm:mb-6">

@@ -16,9 +16,9 @@ import useClientActions from "../hooks/useClientActions";
 import {
   BackToMenu,
   ErrorState,
-  FoodImage,
   LoadingState,
 } from "../components/ClientUI";
+import ClientProductImage from "../components/ClientProductImage";
 import QuantityControl from "../components/QuantityControl";
 import ProductPrice from "../components/ProductPrice";
 import PromotionHint from "../components/PromotionHint";
@@ -89,10 +89,7 @@ function ProductDetail({ product }) {
     <>
       <article className={`${panel} grid overflow-hidden tablet:grid-cols-2`}>
         <div className="relative min-h-0 min-w-0">
-          <FoodImage
-            className="h-full min-h-[230px] w-full max-tablet:aspect-[1.25] tablet:min-h-[480px]"
-            product={product}
-          />
+          <ClientProductImage product={product} />
           <FavoriteButton
             product={product}
             className="absolute right-4 top-4"
