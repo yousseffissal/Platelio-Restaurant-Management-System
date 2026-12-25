@@ -1,0 +1,57 @@
+package com.restaurant.fournisseur.handler;
+
+import com.restaurant.core.Role;
+import com.restaurant.core.Router;
+import com.restaurant.core.exception.ValidationException;
+import com.restaurant.fournisseur.dto.CommandeFournisseurRequest;
+import com.restaurant.fournisseur.dto.FournisseurDto;
+import com.restaurant.fournisseur.dto.FournisseurRequest;
+import com.restaurant.fournisseur.dto.ReceptionRequest;
+import com.restaurant.fournisseur.dto.StatutRequest;
+import com.restaurant.fournisseur.model.StatutCommandeFournisseur;
+import com.restaurant.fournisseur.service.CommandeFournisseurService;
+import com.restaurant.fournisseur.service.FournisseurService;
+import java.util.Set;
+
+public class FournisseurHandler {
+    public FournisseurHandler(Router r, FournisseurService fournisseurs, CommandeFournisseurService commandes) {
+        Role resp = Role.RESPONSABLE;
+        r.get("/api/fournisseurs", resp, c -> c.json(fournisseurs.lister().stream().map(FournisseurDto::from).toList()));
+        r.post("/api/fournisseurs", resp, c -> {
+            FournisseurRequest q = c.body(FournisseurRequest.class);
+            q.validate();
+            c.status(201).json(FournisseurDto.from(fournisseurs.creer(q)));
+        });
+        r.put("/api/fournisseurs/{id}", resp, c -> {
+            FournisseurRequest q = c.body(FournisseurRequest.class);
+            q.validate();
+            c.json(FournisseurDto.from(fournisseurs.modifier(c.pathLong("id"), q)));
+        });
+        r.get("/api/commandes-fournisseurs", resp, c -> {
+            StatutCommandeFournisseur statut = null;
+            try { if (c.queryParam("statut") != null) statut = StatutCommandeFournisseur.valueOf(c.queryParam("statut")); }
+            catch (IllegalArgumentException e) { throw new ValidationException("Statut inconnu"); }
+            Long fournisseurId = null;
+            try { if (c.queryParam("fournisseurId") != null) fournisseurId = Long.valueOf(c.queryParam("fournisseurId")); }
+            catch (NumberFormatException e) { throw new ValidationException("fournisseurId invalide"); }
+            c.json(commandes.lister(statut, fournisseurId));
+        });
+        r.post("/api/commandes-fournisseurs", resp, c -> {
+            CommandeFournisseurRequest q = c.body(CommandeFournisseurRequest.class);
+            q.validate();
+            c.status(201).json(commandes.creer(q));
+        });
+        r.get("/api/commandes-fournisseurs/suggestions", resp, c -> c.json(commandes.suggerer()));
+        r.get("/api/commandes-fournisseurs/{id}", resp, c -> c.json(commandes.detail(c.pathLong("id"))));
+        r.patch("/api/commandes-fournisseurs/{id}/statut", resp, c -> {
+            StatutRequest q = c.body(StatutRequest.class);
+            q.validate();
+            c.json(commandes.changerStatut(c.pathLong("id"), q.statut()));
+        });
+        r.post("/api/commandes-fournisseurs/{id}/reception", Set.of(Role.RESPONSABLE, Role.CUISINIER), c -> {
+            ReceptionRequest q = c.body(ReceptionRequest.class);
+            q.validate();
+            c.json(commandes.receptionner(c.pathLong("id"), q));
+        });
+    }
+}
