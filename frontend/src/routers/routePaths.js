@@ -1,12 +1,15 @@
+
 export const ADMIN_ROUTES = {
   HOME: "/admin",
-  EMPLOYEES: "/admin/employees",
+  EMPLOYEES: "/admin/employes",
   PLANNING: "/admin/planning",
-  ORDERS: "/admin/orders",
-  PRODUCTS: "/admin/products",
-  CATEGORIES: "/admin/categories",
-  TABLES: "/admin/tables",
-  RESERVATIONS: "/admin/reservations",
   JOURNAL: "/admin/journal",
   SESSIONS: "/admin/sessions",
+  PRODUCTS: "/admin/produits",
+  CATEGORIES: "/admin/categories",
+  TABLES: "/admin/salle",
+  RESERVATIONS: "/admin/reservations",
+  ORDERS: "/admin/commandes",
+  SUPPLIERS: "/admin/fournisseurs",
+  REPORTS: "/admin/rapports",
 };

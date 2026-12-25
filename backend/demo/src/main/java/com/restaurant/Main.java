@@ -35,11 +35,8 @@ public class Main {
                 new LivraisonModule(),
                 new StockModule(),
                 new FournisseurModule(),
-                new ReportingModule(),
-                new LivraisonModule(),
-                new StockModule(),
-                new FournisseurModule(),
-                new ReportingModule());
+                new ReportingModule()
+        );
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 
