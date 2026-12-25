@@ -8,10 +8,14 @@ import java.net.InetSocketAddress;
 import java.util.List;
 import java.util.concurrent.Executors;   
 
+import com.restaurant.demo.DemoModule;
+import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.reporting.ReportingModule;
+import com.restaurant.reporting.ReportingModule;
 import com.restaurant.salle.SalleModule;
+import com.restaurant.stock.StockModule;
 import com.restaurant.stock.StockModule;
 import com.restaurant.client.ClientModule;
 import com.restaurant.catalogue.CatalogueModule;
@@ -30,6 +34,10 @@ public class Main {
                 new CatalogueModule(),
                 new CommandeModule(),
                 new CuisineModule(),
+                new LivraisonModule(),
+                new StockModule(),
+                new FournisseurModule(),
+                new ReportingModule());
                 new LivraisonModule(),
                 new StockModule(),
                 new FournisseurModule(),

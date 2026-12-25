@@ -1,12 +1,43 @@
 import { useEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { ChevronRight, ShieldCheck, X } from "lucide-react";
+import {
+  CalendarCheck,
+  CalendarDays,
+  ClipboardList,
+  LayoutDashboard,
+  LayoutGrid,
+  UsersRound,
+  Laptop,
+  UtensilsCrossed,
+  Tags,
+  X,
+  Truck,
+  BarChart3,
+} from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
 import { ADMIN_ROUTES as A } from "../../../routers/router";
 import { adminNavigation } from "../adminNavigation";
 import { iconButton } from "../styles";
 
 function SidebarContent({ onClose, mobile = false }) {
+const items = [
+  { to: A.HOME, label: "Vue d’ensemble", icon: LayoutDashboard, end: true },
+  { to: A.EMPLOYEES, label: "Employés", icon: UsersRound },
+  { to: A.PLANNING, label: "Planning", icon: CalendarDays },
+  { to: A.JOURNAL, label: "Journal", icon: ClipboardList },
+  { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
+  { to: A.CATEGORIES, label: "Catégories", icon: Tags },
+  { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
+  { to: A.RESERVATIONS, label: "Réservations", icon: CalendarCheck },
+   { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
+   { to: A.REPORTS, label: "Rapports", icon: BarChart3 },
+  { to: A.SESSIONS, label: "Sessions", icon: Laptop },
+  
+ 
+];
+
+export default function Sidebar({ open, onClose }) {
   return (
     <>
       <div className="flex items-start justify-between gap-2 border-b border-platelio-border px-5 pb-5 pt-6">

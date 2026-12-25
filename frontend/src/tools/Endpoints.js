@@ -153,6 +153,36 @@ const ENDPOINTS = {
   JOURNAL: {
     GET_ALL: `${API}/journal`,
   },
+
+  FOURNISSEURS: {
+  GET_ALL: "/api/fournisseurs",
+  CREATE: "/api/fournisseurs",
+  UPDATE: (id) => `/api/fournisseurs/${id}`,
+},
+COMMANDES_FOURNISSEURS: {
+  GET_ALL: "/api/commandes-fournisseurs",
+  CREATE: "/api/commandes-fournisseurs",
+  SUGGESTIONS: "/api/commandes-fournisseurs/suggestions",
+  DETAIL: (id) => `/api/commandes-fournisseurs/${id}`,
+  STATUT: (id) => `/api/commandes-fournisseurs/${id}/statut`,
+  RECEPTION: (id) => `/api/commandes-fournisseurs/${id}/reception`,
+},
+REPORTING: {
+  VENTES_PRODUITS: "/api/reporting/ventes/produits",
+  VENTES_CATEGORIES: "/api/reporting/ventes/categories",
+  COMMANDES_MODES: "/api/reporting/commandes/modes",
+  PAIEMENTS_MODES: "/api/reporting/paiements/modes",
+  TOP_PRODUITS: "/api/reporting/produits/top",
+  FLOP_PRODUITS: "/api/reporting/produits/flop",
+  ACTIVITE_PERIODES: "/api/reporting/activite/periodes",
+  CONSOMMATION_INGREDIENTS: "/api/reporting/ingredients/consommation",
+  PERFORMANCES_EMPLOYES: "/api/reporting/employes/performances",
+  DELAI_PREPARATION: "/api/reporting/delais/preparation",
+  DELAI_LIVRAISON: "/api/reporting/delais/livraison",
+  TAUX_ANNULATION: "/api/reporting/commandes/taux-annulation",
+  DEPENSES_APPROVISIONNEMENT: "/api/reporting/approvisionnement/depenses",
+  MARGES: "/api/reporting/marges",
+},
 };
 
 export default ENDPOINTS;
