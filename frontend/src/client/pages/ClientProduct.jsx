@@ -21,6 +21,7 @@ import {
 } from "../components/ClientUI";
 import QuantityControl from "../components/QuantityControl";
 import ProductPrice from "../components/ProductPrice";
+import PromotionHint from "../components/PromotionHint";
 import ClientProductCard from "../components/ClientProductCard";
 import {
   FavoriteButton,
@@ -131,10 +132,13 @@ function ProductDetail({ product }) {
               </ul>
             ) : <p className="text-sm text-client-muted">Composition non renseignée.</p>}
           </section>
-          <div>
-            <ProductPrice product={product} className="text-3xl tracking-tight" oldClassName="text-lg"/>
-            {hasDiscount(product) && <p className="mt-1 text-sm font-bold text-client-primary">−{product.remisePourcentage}% sur cet article</p>}
-            <p className="text-xs text-client-muted">Prix unitaire</p>
+          <div className="grid w-full gap-2">
+            <div>
+              <ProductPrice product={product} quantity={quantity} className="text-3xl tracking-tight" oldClassName="text-lg"/>
+              <p className="text-xs text-client-muted">Prix unitaire pour la quantité sélectionnée</p>
+            </div>
+            <PromotionHint product={product} quantity={quantity} />
+            {hasDiscount(product) && <p className="text-xs text-client-muted">La remise est calculée sur la quantité totale de ce plat dans votre panier.</p>}
           </div>
           <div className="grid w-full gap-3">
             <div className="flex items-center gap-4 font-bold">
@@ -157,7 +161,7 @@ function ProductDetail({ product }) {
               </span>
               <strong className="whitespace-nowrap">
                 {formatPrice(
-                  (unitCents(effectivePrice(product)) * quantity) / 100,
+                  (unitCents(effectivePrice(product, quantity)) * quantity) / 100,
                 )}
               </strong>
             </button>

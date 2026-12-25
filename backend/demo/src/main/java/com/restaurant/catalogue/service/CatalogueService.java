@@ -103,7 +103,8 @@ public class CatalogueService {
             PolitiqueImageProduit.verifierCreation(produit.imageUrl());
             long id = produits.creer(produit);
             recettes.remplacer(id, request.recette());
-            promotions.modifier(id, request.remisePourcentage());
+            promotions.modifier(id, request.remisePourcentage(),
+                    request.quantiteMinPromotion() == null ? 1 : request.quantiteMinPromotion());
             journal.enregistrer(auteurId, "PRODUIT_CREE", "Produit " + id + " — " + produit.nom());
             return getAdministration(id);
         });
@@ -119,17 +120,23 @@ public class CatalogueService {
             Produit produit = request.versProduit(id, categories.resoudre(cible, request.categorie()));
             produit = produit.avecImage(PolitiqueImageProduit.imagePourModification(avant.imageUrl(), produit.imageUrl()));
             produit = produit.avecCatalogue(request.estSpecial() == null ? avant.estSpecial() : request.estSpecial(),
-                    avant.remisePourcentage(), avant.remiseConfiguree(), avant.recette());
+                    avant.remiseConfiguree(), avant.quantiteMinRemiseConfiguree(), avant.promotions(), avant.recette());
             if (!avant.equals(produit)) produits.modifier(produit);
             recettes.remplacer(id, request.recette());
-            if (request.remisePourcentage() != null && request.remisePourcentage().compareTo(avant.remiseConfiguree()) != 0)
-                promotions.modifier(id, request.remisePourcentage());
+            // Un PUT ancien qui omet le seuil conserve la configuration existante.
+            BigDecimal remise = request.remisePourcentage() == null ? avant.remiseConfiguree() : request.remisePourcentage();
+            int quantiteMin = request.quantiteMinPromotion() == null ? avant.quantiteMinRemiseConfiguree()
+                    : request.quantiteMinPromotion();
+            if (remise.compareTo(avant.remiseConfiguree()) != 0
+                    || (remise.signum() > 0 && quantiteMin != avant.quantiteMinRemiseConfiguree()))
+                promotions.modifier(id, remise, quantiteMin);
             Produit apres = getAdministration(id);
             if (!avant.equals(apres))
                 journal.enregistrer(auteurId, "PRODUIT_MODIFIE",
                         "Produit " + id + " — " + apres.nom()
                                 + " | Prix : " + avant.prixEffectif() + " -> " + apres.prixEffectif()
-                                + " | Remise : " + apres.remisePourcentage() + "% | Spécial : " + apres.estSpecial());
+                                + " | Remise : " + apres.remiseConfiguree() + "% dès " + apres.quantiteMinRemiseConfiguree()
+                                + " unité(s) | Spécial : " + apres.estSpecial());
             return apres;
         });
     }
@@ -151,14 +158,15 @@ public class CatalogueService {
      * Contrat partagé avec Commande : doit être appelé dans la transaction
      * de création, afin de conserver le verrou jusqu'à l'insertion des lignes.
      */
-    public Produit verifierPourCommande(long id, BigDecimal prixAttendu) {
+    public Produit verifierPourCommande(long id, long quantite, BigDecimal prixAttendu) {
         verifierId(id);
         Produit p = produits.lockById(id)
                 .orElseThrow(() -> new ValidationException("Produit introuvable : " + id));
         if (!p.disponible())
             throw new BusinessException("Produit indisponible : " + id);
-        if (prixAttendu == null || p.prixEffectif().compareTo(prixAttendu) != 0)
-            throw new BusinessException("Prix du produit modifié : " + id);
+        if (quantite < 1) throw new ValidationException("Quantité invalide : " + id);
+        if (prixAttendu == null || p.prixPourQuantite(quantite).compareTo(prixAttendu) != 0)
+            throw new BusinessException("Prix du produit modifié ou quantité insuffisante pour la remise : " + id);
         return p;
     }
 

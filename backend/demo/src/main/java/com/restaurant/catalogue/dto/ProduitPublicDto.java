@@ -2,11 +2,12 @@ package com.restaurant.catalogue.dto;
 
 import com.restaurant.catalogue.model.CategorieProduit;
 import com.restaurant.catalogue.model.Produit;
+import com.restaurant.catalogue.model.OffrePromotion;
 import java.math.BigDecimal;
 import java.util.List;
 import com.restaurant.catalogue.model.LigneRecette;
 
-// Le contrat du catalogue reste identique, avec deux indicateurs publics supplémentaires.
+// Le prix annoncé est soumis au seuil ; les offres permettent de choisir le tarif éligible.
 public record ProduitPublicDto(
         long id,
         String nom,
@@ -25,13 +26,16 @@ public record ProduitPublicDto(
         boolean estSpecial,
         BigDecimal remisePourcentage,
         BigDecimal prixEffectif,
-        List<String> ingredients
+        List<String> ingredients,
+        int quantiteMinPromotion,
+        List<OffrePromotion> promotions
 ) {
     public static ProduitPublicDto from(Produit p, StatistiquesEvaluation stats) {
         return new ProduitPublicDto(p.id(), p.nom(), p.description(), p.prixUnitaire(),
                 p.categorie(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(),
                 p.imageUrl(), p.categorieId(), p.categorieNom(), p.categorieActive(),
                 p.disponible(), stats.noteMoyenne(), stats.nombreEvaluations(), p.estSpecial(), p.remisePourcentage(),
-                p.prixEffectif(), p.recette().stream().map(LigneRecette::designation).distinct().toList());
+                p.prixEffectif(), p.recette().stream().map(LigneRecette::designation).distinct().toList(),
+                p.quantiteMinPromotion(), p.promotions());
     }
 }

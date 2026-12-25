@@ -72,7 +72,10 @@ const cartSlice = createSlice({
       if (!updated) return;
 
       // Aucun changement si le produit est identique : conserve la référence.
-      if (Object.keys(updated).some((key) => updated[key] !== existing[key])) {
+      if (Object.keys(updated).some((key) =>
+        key === "promotions"
+          ? JSON.stringify(updated.promotions) !== JSON.stringify(existing.promotions)
+          : updated[key] !== existing[key])) {
         state.items[index] = updated;
       }
     },

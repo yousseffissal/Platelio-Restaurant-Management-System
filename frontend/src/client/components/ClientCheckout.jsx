@@ -31,7 +31,7 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
     if (sending.current || disabled || !items.length) return;
     const articles = items.map((item) => ({
       produitId: item.id, quantite: item.quantity,
-      prixAttendu: effectivePrice(productFor(item.id) ?? item),
+      prixAttendu: effectivePrice(productFor(item.id) ?? item, item.quantity),
     }));
     const body = { modeConsommation: mode, adresseLivraison: mode === "LIVRAISON" ? address.trim() : null,
       telephoneContact: mode === "LIVRAISON" ? phone.trim() : null,

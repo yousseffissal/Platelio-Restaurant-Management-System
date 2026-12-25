@@ -33,6 +33,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class CommandeService {
     private static final DateTimeFormatter FORMAT_NUMERO = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
@@ -217,10 +219,14 @@ public class CommandeService {
 
     /** Verrouille chaque produit via Catalogue, en ordre stable, jusqu'au commit. */
     private void verifierProduits(CommandeRequest r) {
+        // Même produit sur plusieurs lignes (instructions différentes) : seuil sur le total.
+        Map<Long, Long> quantites = new TreeMap<>();
+        for (LigneCommandeRequest ligne : r.lignes())
+            quantites.merge(ligne.produitId(), ligne.quantite().longValue(), Long::sum);
         r.lignes().stream()
                 .sorted(Comparator.comparing(LigneCommandeRequest::produitId))
                 .forEach(ligne -> catalogue.verifierPourCommande(
-                        ligne.produitId(), ligne.prixUnitaireApplique()));
+                        ligne.produitId(), quantites.get(ligne.produitId()), ligne.prixUnitaireApplique()));
     }
 
     private static BigDecimal calculerTotal(CommandeRequest r) {

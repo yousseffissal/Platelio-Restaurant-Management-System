@@ -29,7 +29,7 @@ export default function ProductCard({ product, onEdit, onPhoto, onToggle, onVari
           </span>
           <span>· {typeLabel(product.categorie)}</span>
           {product.estSpecial && <span className="inline-flex items-center gap-1 rounded-full bg-platelio-cream px-2 py-1 font-bold text-platelio-primary"><Sparkles size={13}/> Spécial</span>}
-          {Number(product.remisePourcentage) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-900"><BadgePercent size={14}/> −{product.remisePourcentage}%</span>}
+          {Number(product.remisePourcentage) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-900"><BadgePercent size={14}/> −{product.remisePourcentage}%{product.quantiteMinPromotion > 1 ? ` dès ${product.quantiteMinPromotion} unités` : ""}</span>}
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="min-w-0 break-words text-lg font-bold">

@@ -1,6 +1,7 @@
 import { Clock3, Plus, ArrowUpRight, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
-import { estimatedArrival } from "../cart";
+import { estimatedArrival, bestOffer } from "../cart";
+import { BadgePercent } from "lucide-react";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import { FoodImage } from "./ClientUI";
 import { FavoriteButton, ProductRating } from "./ClientProductActions";
@@ -11,6 +12,7 @@ import useClientActions from "../hooks/useClientActions";
 export default function ClientProductCard({ product }) {
   const { addProduct, loading } = useClientActions();
   const available = product.disponible === true;
+  const offer = bestOffer(product);
   const image = (
     <FoodImage product={product} className="h-full min-h-[120px] w-full" />
   );
@@ -34,9 +36,24 @@ export default function ClientProductCard({ product }) {
             {image}
           </div>
         )}
+        {offer?.quantiteMin > 1 && (
+          <span
+            className="pointer-events-none absolute bottom-2 left-2 z-10
+      inline-flex items-center justify-center gap-1.5
+      rounded-full bg-client-yellow
+      px-3 py-1.5
+      text-[11px] font-extrabold text-client-ink
+      shadow-md whitespace-nowrap
+      max-xs:bottom-1 max-xs:left-1
+      max-xs:px-1.5 max-xs:text-[7px]"
+          >
+            <BadgePercent size={11} className="max-xs:hidden" />
+            Dès {offer.quantiteMin} unités
+          </span>
+        )}
         <FavoriteButton
           product={product}
-          className="absolute bottom-2 right-2"
+          className="absolute bottom-2 right-2 max-xs:bottom-auto max-xs:top-2"
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-2 xs:p-3">
@@ -44,7 +61,11 @@ export default function ClientProductCard({ product }) {
           <span className="max-w-full truncate rounded-full bg-client-soft px-2 py-1 font-bold text-client-primary">
             {product.categorieNom || "À la carte"}
           </span>
-          {product.estSpecial && <span className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-2 py-1 font-bold text-client-ink"><Sparkles size={12}/> Spécial</span>}
+          {product.estSpecial && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-2 py-1 font-bold text-client-ink">
+              <Sparkles size={12} /> Spécial
+            </span>
+          )}
           {product.tempsPreparationEstimeMin >= 0 && (
             <span
               className="inline-flex items-center gap-1 whitespace-nowrap"
@@ -79,7 +100,11 @@ export default function ClientProductCard({ product }) {
         )}
         <ProductRating product={product} compact />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-1 pt-1">
-          <ProductPrice product={product} className="text-base sm:text-lg" />
+          <ProductPrice
+            product={product}
+            advertised
+            className="text-base sm:text-lg"
+          />
           <button
             type="button"
             onClick={() => addProduct(product)}

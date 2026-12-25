@@ -19,6 +19,7 @@ export default function ProductForm({ product, template, special = false, catego
     disponibleManuellement: product?.disponibleManuellement ?? true,
     estSpecial: product?.estSpecial ?? Boolean(template || special),
     remisePourcentage: String(product?.remiseConfiguree ?? 0),
+    quantiteMinPromotion: String(product?.quantiteMinRemiseConfiguree ?? 1),
     recette: recipeRows(source?.recette),
   }));
   const [busy, setBusy] = useState(false);
@@ -42,6 +43,7 @@ export default function ProductForm({ product, template, special = false, catego
     const price = Number(form.prixUnitaire);
     const minutes = Number(form.tempsPreparationEstimeMin);
     const remise = Number(form.remisePourcentage);
+    const quantiteMin = remise > 0 ? Number(form.quantiteMinPromotion) : 1;
     if (
       !/^\d+(?:\.\d{1,2})?$/.test(form.prixUnitaire) ||
       price < 0 ||
@@ -60,6 +62,10 @@ export default function ProductForm({ product, template, special = false, catego
       setError("La remise doit être un nombre entier entre 0 et 100.");
       return;
     }
+    if (!Number.isInteger(quantiteMin) || quantiteMin < 1 || quantiteMin > 99) {
+      setError("La quantité minimale de la remise doit être comprise entre 1 et 99.");
+      return;
+    }
     if (form.recette.some(l => !l.designation.trim() || !Number.isFinite(Number(l.quantite)) || Number(l.quantite) <= 0)) {
       setError("Renseignez la désignation et la quantité de chaque ingrédient.");
       return;
@@ -75,6 +81,7 @@ export default function ProductForm({ product, template, special = false, catego
         disponibleManuellement: form.disponibleManuellement,
         estSpecial: form.estSpecial,
         remisePourcentage: remise,
+        quantiteMinPromotion: quantiteMin,
         recette: form.recette.map(({ ingredientId, designation, quantite, unite }) => ({
           ingredientId, designation: designation.trim(), quantite: Number(quantite), unite,
         })),
@@ -168,13 +175,27 @@ export default function ProductForm({ product, template, special = false, catego
             <Field label="Pourcentage (%)">
               <input type="number" className={inputStyle} min="0" max="100" step="1" required value={form.remisePourcentage} onChange={e => change("remisePourcentage", e.target.value)} disabled={busy}/>
             </Field>
-            <div className="rounded-xl bg-platelio-cream/60 p-3">
-              <p className="text-xs font-semibold text-platelio-muted">Prix après votre remise</p>
+            <Field label="Quantité minimale">
+              <input
+                type="number" className={inputStyle} min="1" max="99" step="1" required
+                value={form.quantiteMinPromotion}
+                onChange={e => change("quantiteMinPromotion", e.target.value)}
+                disabled={busy || Number(form.remisePourcentage) === 0}
+              />
+            </Field>
+          </div>
+          <div className="grid gap-2 rounded-xl bg-platelio-cream/60 p-3 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-semibold text-platelio-muted">Prix normal / unité</p>
+              <p className="mt-1 font-bold">{formatPrice(Number(form.prixUnitaire || 0))}</p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-platelio-muted">Prix / unité dès {Number(form.remisePourcentage) > 0 ? form.quantiteMinPromotion || "…" : 1} unité(s)</p>
               <p className="mt-1 font-bold text-platelio-primary">{formatPrice(Math.max(0, Math.round(Math.round(Number(form.prixUnitaire || 0) * 100) * (100 - Number(form.remisePourcentage || 0)) / 100) / 100))}</p>
             </div>
           </div>
-          <p className="text-xs text-platelio-muted">0 % désactive la remise. Elle reste active jusqu'à sa modification.</p>
-          {product && Number(product.remisePourcentage) > Number(product.remiseConfiguree) && <p className="text-xs font-semibold text-platelio-primary">Une autre promotion active de {product.remisePourcentage}% s'applique actuellement. La plus forte remise est retenue.</p>}
+          <p className="text-xs text-platelio-muted">1 = remise dès le premier article. À partir du seuil, toutes les unités du même produit bénéficient de la remise. 0 % désactive la promotion.</p>
+          {product && product.promotions?.length > 1 && <p className="text-xs font-semibold text-platelio-primary">Plusieurs offres peuvent être actives : le client bénéficie de la meilleure remise éligible à sa quantité, sans cumul.</p>}
         </div>
         <label className="flex items-start gap-3 rounded-xl border border-platelio-panel p-4">
           <input type="checkbox" className="mt-1 h-4 w-4 accent-platelio-primary" checked={form.estSpecial} onChange={e => change("estSpecial", e.target.checked)} disabled={busy}/>

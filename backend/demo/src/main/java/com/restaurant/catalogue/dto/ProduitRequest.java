@@ -22,12 +22,20 @@ public record ProduitRequest(
         Long categorieId,
         Boolean estSpecial,
         BigDecimal remisePourcentage,
-        List<LigneRecette> recette
+        List<LigneRecette> recette,
+        Integer quantiteMinPromotion
 ) {
     private static final BigDecimal PRIX_MAX = new BigDecimal("99999999.99");
     private static final Pattern IMAGE_LOCALE = Pattern.compile(
             "/images/produits/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\\.(?:jpe?g|png|webp|avif)",
             Pattern.CASE_INSENSITIVE);
+
+    public ProduitRequest(String nom, String description, BigDecimal prixUnitaire, CategorieProduit categorie,
+                          Boolean disponibleManuellement, Integer tempsPreparationEstimeMin, String imageUrl,
+                          Long categorieId, Boolean estSpecial, BigDecimal remisePourcentage, List<LigneRecette> recette) {
+        this(nom, description, prixUnitaire, categorie, disponibleManuellement, tempsPreparationEstimeMin,
+                imageUrl, categorieId, estSpecial, remisePourcentage, recette, null);
+    }
 
     public Produit versProduit(long id, CategorieCatalogue classe) {
         if (id < 0) throw new ValidationException("Identifiant produit invalide");
@@ -56,11 +64,14 @@ public record ProduitRequest(
                 || remisePourcentage.stripTrailingZeros().scale() > 0))
             throw new ValidationException("Remise : un pourcentage entier de 0 à 100");
 
+        if (quantiteMinPromotion != null && (quantiteMinPromotion < 1 || quantiteMinPromotion > 99))
+            throw new ValidationException("Quantité minimale de la remise : entier de 1 à 99");
+
         return new Produit(id, nom.strip(), texteFacultatif(description),
                 prixUnitaire.stripTrailingZeros().setScale(2), classe.type(),
                 disponibleManuellement, tempsPreparationEstimeMin, imageValide(imageUrl),
                 classe.id(), classe.nom(), classe.actif(), disponibleManuellement && classe.actif(),
-                Boolean.TRUE.equals(estSpecial), BigDecimal.ZERO, BigDecimal.ZERO, null, List.of());
+                Boolean.TRUE.equals(estSpecial), null, null, null, List.of(), 1, 1, List.of());
     }
 
     private static String texteFacultatif(String valeur) {

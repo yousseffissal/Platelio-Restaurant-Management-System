@@ -12,8 +12,7 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     private static final String JOINTURE = """
             FROM produit p JOIN categorie_produit c ON c.id = p.categorie_id AND c.type = p.categorie
             """;
-    private static final String SELECT = "SELECT p.*, c.nom AS categorie_nom, c.actif AS categorie_active, "
-            + PromotionProduitDao.ACTUELLE + " AS remise, " + PromotionProduitDao.CONFIGUREE + " AS remise_configuree " + JOINTURE;
+    private static final String SELECT = "SELECT p.*, c.nom AS categorie_nom, c.actif AS categorie_active " + JOINTURE;
     private final RecetteDao recettes;
     private final PromotionProduitDao promotions;
     private static final String FILTRES = """
@@ -33,7 +32,7 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
                 rs.getInt("temps_preparation_estime_min"),
                 rs.getString("image_url"), rs.getLong("categorie_id"),
                 rs.getString("categorie_nom"), rs.getBoolean("categorie_active"), false,
-                rs.getBoolean("est_special"), rs.getBigDecimal("remise"), rs.getBigDecimal("remise_configuree"), null, List.of()));
+                rs.getBoolean("est_special"), null, null, null, List.of(), 1, 1, List.of()));
         recettes = new RecetteDao(db);
         promotions = new PromotionProduitDao(db);
     }
@@ -59,7 +58,7 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
         // Verrouille le produit et sa catégorie pour la vérification de disponibilité.
         return queryOne(SELECT + " WHERE p.id = ? FOR UPDATE", id).map(p -> {
             var r = promotions.verrouiller(id);
-            return p.avecCatalogue(p.estSpecial(), r.actuelle(), r.configuree(),
+            return p.avecCatalogue(p.estSpecial(), r.configuree(), r.quantiteConfiguree(), r.offres(),
                     recettes.lire(List.of(id)).getOrDefault(id, List.of()));
         });
     }
@@ -83,9 +82,14 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     }
 
     private List<Produit> avecRecettes(List<Produit> liste) {
-        var lignes = recettes.lire(liste.stream().map(Produit::id).toList());
-        return liste.stream().map(p -> p.avecCatalogue(p.estSpecial(), p.remisePourcentage(),
-                p.remiseConfiguree(), lignes.getOrDefault(p.id(), List.of()))).toList();
+        var ids = liste.stream().map(Produit::id).toList();
+        var lignes = recettes.lire(ids);
+        var remises = promotions.lire(ids, false);
+        return liste.stream().map(p -> {
+            var r = remises.getOrDefault(p.id(), PromotionProduitDao.Remises.VIDE);
+            return p.avecCatalogue(p.estSpecial(), r.configuree(), r.quantiteConfiguree(), r.offres(),
+                    lignes.getOrDefault(p.id(), List.of()));
+        }).toList();
     }
 
     private long compter(Object[] params) {

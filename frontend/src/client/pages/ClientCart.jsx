@@ -20,6 +20,7 @@ import useClientResource from "../hooks/useClientResource";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import { effectivePrice, formatPrice, unitCents } from "../cart";
 import ProductPrice from "../components/ProductPrice";
+import PromotionHint from "../components/PromotionHint";
 import ClientCheckout from "../components/ClientCheckout";
 import QuantityControl from "../components/QuantityControl";
 import { BackToMenu, FoodImage, EmptyState } from "../components/ClientUI";
@@ -90,8 +91,15 @@ export default function ClientCart() {
       const product = statusFor(item.id)?.product;
       return (
         total +
-        unitCents(effectivePrice(product ?? item)) * item.quantity
+        unitCents(effectivePrice(product ?? item, item.quantity)) * item.quantity
       );
+    }, 0);
+
+  const savings = items
+    .filter((item) => statusFor(item.id)?.status !== "unavailable")
+    .reduce((total, item) => {
+      const product = statusFor(item.id)?.product ?? item;
+      return total + (unitCents(product.prixUnitaire) - unitCents(effectivePrice(product, item.quantity))) * item.quantity;
     }, 0);
 
   return (
@@ -147,7 +155,7 @@ export default function ClientCart() {
               const result = statusFor(item.id);
               const unavailable = result?.status === "unavailable";
               const currentProduct = result?.product ?? item;
-              const price = effectivePrice(currentProduct);
+              const price = effectivePrice(currentProduct, item.quantity);
               return (
                 <article
                   className={`${panel} grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[90px_minmax(0,1fr)] lg:grid-cols-[90px_minmax(0,1fr)_auto]`}
@@ -167,8 +175,9 @@ export default function ClientCart() {
                       </h2>
                     </Link>
                     <p className="text-sm text-client-muted">
-                      <ProductPrice product={currentProduct} className="text-sm" /> / unité
+                      <ProductPrice product={currentProduct} quantity={item.quantity} className="text-sm" /> / unité
                     </p>
+                    {!unavailable && <PromotionHint product={currentProduct} quantity={item.quantity} />}
                     {unavailable && (
                       <strong className="text-xs text-client-error">
                         Indisponible
@@ -216,6 +225,11 @@ export default function ClientCart() {
                 {formatPrice(totals / 100)}
               </strong>
             </div>
+            {savings > 0 && (
+              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-client-gold-soft px-3 py-2 text-sm font-bold text-client-ink">
+                <span>Vos économies</span><span>{formatPrice(savings / 100)}</span>
+              </div>
+            )}
             <p className="text-sm text-client-muted">
               Sous-total des articles disponibles dans votre sélection.
             </p>

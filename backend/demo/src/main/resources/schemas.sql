@@ -271,9 +271,11 @@ CREATE TABLE promotion (
     code                VARCHAR(30)  NOT NULL UNIQUE,
     libelle             VARCHAR(120) NOT NULL,
     pourcentage_remise  DOUBLE       NOT NULL,
+    quantite_min        INT          NOT NULL DEFAULT 1, -- unités du même produit
     debut               DATETIME     NOT NULL,
     fin                 DATETIME     NULL, -- NULL : promotion sans expiration
     active              BOOLEAN      NOT NULL DEFAULT TRUE,
+    CONSTRAINT ck_promo_quantite_min CHECK (quantite_min BETWEEN 1 AND 99),
     CONSTRAINT ck_promo_pct CHECK (pourcentage_remise > 0 AND pourcentage_remise <= 100),
     CONSTRAINT ck_promo_dates CHECK (fin >= debut)
 ) ENGINE=InnoDB;

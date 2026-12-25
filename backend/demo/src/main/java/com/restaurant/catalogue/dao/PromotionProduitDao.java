@@ -1,7 +1,9 @@
 package com.restaurant.catalogue.dao;
 
+import com.restaurant.catalogue.model.OffrePromotion;
 import com.restaurant.core.Database;
 import java.math.BigDecimal;
+import java.util.*;
 
 /** Une remise administrable par produit, sans écraser les promotions partagées existantes. */
 public class PromotionProduitDao {
@@ -9,46 +11,59 @@ public class PromotionProduitDao {
     public PromotionProduitDao(Database db) { this.db = db; }
     public static final String CODE_PREFIX = "PLATELIO-P-";
 
-    // La plus forte remise active s'applique, les promotions ne se cumulent pas.
+    // Le filtre catalogue inclut aussi les offres conditionnées à une quantité.
     public static final String ACTUELLE = """
             COALESCE((SELECT MAX(pr.pourcentage_remise)
               FROM produit_promotion pp JOIN promotion pr ON pr.id = pp.promotion_id
               WHERE pp.produit_id = p.id AND pr.active = TRUE
                 AND pr.debut <= CURRENT_TIMESTAMP AND (pr.fin IS NULL OR pr.fin >= CURRENT_TIMESTAMP)), 0)
             """;
-    public static final String CONFIGUREE = """
-            COALESCE((SELECT MAX(pr.pourcentage_remise)
-              FROM produit_promotion pp JOIN promotion pr ON pr.id = pp.promotion_id
-              WHERE pp.produit_id = p.id AND pr.active = TRUE
-                AND pr.code = CONCAT('PLATELIO-P-', p.id)), 0)
-            """;
 
-    public record Remises(BigDecimal actuelle, BigDecimal configuree) {}
-    // Lecture verrouillante pour garantir le prix réel lors de la commande.
-    public Remises verrouiller(long produitId) {
+    public record Remises(BigDecimal configuree, int quantiteConfiguree, List<OffrePromotion> offres) {
+        public static final Remises VIDE = new Remises(BigDecimal.ZERO, 1, List.of());
+    }
+
+    // Une lecture pour toute la page, ou une lecture verrouillée lors d'une commande.
+    public Map<Long, Remises> lire(List<Long> ids, boolean verrouiller) {
+        if (ids.isEmpty()) return Map.of();
+        String params = String.join(",", Collections.nCopies(ids.size(), "?"));
         return db.withConnection(c -> {
-            BigDecimal actuelle = BigDecimal.ZERO, configuree = BigDecimal.ZERO;
+            Map<Long, List<OffrePromotion>> offres = new HashMap<>();
+            Map<Long, OffrePromotion> configurees = new HashMap<>();
             try (var ps = c.prepareStatement("""
-                    SELECT pr.code, pr.pourcentage_remise, pr.active,
+                    SELECT pp.produit_id, pr.code, pr.pourcentage_remise, pr.quantite_min, pr.active,
                       (pr.debut <= CURRENT_TIMESTAMP AND (pr.fin IS NULL OR pr.fin >= CURRENT_TIMESTAMP)) AS en_cours
                     FROM produit_promotion pp JOIN promotion pr ON pr.id = pp.promotion_id
-                    WHERE pp.produit_id = ? FOR UPDATE
-                    """)) {
-                ps.setLong(1, produitId);
+                    WHERE pp.produit_id IN (
+                    """ + params + ") ORDER BY pp.produit_id, pr.id" + (verrouiller ? " FOR UPDATE" : ""))) {
+                for (int i = 0; i < ids.size(); i++) ps.setLong(i + 1, ids.get(i));
                 try (var rs = ps.executeQuery()) {
                     while (rs.next()) {
                         if (!rs.getBoolean("active")) continue;
-                        BigDecimal pct = rs.getBigDecimal("pourcentage_remise");
-                        if (rs.getBoolean("en_cours")) actuelle = actuelle.max(pct);
-                        if ((CODE_PREFIX + produitId).equals(rs.getString("code"))) configuree = pct;
+                        long id = rs.getLong("produit_id");
+                        var offre = new OffrePromotion(rs.getBigDecimal("pourcentage_remise"),
+                                rs.getInt("quantite_min"), null);
+                        if (rs.getBoolean("en_cours"))
+                            offres.computeIfAbsent(id, k -> new ArrayList<>()).add(offre);
+                        if ((CODE_PREFIX + id).equals(rs.getString("code"))) configurees.put(id, offre);
                     }
                 }
             }
-            return new Remises(actuelle, configuree);
+            Map<Long, Remises> result = new HashMap<>();
+            for (long id : ids) {
+                var configuree = configurees.get(id);
+                result.put(id, new Remises(configuree == null ? BigDecimal.ZERO : configuree.pourcentage(),
+                        configuree == null ? 1 : configuree.quantiteMin(), offres.getOrDefault(id, List.of())));
+            }
+            return result;
         });
     }
 
-    public void modifier(long produitId, BigDecimal remise) {
+    public Remises verrouiller(long produitId) {
+        return lire(List.of(produitId), true).getOrDefault(produitId, Remises.VIDE);
+    }
+
+    public void modifier(long produitId, BigDecimal remise, int quantiteMin) {
         if (remise == null) return;
         db.withConnection(c -> {
             String code = CODE_PREFIX + produitId;
@@ -60,13 +75,13 @@ public class PromotionProduitDao {
             }
             // Remise sans date d'expiration : reste active jusqu'à modification/désactivation.
             try (var ps = c.prepareStatement("""
-                    INSERT INTO promotion(code, libelle, pourcentage_remise, debut, fin, active)
-                    VALUES (?, ?, ?, CURRENT_TIMESTAMP, NULL, TRUE)
+                    INSERT INTO promotion(code, libelle, pourcentage_remise, quantite_min, debut, fin, active)
+                    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, NULL, TRUE)
                     ON DUPLICATE KEY UPDATE pourcentage_remise = VALUES(pourcentage_remise),
-                        debut = CURRENT_TIMESTAMP, fin = NULL, active = TRUE
+                        quantite_min = VALUES(quantite_min), debut = CURRENT_TIMESTAMP, fin = NULL, active = TRUE
                     """)) {
                 ps.setString(1, code); ps.setString(2, "Remise produit #" + produitId);
-                ps.setBigDecimal(3, remise); ps.executeUpdate();
+                ps.setBigDecimal(3, remise); ps.setInt(4, quantiteMin); ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("""
                     INSERT INTO produit_promotion(produit_id,promotion_id)
