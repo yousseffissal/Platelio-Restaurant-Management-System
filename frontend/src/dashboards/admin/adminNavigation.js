@@ -1,4 +1,4 @@
-import { ADMIN_ROUTES as A } from "../../routers/router";
+import { ADMIN_ROUTES as A } from "../../../src/routers/routePaths";
 import {
   CalendarCheck, CalendarDays, ClipboardList, LayoutDashboard,
   LayoutGrid, UsersRound, Laptop, UtensilsCrossed, Tags, ShoppingBag,

@@ -2,6 +2,7 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
+import { ADMIN_ROUTES } from "./routePaths";
 import FilePreparation from "../dashboards/cuisinier/pages/FilePreparation";
 import Incidents from "../dashboards/cuisinier/pages/Incidents";
 // Toutes les URL de l'interface sont définies ici.
@@ -26,20 +27,20 @@ export const DASHBOARDS = {
   [ROLES.CAISSIER]: "/employee/caissier",
   [ROLES.LIVREUR]: "/employee/livreur",
 };
-export const ADMIN_ROUTES = {
-  HOME: DASHBOARDS[ROLES.ADMIN],
-  EMPLOYEES: "/admin/employes",
-  PLANNING: "/admin/planning",
-  JOURNAL: "/admin/journal",
-  SESSIONS: "/admin/sessions",
-  PRODUCTS: "/admin/produits",
-  CATEGORIES: "/admin/categories",
-  TABLES: "/admin/salle",
-  RESERVATIONS: "/admin/reservations",
-  ORDERS: "/admin/commandes",
-  SUPPLIERS: "/admin/fournisseurs",
-  REPORTS: "/admin/rapports",
-};
+// export const ADMIN_ROUTES = {
+//   HOME: DASHBOARDS[ROLES.ADMIN],
+//   EMPLOYEES: "/admin/employes",
+//   PLANNING: "/admin/planning",
+//   JOURNAL: "/admin/journal",
+//   SESSIONS: "/admin/sessions",
+//   PRODUCTS: "/admin/produits",
+//   CATEGORIES: "/admin/categories",
+//   TABLES: "/admin/salle",
+//   RESERVATIONS: "/admin/reservations",
+//   ORDERS: "/admin/commandes",
+//   SUPPLIERS: "/admin/fournisseurs",
+//   REPORTS: "/admin/rapports",
+// };
 
 // Empêche une redirection de connexion vers un espace extérieur au client.
 export function clientReturnPath(value) {
