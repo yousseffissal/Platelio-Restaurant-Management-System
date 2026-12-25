@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, RefreshCw, Search, Tags, UtensilsCrossed } from "lucide-react";
+import { Plus, RefreshCw, Search, Tags, UtensilsCrossed, Sparkles } from "lucide-react";
 import {
   getCategories,
   getProducts,
@@ -25,7 +25,7 @@ import { errorMessage } from "../utils";
 import { typeLabel } from "../catalogueUtils";
 import { inputStyle, primaryButton, secondaryButton } from "../styles";
 
-const EMPTY_FILTERS = { q: "", categorieId: "", disponible: "" };
+const EMPTY_FILTERS = { q: "", categorieId: "", disponible: "", special: "", promotion: "" };
 
 export default function Products() {
   const [draft, setDraft] = useState(EMPTY_FILTERS);
@@ -49,6 +49,8 @@ export default function Products() {
           taille,
           ...(filters.q ? { q: filters.q } : {}),
           ...(filters.categorieId ? { categorieId: filters.categorieId } : {}),
+          ...(filters.special !== "" ? { special: filters.special === "true" } : {}),
+          ...(filters.promotion !== "" ? { promotion: filters.promotion === "true" } : {}),
           ...(filters.disponible !== ""
             ? { disponible: filters.disponible === "true" }
             : {}),
@@ -116,12 +118,15 @@ export default function Products() {
     <div className="space-y-6">
       <PageHeading
         title="Produits"
-        description="Gérez les articles du menu, leurs prix, photos et disponibilités."
+        description="Gérez les produits, recettes, plats spéciaux, remises et disponibilités."
       >
         <div className="flex flex-wrap gap-2">
           <Link to="../categories" className={secondaryButton}>
             <Tags size={18} /> Catégories
           </Link>
+          <button type="button" className={secondaryButton} onClick={() => setForm({ product: null, special: true })} disabled={categoryRequest.loading || !categories.length}>
+            <Sparkles size={18}/> Nouveau plat spécial
+          </button>
           <button
             type="button"
             className={primaryButton}
@@ -151,7 +156,7 @@ export default function Products() {
 
       <Panel>
         <form
-          className="grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(220px,1.5fr)_1fr_1fr_auto]"
+          className="grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3"
           onSubmit={apply}
         >
           <Field label="Recherche">
@@ -198,6 +203,16 @@ export default function Products() {
               <option value="">Tous les produits</option>
               <option value="true">Disponibles</option>
               <option value="false">Indisponibles</option>
+            </select>
+          </Field>
+          <Field label="Carte">
+            <select className={inputStyle} value={draft.special} onChange={e => setDraft({...draft, special: e.target.value})}>
+              <option value="">Tous les plats</option><option value="true">Menu spécial</option><option value="false">Plats classiques</option>
+            </select>
+          </Field>
+          <Field label="Remises">
+            <select className={inputStyle} value={draft.promotion} onChange={e => setDraft({...draft, promotion: e.target.value})}>
+              <option value="">Toutes</option><option value="true">Avec remise active</option><option value="false">Sans remise</option>
             </select>
           </Field>
           <div className="flex flex-wrap gap-2">
@@ -272,6 +287,7 @@ export default function Products() {
                     key={product.id}
                     product={product}
                     onEdit={(value) => setForm({ product: value })}
+                    onVariant={(value) => setForm({ product: null, template: value, special: true })}
                     onPhoto={setPhoto}
                     onToggle={(value) => {
                       setMutationError("");
@@ -291,6 +307,8 @@ export default function Products() {
       {form && (
         <ProductForm
           product={form.product}
+          template={form.template}
+          special={form.special}
           categories={categories}
           onSaved={saved}
           onClose={() => setForm(null)}

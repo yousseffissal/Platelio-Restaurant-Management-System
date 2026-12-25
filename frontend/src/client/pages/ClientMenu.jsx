@@ -1,6 +1,15 @@
 import { useCallback } from "react";
-import { Search, ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import {
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Sparkles,
+  BadgePercent,
+  Utensils,
+} from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { CLIENT_ROUTES as R } from "../../routers/router";
 import { clientCatalogueApi } from "../api/clientApi";
 import useClientResource from "../hooks/useClientResource";
 import ClientProductCard from "../components/ClientProductCard";
@@ -21,7 +30,37 @@ const integer = (value) =>
   Number.isSafeInteger(Number(value)) &&
   Number(value) > 0;
 
-export default function ClientMenu() {
+const SECTIONS = {
+  all: {
+    title: "Qu’est-ce qui vous",
+    accent: "fait envie ?",
+    description:
+      "Explorez notre carte par catégorie ou retrouvez votre plat préféré.",
+    label: "Toute la carte",
+    image: "home-hero.webp",
+  },
+
+  special: {
+    title: "Une carte",
+    accent: "hors du commun.",
+    description:
+      "Découvrez nos créations et les recettes revisitées de la maison.",
+    label: "Menu spécial",
+    image: "special-hero.webp",
+  },
+
+  promotion: {
+    title: "Plus de saveurs,",
+    accent: "moins cher.",
+    description:
+      "Retrouvez tous les plats bénéficiant d’une remise en ce moment.",
+    label: "Les promotions",
+    image: "promotions-hero.webp",
+  },
+};
+
+export default function ClientMenu({ section = "all" }) {
+  const copy = SECTIONS[section];
   const [params, setParams] = useSearchParams();
   const q = (params.get("q") || "").slice(0, 120);
   const categorieId = integer(params.get("categorieId"))
@@ -38,11 +77,16 @@ export default function ClientMenu() {
           page,
           taille: PAGE_SIZE,
           ...(q ? { q } : {}),
+          ...(section === "special"
+            ? { special: true }
+            : section === "promotion"
+              ? { promotion: true }
+              : {}),
           ...(categorieId ? { categorieId } : {}),
         },
         signal,
       ),
-    [page, q, categorieId],
+    [page, q, categorieId, section],
   );
   const products = useClientResource(loadProducts);
 
@@ -62,10 +106,10 @@ export default function ClientMenu() {
     <section className={pageStyle}>
       <div className="mb-6">
         <ClientHeroBanner
-          title="Qu’est-ce qui vous"
-          accent="fait envie ?"
-          description="Explorez notre carte par catégorie ou retrouvez votre plat préféré."
-          image="home-hero.webp"
+          title={copy.title}
+          accent={copy.accent}
+          description={copy.description}
+          image={copy.image}
         >
           <form
             key={q}
@@ -98,6 +142,25 @@ export default function ClientMenu() {
           </form>
         </ClientHeroBanner>
       </div>
+      <nav
+        aria-label="Les cartes du restaurant"
+        className="mb-6 grid grid-cols-3 gap-2 rounded-3xl border border-client-line bg-client-surface p-1.5 sm:p-2"
+      >
+        {[
+          [R.MENU, "Toute la carte", "all", Utensils],
+          [R.SPECIAL, "Menu spécial", "special", Sparkles],
+          [R.PROMOTIONS, "Promotions", "promotion", BadgePercent],
+        ].map(([to, title, type, Icon]) => (
+          <Link
+            key={type}
+            to={to}
+            aria-current={section === type ? "page" : undefined}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-3 text-center text-[11px] font-extrabold transition xs:text-sm sm:flex-row sm:gap-2 ${section === type ? "bg-client-primary text-white shadow-sm" : "text-client-ink hover:bg-client-soft hover:text-client-primary"}`}
+          >
+            <Icon size={19} className="shrink-0" /> {title}
+          </Link>
+        ))}
+      </nav>
       <div className="mb-6 grid gap-3">
         <div
           className="flex flex-wrap gap-2"
@@ -109,7 +172,7 @@ export default function ClientMenu() {
             className={chipClass(!categorieId)}
             onClick={() => update({ categorieId: "", page: 1 })}
           >
-            Tout le menu
+            Toutes les catégories
           </button>
           {categories.data?.map((category) => (
             <button
@@ -141,7 +204,7 @@ export default function ClientMenu() {
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className={sectionTitle}>
           {categories.data?.find((c) => String(c.id) === categorieId)?.nom ||
-            "Toute la carte"}
+            copy.label}
         </h2>
         {products.data && (
           <span className="shrink-0 text-xs text-client-muted">
@@ -161,15 +224,18 @@ export default function ClientMenu() {
         </div>
       ) : (
         <EmptyState
-          title="Aucun résultat"
-          description="Essayez une autre recherche ou explorez une autre catégorie."
+          title={
+            section === "promotion" && !q && !categorieId
+              ? "Aucune promotion en cours"
+              : section === "special" && !q && !categorieId
+                ? "Aucun plat spécial disponible"
+                : "Aucun résultat"
+          }
+          description="Explorez une autre catégorie ou découvrez toute notre carte."
         >
-          <button
-            className={secondary}
-            onClick={() => update({ q: "", categorieId: "", page: 1 })}
-          >
+          <Link className={secondary} to={R.MENU}>
             Voir tout le menu
-          </button>
+          </Link>
         </EmptyState>
       )}
       {products.data && (totalPages > 1 || page > 1) && (

@@ -9,7 +9,7 @@ public interface ProduitRepository {
     Optional<Produit> findById(Long id);
     Optional<Produit> lockById(long id);
     PageResult<Produit> rechercher(String q, CategorieProduit categorie, Long categorieId, Boolean disponible,
-                                  int page, int taille);
+                                  Boolean special, Boolean promotion, int page, int taille);
     long creer(Produit produit);
     void modifier(Produit produit);
     void changerDisponibilite(long id, boolean disponible);

@@ -15,6 +15,7 @@ public class CatalogueHandler {
         // Le catalogue public ne renvoie jamais de produit indisponible, même avec un JWT.
         r.get("/api/catalogue/produits", Role.PUBLIC, c -> c.noStore().json(catalogue.listerPublic(
                 c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),
+                booleen(c.queryParam("special")), booleen(c.queryParam("promotion")),
                 entier(c.queryParam("page"), 1, "page"),
                 entier(c.queryParam("taille"), 20, "taille"))));
 
@@ -25,6 +26,7 @@ public class CatalogueHandler {
         r.get("/api/produits", Role.RESPONSABLE, c -> c.json(catalogue.listerAdministration(
                 c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),
                 booleen(c.queryParam("disponible")),
+                booleen(c.queryParam("special")), booleen(c.queryParam("promotion")),
                 entier(c.queryParam("page"), 1, "page"),
                 entier(c.queryParam("taille"), 20, "taille"))));
 
@@ -76,7 +78,7 @@ public class CatalogueHandler {
         return switch (raw.strip().toLowerCase(Locale.ROOT)) {
             case "true" -> true;
             case "false" -> false;
-            default -> throw new ValidationException("disponible : true ou false attendu");
+            default -> throw new ValidationException("Paramètre booléen : true ou false attendu");
         };
     }
 }

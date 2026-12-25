@@ -21,7 +21,7 @@ export const iconButton =
 export const textLink =
   "inline-flex items-center gap-1.5 text-sm font-bold text-client-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-client-primary";
 export const productGrid =
-  "grid grid-cols-1 gap-3 xs:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
+  "grid grid-cols-1 gap-x-8 gap-y-9 px-5 pt-4 xs:grid-cols-2 sm:gap-x-10 sm:gap-y-10 sm:px-5 lg:grid-cols-3 xl:grid-cols-4";
 export const smallBadge =
   "inline-flex max-w-full items-center gap-1 rounded-full bg-client-soft px-2.5 py-1 text-xs font-semibold text-client-primary";
 export const field =

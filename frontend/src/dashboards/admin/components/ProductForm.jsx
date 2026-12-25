@@ -1,19 +1,25 @@
 import { useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, BadgePercent, Sparkles } from "lucide-react";
 import { saveProduct } from "../api/catalogueApi";
 import { ErrorNotice, Field, Modal } from "./AdminUI";
 import { errorMessage } from "../utils";
-import { typeLabel } from "../catalogueUtils";
+import RecipeEditor from "./RecipeEditor";
+import { recipeRows } from "../recipeUtils";
+import { formatPrice, typeLabel } from "../catalogueUtils";
 import { inputStyle, primaryButton, secondaryButton } from "../styles";
 
-export default function ProductForm({ product, categories, onClose, onSaved }) {
+export default function ProductForm({ product, template, special = false, categories, onClose, onSaved }) {
+  const source = product ?? template;
   const [form, setForm] = useState(() => ({
-    nom: product?.nom ?? "",
-    description: product?.description ?? "",
-    prixUnitaire: String(product?.prixUnitaire ?? ""),
-    categorieId: String(product?.categorieId ?? ""),
-    tempsPreparationEstimeMin: String(product?.tempsPreparationEstimeMin ?? 0),
+    nom: product?.nom ?? (template ? (template.nom + " — Spécial").slice(0, 120) : ""),
+    description: source?.description ?? "",
+    prixUnitaire: String(source?.prixUnitaire ?? ""),
+    categorieId: String(source?.categorieId ?? ""),
+    tempsPreparationEstimeMin: String(source?.tempsPreparationEstimeMin ?? 0),
     disponibleManuellement: product?.disponibleManuellement ?? true,
+    estSpecial: product?.estSpecial ?? Boolean(template || special),
+    remisePourcentage: String(product?.remiseConfiguree ?? 0),
+    recette: recipeRows(source?.recette),
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +41,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
     }
     const price = Number(form.prixUnitaire);
     const minutes = Number(form.tempsPreparationEstimeMin);
+    const remise = Number(form.remisePourcentage);
     if (
       !/^\d+(?:\.\d{1,2})?$/.test(form.prixUnitaire) ||
       price < 0 ||
@@ -49,6 +56,14 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
       );
       return;
     }
+    if (!/^\d+$/.test(form.remisePourcentage) || !Number.isInteger(remise) || remise < 0 || remise > 100) {
+      setError("La remise doit être un nombre entier entre 0 et 100.");
+      return;
+    }
+    if (form.recette.some(l => !l.designation.trim() || !Number.isFinite(Number(l.quantite)) || Number(l.quantite) <= 0)) {
+      setError("Renseignez la désignation et la quantité de chaque ingrédient.");
+      return;
+    }
     setBusy(true);
     try {
       const result = await saveProduct(product?.id ?? null, {
@@ -58,6 +73,11 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
         categorieId: category.id,
         tempsPreparationEstimeMin: minutes,
         disponibleManuellement: form.disponibleManuellement,
+        estSpecial: form.estSpecial,
+        remisePourcentage: remise,
+        recette: form.recette.map(({ ingredientId, designation, quantite, unite }) => ({
+          ingredientId, designation: designation.trim(), quantite: Number(quantite), unite,
+        })),
       });
       onSaved(result, !product);
     } catch (err) {
@@ -69,7 +89,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
 
   return (
     <Modal
-      title={product ? "Modifier le produit" : "Nouveau produit"}
+      title={product ? "Modifier le produit" : template ? "Créer une variante spéciale" : "Nouveau produit"}
       onClose={onClose}
       busy={busy}
       wide
@@ -142,6 +162,24 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
             />
           </Field>
         </div>
+        <div className="grid gap-3 rounded-2xl border border-platelio-panel p-4">
+          <div className="flex items-center gap-2 font-bold"><BadgePercent size={21} className="text-platelio-primary"/> Remise sur ce produit</div>
+          <div className="grid items-end gap-3 sm:grid-cols-2">
+            <Field label="Pourcentage (%)">
+              <input type="number" className={inputStyle} min="0" max="100" step="1" required value={form.remisePourcentage} onChange={e => change("remisePourcentage", e.target.value)} disabled={busy}/>
+            </Field>
+            <div className="rounded-xl bg-platelio-cream/60 p-3">
+              <p className="text-xs font-semibold text-platelio-muted">Prix après votre remise</p>
+              <p className="mt-1 font-bold text-platelio-primary">{formatPrice(Math.max(0, Math.round(Math.round(Number(form.prixUnitaire || 0) * 100) * (100 - Number(form.remisePourcentage || 0)) / 100) / 100))}</p>
+            </div>
+          </div>
+          <p className="text-xs text-platelio-muted">0 % désactive la remise. Elle reste active jusqu'à sa modification.</p>
+          {product && Number(product.remisePourcentage) > Number(product.remiseConfiguree) && <p className="text-xs font-semibold text-platelio-primary">Une autre promotion active de {product.remisePourcentage}% s'applique actuellement. La plus forte remise est retenue.</p>}
+        </div>
+        <label className="flex items-start gap-3 rounded-xl border border-platelio-panel p-4">
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-platelio-primary" checked={form.estSpecial} onChange={e => change("estSpecial", e.target.checked)} disabled={busy}/>
+          <span><span className="flex items-center gap-2 text-sm font-bold"><Sparkles size={17} className="text-platelio-primary"/> Menu spécial</span><span className="text-xs text-platelio-muted">Afficher ce plat dans la carte spéciale, en plus du menu normal.</span></span>
+        </label>
         <Field label="Description">
           <textarea
             className={`${inputStyle} min-h-24 resize-y`}
@@ -152,6 +190,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
             placeholder="Ingrédients, accompagnements…"
           />
         </Field>
+        <RecipeEditor rows={form.recette} onChange={rows => change("recette", rows)} disabled={busy}/>
         <label className="flex items-start gap-3 rounded-xl border border-platelio-panel p-4">
           <input
             type="checkbox"
@@ -171,7 +210,7 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
         </label>
         {!product && (
           <p className="text-sm text-platelio-muted">
-            Vous pourrez ajouter une photo après la création.
+            Vous pourrez ajouter une photo après la création. Les images téléversées ne sont pas recopiées automatiquement.
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-3 border-t border-platelio-border pt-4">

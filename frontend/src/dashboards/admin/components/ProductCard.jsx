@@ -1,11 +1,11 @@
-import { Clock3, ImagePlus, Pencil, Power } from "lucide-react";
+import { Clock3, ImagePlus, Pencil, Power, Sparkles, BadgePercent, CookingPot } from "lucide-react";
 import { formatPrice, productAvailability, typeLabel } from "../catalogueUtils";
 import ProductPhoto from "./ProductPhoto";
 
 const actionStyle =
   "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-platelio-panel px-2 py-2 text-xs font-semibold transition hover:bg-platelio-cream/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-primary";
 
-export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
+export default function ProductCard({ product, onEdit, onPhoto, onToggle, onVariant }) {
   const status = productAvailability(product);
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-platelio-panel bg-white p-2.5 shadow-admin transition-shadow hover:shadow-admin-hover">
@@ -28,14 +28,17 @@ export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
             {product.categorieNom || typeLabel(product.categorie)}
           </span>
           <span>· {typeLabel(product.categorie)}</span>
+          {product.estSpecial && <span className="inline-flex items-center gap-1 rounded-full bg-platelio-cream px-2 py-1 font-bold text-platelio-primary"><Sparkles size={13}/> Spécial</span>}
+          {Number(product.remisePourcentage) > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 font-bold text-amber-900"><BadgePercent size={14}/> −{product.remisePourcentage}%</span>}
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="min-w-0 break-words text-lg font-bold">
             {product.nom}
           </h2>
-          <p className="whitespace-nowrap text-lg font-bold text-platelio-primary">
-            {formatPrice(product.prixUnitaire)}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-2">
+            {Number(product.remisePourcentage) > 0 && <del className="text-xs text-platelio-muted">{formatPrice(product.prixUnitaire)}</del>}
+            <strong className="whitespace-nowrap text-lg text-platelio-primary">{formatPrice(product.prixEffectif ?? product.prixUnitaire)}</strong>
+          </div>
         </div>
         {product.description && (
           <p
@@ -46,6 +49,7 @@ export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
           </p>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs font-medium text-platelio-muted">
+          <span className="inline-flex items-center gap-1.5"><CookingPot size={15}/> {product.recette?.length ?? 0} ingrédient(s)</span>
           <span className="inline-flex items-center gap-1.5">
             <Clock3 size={15} />
             {product.tempsPreparationEstimeMin} min
@@ -64,6 +68,7 @@ export default function ProductCard({ product, onEdit, onPhoto, onToggle }) {
           >
             <Pencil size={14} /> Modifier
           </button>
+          <button type="button" className={actionStyle} onClick={() => onVariant(product)} aria-label={`Créer une variante de ${product.nom}`}><Sparkles size={15}/> Variante</button>
           <button
             type="button"
             className={actionStyle}

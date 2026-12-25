@@ -8,7 +8,7 @@ import { clientOrders } from "../../orders/orderApi";
 import { removePurchasedItems } from "../../store/cartSlice";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import { field, label, primary } from "../clientStyles";
-import { formatPrice } from "../cart";
+import { effectivePrice, formatPrice } from "../cart";
 
 export default function ClientCheckout({ items, productFor, disabled, total }) {
   const { profile, notify } = useClientAuth();
@@ -31,7 +31,7 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
     if (sending.current || disabled || !items.length) return;
     const articles = items.map((item) => ({
       produitId: item.id, quantite: item.quantity,
-      prixAttendu: productFor(item.id)?.prixUnitaire ?? item.prixUnitaire,
+      prixAttendu: effectivePrice(productFor(item.id) ?? item),
     }));
     const body = { modeConsommation: mode, adresseLivraison: mode === "LIVRAISON" ? address.trim() : null,
       telephoneContact: mode === "LIVRAISON" ? phone.trim() : null,

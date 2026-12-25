@@ -7,6 +7,8 @@ import {
   ArrowRight,
   Utensils,
   ChevronRight,
+  Sparkles,
+  Leaf,
 } from "lucide-react";
 import { clientCatalogueApi } from "../api/clientApi";
 import useClientResource from "../hooks/useClientResource";
@@ -18,13 +20,14 @@ import {
   LoadingState,
 } from "../components/ClientUI";
 import QuantityControl from "../components/QuantityControl";
+import ProductPrice from "../components/ProductPrice";
 import ClientProductCard from "../components/ClientProductCard";
 import {
   FavoriteButton,
   ProductRating,
 } from "../components/ClientProductActions";
 import ClientErrorPage from "./ClientErrorPage";
-import { estimatedArrival, formatPrice, unitCents } from "../cart";
+import { effectivePrice, estimatedArrival, formatPrice, unitCents, hasDiscount } from "../cart";
 import { CLIENT_ROUTES as R } from "../../routers/router";
 import {
   page,
@@ -95,9 +98,10 @@ function ProductDetail({ product }) {
           />
         </div>
         <div className="flex min-w-0 flex-col items-start justify-center gap-5 p-5 sm:p-9">
-          <span className={smallBadge}>
-            <Utensils size={15} /> {product.categorieNom || "À la carte"}
-          </span>
+          <div className="flex flex-wrap gap-2">
+            <span className={smallBadge}><Utensils size={15} /> {product.categorieNom || "À la carte"}</span>
+            {product.estSpecial && <span className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-3 py-1 text-xs font-bold"><Sparkles size={15}/> Menu spécial</span>}
+          </div>
           <h1 className={heading}>{product.nom}</h1>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-client-muted">
             <span className="inline-flex items-center gap-1.5 font-semibold text-client-green">
@@ -119,10 +123,17 @@ function ProductDetail({ product }) {
               </p>
             </div>
           )}
+          <section className="w-full">
+            <h2 className="mb-2 flex items-center gap-2 font-bold"><Leaf size={18} className="text-client-primary"/> Ingrédients</h2>
+            {product.ingredients?.length ? (
+              <ul className="flex flex-wrap gap-2">
+                {product.ingredients.map((name) => <li key={name} className="break-words rounded-full border border-client-line bg-client-surface px-3 py-1.5 text-sm">{name}</li>)}
+              </ul>
+            ) : <p className="text-sm text-client-muted">Composition non renseignée.</p>}
+          </section>
           <div>
-            <strong className="text-3xl font-extrabold tracking-tight text-client-primary">
-              {formatPrice(product.prixUnitaire)}
-            </strong>
+            <ProductPrice product={product} className="text-3xl tracking-tight" oldClassName="text-lg"/>
+            {hasDiscount(product) && <p className="mt-1 text-sm font-bold text-client-primary">−{product.remisePourcentage}% sur cet article</p>}
             <p className="text-xs text-client-muted">Prix unitaire</p>
           </div>
           <div className="grid w-full gap-3">
@@ -146,7 +157,7 @@ function ProductDetail({ product }) {
               </span>
               <strong className="whitespace-nowrap">
                 {formatPrice(
-                  (unitCents(product.prixUnitaire) * quantity) / 100,
+                  (unitCents(effectivePrice(product)) * quantity) / 100,
                 )}
               </strong>
             </button>

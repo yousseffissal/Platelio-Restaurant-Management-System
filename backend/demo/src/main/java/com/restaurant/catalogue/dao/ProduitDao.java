@@ -12,13 +12,17 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     private static final String JOINTURE = """
             FROM produit p JOIN categorie_produit c ON c.id = p.categorie_id AND c.type = p.categorie
             """;
-    private static final String SELECT = "SELECT p.*, c.nom AS categorie_nom, c.actif AS categorie_active " + JOINTURE;
+    private static final String SELECT = "SELECT p.*, c.nom AS categorie_nom, c.actif AS categorie_active, "
+            + PromotionProduitDao.ACTUELLE + " AS remise, " + PromotionProduitDao.CONFIGUREE + " AS remise_configuree " + JOINTURE;
+    private final RecetteDao recettes;
+    private final PromotionProduitDao promotions;
     private static final String FILTRES = """
             WHERE (? IS NULL OR p.categorie = ?)
               AND (? IS NULL OR p.categorie_id = ?)
               AND (? IS NULL OR (p.disponible_manuellement AND c.actif) = ?)
               AND (? IS NULL OR p.nom LIKE ? ESCAPE '!' OR p.description LIKE ? ESCAPE '!')
-            """;
+              AND (? IS NULL OR p.est_special = ?)
+            """ + " AND (? IS NULL OR ((" + PromotionProduitDao.ACTUELLE + ") > 0) = ?) ";
 
     public ProduitDao(Database db) {
         super(db, "produit", rs -> new Produit(
@@ -28,38 +32,45 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
                 rs.getBoolean("disponible_manuellement"),
                 rs.getInt("temps_preparation_estime_min"),
                 rs.getString("image_url"), rs.getLong("categorie_id"),
-                rs.getString("categorie_nom"), rs.getBoolean("categorie_active"), false));
+                rs.getString("categorie_nom"), rs.getBoolean("categorie_active"), false,
+                rs.getBoolean("est_special"), rs.getBigDecimal("remise"), rs.getBigDecimal("remise_configuree"), null, List.of()));
+        recettes = new RecetteDao(db);
+        promotions = new PromotionProduitDao(db);
     }
 
     @Override public Optional<Produit> findById(Long id) {
-        return queryOne(SELECT + " WHERE p.id = ?", id);
+        return db.inTransaction(() -> avecRecettes(query(SELECT + " WHERE p.id = ?", id)).stream().findFirst());
     }
 
     @Override public List<Produit> findAll() {
-        return query(SELECT + " ORDER BY p.nom, p.id");
+        return db.inTransaction(() -> avecRecettes(query(SELECT + " ORDER BY p.nom, p.id")));
     }
 
     // Inclut les favoris devenus indisponibles, pour pouvoir les retirer.
     public List<Produit> listerFavoris(long clientId) {
-        return query(SELECT + """
+        return db.inTransaction(() -> avecRecettes(query(SELECT + """
                 JOIN favori_client f ON f.produit_id = p.id
                 WHERE f.client_id = ?
                 ORDER BY f.date_ajout DESC, p.id DESC
-                """, clientId);
+                """, clientId)));
     }
 
     @Override public Optional<Produit> lockById(long id) {
         // Verrouille le produit et sa catégorie pour la vérification de disponibilité.
-        return queryOne(SELECT + " WHERE p.id = ? FOR UPDATE", id);
+        return queryOne(SELECT + " WHERE p.id = ? FOR UPDATE", id).map(p -> {
+            var r = promotions.verrouiller(id);
+            return p.avecCatalogue(p.estSpecial(), r.actuelle(), r.configuree(),
+                    recettes.lire(List.of(id)).getOrDefault(id, List.of()));
+        });
     }
 
     @Override public PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                                    Long categorieId, Boolean disponible,
+                                                    Long categorieId, Boolean disponible, Boolean special, Boolean promotion,
                                                     int page, int taille) {
         String type = categorie == null ? null : categorie.name();
         String like = q == null ? null : "%" + q.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         long offset = ((long) page - 1) * taille;
-        Object[] filtres = {type, type, categorieId, categorieId, disponible, disponible, like, like, like};
+        Object[] filtres = {type, type, categorieId, categorieId, disponible, disponible, like, like, like, special, special, promotion, promotion};
 
         return db.inTransaction(() -> {
             long total = compter(filtres);
@@ -67,8 +78,14 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
             params[filtres.length] = taille;
             params[filtres.length + 1] = offset;
             var produits = query(SELECT + FILTRES + " ORDER BY p.nom, p.id LIMIT ? OFFSET ?", params);
-            return new PageResult<>(produits, page, taille, total);
+            return new PageResult<>(avecRecettes(produits), page, taille, total);
         });
+    }
+
+    private List<Produit> avecRecettes(List<Produit> liste) {
+        var lignes = recettes.lire(liste.stream().map(Produit::id).toList());
+        return liste.stream().map(p -> p.avecCatalogue(p.estSpecial(), p.remisePourcentage(),
+                p.remiseConfiguree(), lignes.getOrDefault(p.id(), List.of()))).toList();
     }
 
     private long compter(Object[] params) {
@@ -86,19 +103,19 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     @Override public long creer(Produit p) {
         return insert("""
                 INSERT INTO produit (nom, description, prix_unitaire, categorie, categorie_id,
-                    disponible_manuellement, temps_preparation_estime_min, image_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    disponible_manuellement, temps_preparation_estime_min, image_url, est_special)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.estSpecial());
     }
 
     @Override public void modifier(Produit p) {
         update("""
                 UPDATE produit SET nom = ?, description = ?, prix_unitaire = ?, categorie = ?,
-                    categorie_id = ?, disponible_manuellement = ?, temps_preparation_estime_min = ?, image_url = ?
+                    categorie_id = ?, disponible_manuellement = ?, temps_preparation_estime_min = ?, image_url = ?, est_special = ?
                 WHERE id = ?
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.id());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.estSpecial(), p.id());
     }
 
     @Override public void changerDisponibilite(long id, boolean disponible) {

@@ -6,6 +6,8 @@ import com.restaurant.catalogue.model.CategorieCatalogue;
 import com.restaurant.catalogue.model.Produit;
 import com.restaurant.core.exception.ValidationException;
 import java.math.BigDecimal;
+import java.util.List;
+import com.restaurant.catalogue.model.LigneRecette;
 import java.net.URI;
 import java.util.regex.Pattern;
 
@@ -17,7 +19,10 @@ public record ProduitRequest(
         Boolean disponibleManuellement,
         Integer tempsPreparationEstimeMin,
         String imageUrl,
-        Long categorieId
+        Long categorieId,
+        Boolean estSpecial,
+        BigDecimal remisePourcentage,
+        List<LigneRecette> recette
 ) {
     private static final BigDecimal PRIX_MAX = new BigDecimal("99999999.99");
     private static final Pattern IMAGE_LOCALE = Pattern.compile(
@@ -46,10 +51,16 @@ public record ProduitRequest(
                 || tempsPreparationEstimeMin > 1440)
             throw new ValidationException("Temps de préparation : 0 à 1440 minutes");
 
+        if (remisePourcentage != null && (remisePourcentage.signum() < 0
+                || remisePourcentage.compareTo(new BigDecimal("100")) > 0
+                || remisePourcentage.stripTrailingZeros().scale() > 0))
+            throw new ValidationException("Remise : un pourcentage entier de 0 à 100");
+
         return new Produit(id, nom.strip(), texteFacultatif(description),
                 prixUnitaire.stripTrailingZeros().setScale(2), classe.type(),
                 disponibleManuellement, tempsPreparationEstimeMin, imageValide(imageUrl),
-                classe.id(), classe.nom(), classe.actif(), disponibleManuellement && classe.actif());
+                classe.id(), classe.nom(), classe.actif(), disponibleManuellement && classe.actif(),
+                Boolean.TRUE.equals(estSpecial), BigDecimal.ZERO, BigDecimal.ZERO, null, List.of());
     }
 
     private static String texteFacultatif(String valeur) {

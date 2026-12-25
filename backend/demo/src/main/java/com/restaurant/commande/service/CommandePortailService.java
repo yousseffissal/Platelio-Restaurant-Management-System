@@ -56,7 +56,7 @@ public class CommandePortailService {
             for (var a : r.articles().stream().sorted(Comparator.comparing(CommandeClientRequest.Article::produitId)).toList()) {
                 var p = catalogue.verifierPourCommande(a.produitId(), a.prixAttendu());
                 estimation = Math.max(estimation, p.tempsPreparationEstimeMin());
-                lignes.add(new LigneCommandeRequest(p.id(), null, a.quantite(), p.prixUnitaire(), null));
+                lignes.add(new LigneCommandeRequest(p.id(), null, a.quantite(), p.prixEffectif(), null));
             }
             // Aucun paiement en ligne ni tarif de livraison inventé : frais à zéro pour cette version.
             var req = new CommandeRequest(r.modeConsommation(), BigDecimal.ZERO, estimation,

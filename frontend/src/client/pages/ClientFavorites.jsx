@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowRight, Heart, RefreshCw } from "lucide-react";
@@ -20,6 +21,8 @@ export default function ClientFavorites() {
   const busy = useSelector(selectPreferencesBusy);
   const dispatch = useDispatch();
   const refresh = () => dispatch(loadClientPreferences({ force: true }));
+  // Les disponibilités et remises peuvent avoir changé depuis la connexion.
+  useEffect(() => { dispatch(loadClientPreferences({ force: true })); }, [dispatch]);
   return (
     <section className={page}>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-3">

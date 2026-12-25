@@ -187,6 +187,7 @@ CREATE TABLE produit (
     categorie_id                BIGINT        NOT NULL,     -- catégorie dynamique
     disponible_manuellement     BOOLEAN       NOT NULL DEFAULT TRUE,
     temps_preparation_estime_min INT          NOT NULL DEFAULT 0,
+    est_special                 BOOLEAN      NOT NULL DEFAULT FALSE, -- plat individuel de la carte spéciale
     image_url                   VARCHAR(500),                 -- chemin /uploads/produits/<fichier>, pas le fichier
     CONSTRAINT ck_produit_prix CHECK (prix_unitaire >= 0),
     CONSTRAINT ck_produit_categorie CHECK (categorie IN
@@ -271,7 +272,7 @@ CREATE TABLE promotion (
     libelle             VARCHAR(120) NOT NULL,
     pourcentage_remise  DOUBLE       NOT NULL,
     debut               DATETIME     NOT NULL,
-    fin                 DATETIME     NOT NULL,
+    fin                 DATETIME     NULL, -- NULL : promotion sans expiration
     active              BOOLEAN      NOT NULL DEFAULT TRUE,
     CONSTRAINT ck_promo_pct CHECK (pourcentage_remise > 0 AND pourcentage_remise <= 100),
     CONSTRAINT ck_promo_dates CHECK (fin >= debut)

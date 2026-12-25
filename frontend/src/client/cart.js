@@ -2,6 +2,10 @@ const LEGACY_CART_KEY = "platelio_client_cart_v1";
 export const MAX_QUANTITY = 99;
 export const MAX_LINES = 50;
 
+// prixUnitaire reste le prix catalogue avant remise.
+export const effectivePrice = (product) => product?.prixEffectif ?? product?.prixUnitaire;
+export const hasDiscount = (product) => Number(product?.remisePourcentage) > 0;
+
 export function toCartItem(product, quantity = 1) {
   if (
     !Number.isSafeInteger(product?.id) ||
@@ -14,6 +18,9 @@ export function toCartItem(product, quantity = 1) {
     !Number.isFinite(Number(product.prixUnitaire)) ||
     Number(product.prixUnitaire) < 0 ||
     Number(product.prixUnitaire) > 99999999.99 ||
+    !Number.isFinite(Number(effectivePrice(product))) ||
+    Number(effectivePrice(product)) < 0 ||
+    Number(effectivePrice(product)) > Number(product.prixUnitaire) ||
     !Number.isInteger(quantity) ||
     quantity < 1 ||
     quantity > MAX_QUANTITY
@@ -23,6 +30,8 @@ export function toCartItem(product, quantity = 1) {
     id: product.id,
     nom: product.nom,
     prixUnitaire: Number(product.prixUnitaire),
+    prixEffectif: Number(effectivePrice(product)),
+    remisePourcentage: Number(product.remisePourcentage || 0),
     imageUrl: typeof product.imageUrl === "string" ? product.imageUrl : null,
     categorieNom:
       typeof product.categorieNom === "string" ? product.categorieNom : "",
@@ -42,7 +51,7 @@ export function removeLegacyCart(storage) {
 export const unitCents = (value) => Math.round(Number(value) * 100);
 export const subtotalCents = (items) =>
   items.reduce(
-    (sum, item) => sum + unitCents(item.prixUnitaire) * item.quantity,
+    (sum, item) => sum + unitCents(effectivePrice(item)) * item.quantity,
     0,
   );
 export const formatPrice = (value) =>

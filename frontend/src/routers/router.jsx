@@ -7,6 +7,8 @@ import { ROLES } from "../tools/roles";
 export const CLIENT_ROUTES = {
   HOME: "/client",
   MENU: "/client/menu",
+  SPECIAL: "/client/menu-special",
+  PROMOTIONS: "/client/promotions",
   PRODUCT: (id) => `/client/menu/${id}`,
   CART: "/client/panier",
   FAVORITES: "/client/favoris",
@@ -43,6 +45,8 @@ export function clientReturnPath(value) {
   const allowed = [
     CLIENT_ROUTES.HOME,
     CLIENT_ROUTES.MENU,
+    CLIENT_ROUTES.SPECIAL,
+    CLIENT_ROUTES.PROMOTIONS,
     CLIENT_ROUTES.CART,
     CLIENT_ROUTES.FAVORITES,
     CLIENT_ROUTES.ORDERS,
@@ -114,7 +118,9 @@ const router = createBrowserRouter([
     errorElement: <ClientErrorPage status={500} standalone />,
     children: [
       { index: true, element: <ClientHome /> },
-      { path: C.MENU, element: <ClientMenu /> },
+      { path: C.MENU, element: <ClientMenu key="menu" /> },
+      { path: C.SPECIAL, element: <ClientMenu key="special" section="special" /> },
+      { path: C.PROMOTIONS, element: <ClientMenu key="promotions" section="promotion" /> },
       { path: C.PRODUCT(":id"), element: <ClientProduct /> },
       { path: C.LOGIN, element: <ClientAuthPage key="client-login" /> },
       {

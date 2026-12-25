@@ -18,7 +18,8 @@ import {
 import { clientCatalogueApi } from "../api/clientApi";
 import useClientResource from "../hooks/useClientResource";
 import { CLIENT_ROUTES as R } from "../../routers/router";
-import { formatPrice, unitCents } from "../cart";
+import { effectivePrice, formatPrice, unitCents } from "../cart";
+import ProductPrice from "../components/ProductPrice";
 import ClientCheckout from "../components/ClientCheckout";
 import QuantityControl from "../components/QuantityControl";
 import { BackToMenu, FoodImage, EmptyState } from "../components/ClientUI";
@@ -89,7 +90,7 @@ export default function ClientCart() {
       const product = statusFor(item.id)?.product;
       return (
         total +
-        unitCents(product?.prixUnitaire ?? item.prixUnitaire) * item.quantity
+        unitCents(effectivePrice(product ?? item)) * item.quantity
       );
     }, 0);
 
@@ -145,7 +146,8 @@ export default function ClientCart() {
             {items.map((item) => {
               const result = statusFor(item.id);
               const unavailable = result?.status === "unavailable";
-              const price = result?.product?.prixUnitaire ?? item.prixUnitaire;
+              const currentProduct = result?.product ?? item;
+              const price = effectivePrice(currentProduct);
               return (
                 <article
                   className={`${panel} grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[90px_minmax(0,1fr)] lg:grid-cols-[90px_minmax(0,1fr)_auto]`}
@@ -165,7 +167,7 @@ export default function ClientCart() {
                       </h2>
                     </Link>
                     <p className="text-sm text-client-muted">
-                      {formatPrice(price)} / unité
+                      <ProductPrice product={currentProduct} className="text-sm" /> / unité
                     </p>
                     {unavailable && (
                       <strong className="text-xs text-client-error">

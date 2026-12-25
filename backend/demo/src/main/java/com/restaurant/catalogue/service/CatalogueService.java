@@ -1,6 +1,8 @@
 package com.restaurant.catalogue.service;
 
 import com.restaurant.catalogue.dao.ProduitRepository;
+import com.restaurant.catalogue.dao.RecetteDao;
+import com.restaurant.catalogue.dao.PromotionProduitDao;
 import com.restaurant.catalogue.dao.PreferenceProduitDao;
 import com.restaurant.catalogue.dto.ProduitPublicDto;
 import com.restaurant.catalogue.dto.StatistiquesEvaluation;
@@ -23,6 +25,8 @@ public class CatalogueService {
     private final JournalService journal;
     private final CategorieService categories;
     private final PreferenceProduitDao preferences;
+    private final RecetteDao recettes;
+    private final PromotionProduitDao promotions;
 
     public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories,
                             PreferenceProduitDao preferences) {
@@ -31,21 +35,33 @@ public class CatalogueService {
         this.journal = journal;
         this.categories = categories;
         this.preferences = preferences;
+        this.recettes = new RecetteDao(db);
+        this.promotions = new PromotionProduitDao(db);
     }
 
     public PageResult<ProduitPublicDto> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
-        var resultat = rechercher(q, categorie, categorieId, true, page, taille);
+        return listerPublic(q, categorie, categorieId, null, null, page, taille);
+    }
+
+    public PageResult<ProduitPublicDto> listerPublic(String q, CategorieProduit categorie, Long categorieId,
+            Boolean special, Boolean promotion, int page, int taille) {
+        var resultat = rechercher(q, categorie, categorieId, true, special, promotion, page, taille);
         return new PageResult<>(enrichir(resultat.elements()), resultat.page(),
                 resultat.taille(), resultat.total());
     }
 
     public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie,
                                                     Long categorieId, Boolean disponible, int page, int taille) {
-        return rechercher(q, categorie, categorieId, disponible, page, taille);
+        return listerAdministration(q, categorie, categorieId, disponible, null, null, page, taille);
+    }
+
+    public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie, Long categorieId,
+            Boolean disponible, Boolean special, Boolean promotion, int page, int taille) {
+        return rechercher(q, categorie, categorieId, disponible, special, promotion, page, taille);
     }
 
     private PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                           Long categorieId, Boolean disponible, int page, int taille) {
+                                           Long categorieId, Boolean disponible, Boolean special, Boolean promotion, int page, int taille) {
         if (categorieId != null && categorieId <= 0)
             throw new ValidationException("Identifiant catégorie invalide");
         if (page < 1 || page > 100000)
@@ -56,7 +72,7 @@ public class CatalogueService {
         if (texte != null && texte.length() > 120)
             throw new ValidationException("Recherche : 120 caractères maximum");
 
-        return produits.rechercher(texte, categorie, categorieId, disponible, page, taille);
+        return produits.rechercher(texte, categorie, categorieId, disponible, special, promotion, page, taille);
     }
 
     public ProduitPublicDto getPublic(long id) {
@@ -86,6 +102,8 @@ public class CatalogueService {
             Produit produit = request.versProduit(0, categories.resoudre(request.categorieId(), request.categorie()));
             PolitiqueImageProduit.verifierCreation(produit.imageUrl());
             long id = produits.creer(produit);
+            recettes.remplacer(id, request.recette());
+            promotions.modifier(id, request.remisePourcentage());
             journal.enregistrer(auteurId, "PRODUIT_CREE", "Produit " + id + " — " + produit.nom());
             return getAdministration(id);
         });
@@ -100,13 +118,19 @@ public class CatalogueService {
                     ? Long.valueOf(avant.categorieId()) : request.categorieId();
             Produit produit = request.versProduit(id, categories.resoudre(cible, request.categorie()));
             produit = produit.avecImage(PolitiqueImageProduit.imagePourModification(avant.imageUrl(), produit.imageUrl()));
-            if (!avant.equals(produit)) {
-                produits.modifier(produit);
+            produit = produit.avecCatalogue(request.estSpecial() == null ? avant.estSpecial() : request.estSpecial(),
+                    avant.remisePourcentage(), avant.remiseConfiguree(), avant.recette());
+            if (!avant.equals(produit)) produits.modifier(produit);
+            recettes.remplacer(id, request.recette());
+            if (request.remisePourcentage() != null && request.remisePourcentage().compareTo(avant.remiseConfiguree()) != 0)
+                promotions.modifier(id, request.remisePourcentage());
+            Produit apres = getAdministration(id);
+            if (!avant.equals(apres))
                 journal.enregistrer(auteurId, "PRODUIT_MODIFIE",
-                        "Produit " + id + " — " + produit.nom()
-                                + " | Prix : " + avant.prixUnitaire() + " -> " + produit.prixUnitaire());
-            }
-            return getAdministration(id);
+                        "Produit " + id + " — " + apres.nom()
+                                + " | Prix : " + avant.prixEffectif() + " -> " + apres.prixEffectif()
+                                + " | Remise : " + apres.remisePourcentage() + "% | Spécial : " + apres.estSpecial());
+            return apres;
         });
     }
 
@@ -133,7 +157,7 @@ public class CatalogueService {
                 .orElseThrow(() -> new ValidationException("Produit introuvable : " + id));
         if (!p.disponible())
             throw new BusinessException("Produit indisponible : " + id);
-        if (prixAttendu == null || p.prixUnitaire().compareTo(prixAttendu) != 0)
+        if (prixAttendu == null || p.prixEffectif().compareTo(prixAttendu) != 0)
             throw new BusinessException("Prix du produit modifié : " + id);
         return p;
     }

@@ -8,6 +8,8 @@ import {
   House,
   Utensils,
   Heart,
+  Sparkles,
+  BadgePercent,
   ClipboardList,
   ChevronRight,
 } from "lucide-react";
@@ -83,6 +85,10 @@ export default function ClientHeader() {
           <NavLink to={R.MENU} className={navClass}>
             Notre menu
           </NavLink>
+          <NavLink to={R.SPECIAL} className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}>
+            Spécial
+          </NavLink>
+          <NavLink to={R.PROMOTIONS} className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}>Promotions</NavLink>
           {profile && <NavLink to={R.ORDERS} className={navClass}>Commandes</NavLink>}
         </nav>
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
@@ -167,6 +173,12 @@ export default function ClientHeader() {
             <NavLink to={R.MENU} className={drawerClass} onClick={closeMenu}>
               <Utensils size={21} /> Notre menu{" "}
               <ChevronRight className="ml-auto" size={17} />
+            </NavLink>
+            <NavLink to={R.SPECIAL} className={drawerClass} onClick={closeMenu}>
+              <Sparkles size={21}/> Menu spécial <ChevronRight className="ml-auto" size={17}/>
+            </NavLink>
+            <NavLink to={R.PROMOTIONS} className={drawerClass} onClick={closeMenu}>
+              <BadgePercent size={21}/> Promotions <ChevronRight className="ml-auto" size={17}/>
             </NavLink>
             <NavLink
               to={R.FAVORITES}
