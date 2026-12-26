@@ -1,0 +1,20 @@
+{
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "markdown",
+    "removeComments": false
+  },
+  "ignore": {
+    "customPatterns": [
+      "target/**",
+      "build/**",
+      ".git/**",
+      ".idea/**",
+      ".vscode/**",
+      "*.class",
+      "*.jar",
+      ".env",
+      "logs/**"
+    ]
+  }
+}
