@@ -1,3 +1,4 @@
+import DataExplorer from "../../shared/DataExplorer";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, CheckCircle2, Clock, LayoutGrid, Plus, RefreshCw, UserCheck, UserX, Users, XCircle } from "lucide-react";
@@ -128,7 +129,7 @@ export default function Reservations() {
         {state.loading ? <Loading /> : state.error ? <div className="p-5"><ErrorNotice message={state.error} retry={refresh} /></div> : <>
           {!rows.length
             ? <Empty icon={CalendarDays} title="Aucune réservation" description="Aucune réservation pour ces filtres. Créez-en une ou changez la date." />
-            : <div className="overflow-x-auto">
+            : <DataExplorer rows={rows} key={date+statut} placeholder="Client, table, date, statut, notes…" searchValue={r=>[name(r.clientId),r.dateHeure,formatDateTime(r.dateHeure),r.nombrePersonnes,r.tableId? "Table "+(tableNumber[r.tableId]??r.tableId):"À attribuer",RESERVATION_STATUS[r.statut]?.label,r.notes]} columns={[{label:"Date et heure de réservation",value:r=>formatDateTime(r.dateHeure)},{label:"Client",value:r=>name(r.clientId)},{label:"Nombre de couverts",key:"nombrePersonnes"},{label:"Table",value:r=>tableNumber[r.tableId]??r.tableId},{label:"Statut",value:r=>RESERVATION_STATUS[r.statut]?.label},{label:"Notes",key:"notes"}]} exportName="reservations">{visible => <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] border-collapse text-left">
                   <thead className="bg-platelio-subtle"><tr>
                     <th scope="col" className={tableHead}>Arrivée</th>
@@ -139,7 +140,7 @@ export default function Reservations() {
                     <th scope="col" className={`${tableHead} text-right`}>Actions</th>
                   </tr></thead>
                   <tbody className="divide-y divide-platelio-border">
-                    {rows.map((r) => <tr key={r.id} className="hover:bg-platelio-background/70">
+                    {visible.map((r) => <tr key={r.id} className="hover:bg-platelio-background/70">
                       <td className={tableCell}><p className="font-semibold">{formatTime(r.dateHeure)}</p>{!date && <p className="mt-0.5 text-xs text-platelio-muted">{formatDateTime(r.dateHeure)}</p>}</td>
                       <td className={tableCell}><p className="font-semibold">{name(r.clientId)}</p>{r.notes && <p className="mt-0.5 max-w-[240px] truncate text-xs text-platelio-muted" title={r.notes}>{r.notes}</p>}</td>
                       <td className={tableCell}>{r.nombrePersonnes}</td>
@@ -156,7 +157,7 @@ export default function Reservations() {
                     </tr>)}
                   </tbody>
                 </table>
-              </div>}
+              </div>}</DataExplorer>}
           <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} réservation(s)</div>
         </>}
       </Panel>

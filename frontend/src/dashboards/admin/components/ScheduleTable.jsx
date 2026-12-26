@@ -1,3 +1,4 @@
+import DataExplorer from "../../shared/DataExplorer";
 import { CalendarDays, Pencil, Trash2 } from "lucide-react";
 import { formatDate, formatTime } from "../utils";
 import { tableCell, tableHead } from "../styles";
@@ -19,7 +20,7 @@ export default function ScheduleTable({
     );
   const editable = Boolean(onEdit || onDelete);
   return (
-    <div className="overflow-x-auto">
+    <DataExplorer rows={assignments} placeholder="Employé, date, horaire, poste…" searchValue={a=>[names[a.employeId],a.date,formatDate(a.date),formatTime(a.heureDebut),formatTime(a.heureFin),a.poste]} columns={[{label:"Employé",value:a=>names[a.employeId]??a.employeId},{label:"Date",key:"date"},{label:"Heure de début",key:"heureDebut"},{label:"Heure de fin",key:"heureFin"},{label:"Poste",key:"poste"}]} exportName="planning">{visible => <div className="overflow-x-auto">
       <table className="w-full min-w-[570px] border-collapse text-left">
         <thead className="bg-platelio-subtle">
           <tr>
@@ -43,7 +44,7 @@ export default function ScheduleTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-platelio-border">
-          {assignments.map((item) => (
+          {visible.map((item) => (
             <tr key={item.id} className="hover:bg-platelio-background/70">
               <td className={`${tableCell} font-semibold`}>
                 {names[item.employeId] || `Employé #${item.employeId}`}
@@ -91,6 +92,6 @@ export default function ScheduleTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </div>}</DataExplorer>
   );
 }

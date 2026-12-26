@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { createPlanning, updatePlanning } from "../api/adminApi";
-import { employeeName, errorMessage, localDate } from "../utils";
+import { employeeName, errorMessage, localDate, roleLabel } from "../utils";
 import { inputStyle, primaryButton, secondaryButton } from "../styles";
 import { ErrorNotice, Field, Modal } from "./AdminUI";
 
@@ -83,7 +83,7 @@ export default function PlanningForm({
             )}
             {active.map((employee) => (
               <option key={employee.id} value={employee.id}>
-                {employeeName(employee)} — {employee.matricule}
+                {employeeName(employee)} — {roleLabel(employee.role)}
               </option>
             ))}
           </select>

@@ -1,6 +1,8 @@
 package com.restaurant.stock.service;
 
 import com.restaurant.core.Database;
+import com.restaurant.core.exception.ValidationException;
+import com.restaurant.personnel.service.JournalService;
 import com.restaurant.core.exception.BusinessException;
 import com.restaurant.core.exception.NotFoundException;
 import com.restaurant.stock.dao.IngredientRepository;
@@ -26,10 +28,11 @@ public class StockService {
     private final MouvementRepository mouvements;
     private final BesoinsIngredients besoins;
     private final Database db;
+    private final JournalService journal;
 
     public StockService(IngredientRepository ingredients, LotRepository lots, MouvementRepository mouvements,
-                        BesoinsIngredients besoins, Database db) {
-        this.ingredients = ingredients; this.lots = lots; this.mouvements = mouvements; this.besoins = besoins; this.db = db;
+                        BesoinsIngredients besoins, Database db, JournalService journal) {
+        this.ingredients = ingredients; this.lots = lots; this.mouvements = mouvements; this.besoins = besoins; this.db = db; this.journal = journal;
     }
     public Ingredient getIngredient(long id) { return ingredients.findById(id).orElseThrow(() -> new NotFoundException("Ingrédient introuvable")); }
     public List<Ingredient> listerIngredients() { return ingredients.findAll(); }
@@ -50,7 +53,11 @@ public class StockService {
                 .allMatch(e -> getIngredient(e.getKey()).quantiteDisponible().compareTo(e.getValue()) >= 0);
     }
 
-    /** Appelé à la confirmation d'une commande. Une rupture annule la transaction. */
+    /** Appelé au démarrage de la préparation d’une ligne. Une rupture annule la transaction. */
+    public void consommerPourLigne(long ligneId, long commandeId, long employeId) {
+        db.runInTransaction(() -> besoins.besoinsPourLigne(ligneId).forEach((ingredientId, quantite) ->
+            prelever(ingredientId, quantite, false, TypeMouvementStock.SORTIE_CONSOMMATION, "Ligne " + ligneId, employeId, commandeId, ligneId, null)));
+    }
     public void consommerPourCommande(long commandeId) {
         db.runInTransaction(() -> besoins.besoinsPourCommande(commandeId).forEach((ingredientId, quantite) ->
                 prelever(ingredientId, quantite, false, TypeMouvementStock.SORTIE_CONSOMMATION, "Commande " + commandeId, null, commandeId)));
@@ -66,19 +73,46 @@ public class StockService {
         });
     }
     public Ingredient declarerPerte(PerteRequest r, long employeId) {
+        r.validate();
         return db.inTransaction(() -> {
             getIngredient(r.ingredientId());
-            if (r.lotId() == null) {
-                prelever(r.ingredientId(), r.quantite(), true, null, r.motif(), employeId, null);
-            } else {
-                LotIngredient lot = lots.lockById(r.lotId()).filter(l -> l.ingredientId() == r.ingredientId())
-                        .orElseThrow(() -> new NotFoundException("Lot introuvable pour cet ingrédient"));
-                if (lot.quantiteRestante().compareTo(r.quantite()) < 0) throw new BusinessException("Quantité supérieure au reste du lot");
-                lots.changerQuantite(lot.id(), lot.quantiteRestante().subtract(r.quantite()));
-                mouvements.creer(new MouvementStock(0, lot.ingredientId(), lot.id(), typePerte(lot), r.quantite().negate(),
-                        r.motif(), LocalDateTime.now(), employeId, null, null));
-            }
+            if ("PEREMPTION".equals(r.categorieOuAutre()))
+                throw new ValidationException("Utilisez le retrait de lot périmé, réservé au responsable");
+            LotIngredient lot = lots.lockById(r.lotId()).filter(l -> l.ingredientId() == r.ingredientId())
+                    .orElseThrow(() -> new NotFoundException("Lot introuvable pour cet ingrédient"));
+            if (lot.estPerime(LocalDate.now()))
+                throw new BusinessException("Lot périmé : le responsable doit confirmer son retrait");
+            if (r.quantiteAttendue() != null && lot.quantiteRestante().compareTo(r.quantiteAttendue()) != 0)
+                throw new BusinessException("La quantité du lot a changé. Actualisez avant de confirmer");
+            if (lot.quantiteRestante().compareTo(r.quantite()) < 0)
+                throw new BusinessException("Quantité supérieure au reste du lot");
+            lots.changerQuantite(lot.id(), lot.quantiteRestante().subtract(r.quantite()));
+            mouvements.creer(new MouvementStock(0, lot.ingredientId(), lot.id(), TypeMouvementStock.SORTIE_PERTE,
+                    r.quantite().negate(), r.motif().trim(), LocalDateTime.now(), employeId, null, null),
+                    null, r.categorieOuAutre());
+            journal.enregistrer(employeId, "STOCK_PERTE", "Ingrédient #" + r.ingredientId() + ", lot " + r.lotId()
+                    + ", quantité " + r.quantite() + ", catégorie " + r.categorieOuAutre());
             return getIngredient(r.ingredientId());
+        });
+    }
+
+    /** Le responsable a physiquement retiré la totalité de ce lot. Aucun second débit en cas de répétition. */
+    public Ingredient retirerPerime(long lotId, BigDecimal quantiteAttendue, long employeId) {
+        if (quantiteAttendue == null || quantiteAttendue.signum() <= 0)
+            throw new ValidationException("Quantité du lot obligatoire");
+        return db.inTransaction(() -> {
+            LotIngredient lot = lots.lockById(lotId).orElseThrow(() -> new NotFoundException("Lot introuvable"));
+            if (!lot.estPerime(LocalDate.now())) throw new BusinessException("Ce lot n’est pas périmé");
+            if (lot.quantiteRestante().signum() == 0) throw new BusinessException("Lot déjà retiré ou épuisé");
+            if (lot.quantiteRestante().compareTo(quantiteAttendue) != 0)
+                throw new BusinessException("La quantité du lot a changé. Actualisez avant de confirmer");
+            lots.changerQuantite(lotId, BigDecimal.ZERO);
+            long mouvementId = mouvements.creer(new MouvementStock(0, lot.ingredientId(), lotId,
+                    TypeMouvementStock.SORTIE_PEREMPTION, lot.quantiteRestante().negate(), "Retrait physique du lot périmé",
+                    LocalDateTime.now(), employeId, null, null), null, "PEREMPTION");
+            journal.enregistrer(employeId, "STOCK_RETRAIT_PEREMPTION", "Lot " + lot.numeroLot()
+                    + " (#" + lotId + "), quantité " + lot.quantiteRestante() + ", mouvement #" + mouvementId);
+            return getIngredient(lot.ingredientId());
         });
     }
     /** Inventaire : aligne le stock utilisable sur la quantité réellement comptée. */
@@ -88,12 +122,13 @@ public class StockService {
             if (ecart.signum() > 0) {
                 LotIngredient lot = creerLot(new NouveauLot(r.ingredientId(),
                         "AJUST-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")), ecart,
-                        LocalDate.now(), null, null, BigDecimal.ZERO, null));
+                        LocalDate.now(), null, null, null, null));
                 mouvements.creer(new MouvementStock(0, r.ingredientId(), lot.id(), TypeMouvementStock.AJUSTEMENT, ecart,
                         r.motif(), LocalDateTime.now(), employeId, null, null));
             } else if (ecart.signum() < 0) {
-                prelever(r.ingredientId(), ecart.negate(), false, TypeMouvementStock.AJUSTEMENT, r.motif(), employeId, null);
+                prelever(r.ingredientId(), ecart.negate(), false, TypeMouvementStock.AJUSTEMENT, r.motif(), employeId, null, null, "ECART_INVENTAIRE");
             }
+            journal.enregistrer(employeId, "STOCK_AJUSTEMENT", "Ingrédient #" + r.ingredientId() + ", écart " + ecart);
             return getIngredient(r.ingredientId());
         });
     }
@@ -116,13 +151,17 @@ public class StockService {
     /** Prélève par lot, péremption la plus proche d'abord. type null : perte ou péremption selon le lot. */
     private void prelever(long ingredientId, BigDecimal quantite, boolean inclurePerimes, TypeMouvementStock type,
                           String motif, Long employeId, Long commandeId) {
+        prelever(ingredientId, quantite, inclurePerimes, type, motif, employeId, commandeId, null, null);
+    }
+    private void prelever(long ingredientId, BigDecimal quantite, boolean inclurePerimes, TypeMouvementStock type,
+                          String motif, Long employeId, Long commandeId, Long ligneId, String categorie) {
         BigDecimal reste = quantite;
         for (LotIngredient lot : lots.consommables(ingredientId, inclurePerimes)) {
             if (reste.signum() == 0) break;
             BigDecimal pris = lot.quantiteRestante().min(reste);
             lots.changerQuantite(lot.id(), lot.quantiteRestante().subtract(pris));
             mouvements.creer(new MouvementStock(0, ingredientId, lot.id(), type != null ? type : typePerte(lot), pris.negate(),
-                    motif, LocalDateTime.now(), employeId, commandeId, null));
+                    motif, LocalDateTime.now(), employeId, commandeId, null), ligneId, categorie);
             reste = reste.subtract(pris);
         }
         if (reste.signum() > 0) throw new BusinessException("Stock insuffisant : " + getIngredient(ingredientId).designation());

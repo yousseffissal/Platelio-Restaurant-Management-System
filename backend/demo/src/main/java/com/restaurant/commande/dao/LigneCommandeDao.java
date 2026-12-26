@@ -30,7 +30,7 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
     }
 
     public long creer(long commandeId, LigneCommandeRequest l) {
-        return insert(
+        long id = insert(
                 """
                 INSERT INTO ligne_commande (
                     commande_id,
@@ -51,6 +51,20 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
                 l.instructionsParticulieres(),
                 StatutPreparation.EN_ATTENTE.name()
         );
+        var exclus = new java.util.HashSet<Long>(l.ingredientsExclus() == null ? List.of() : l.ingredientsExclus());
+        var noms = new java.util.ArrayList<String>();
+        for (var ingredient : new com.restaurant.catalogue.dao.RecetteDao(db).lire(List.of(l.produitId())).getOrDefault(l.produitId(), List.of())) {
+            boolean choisi = !exclus.remove(ingredient.ingredientId());
+            if (!choisi) noms.add(ingredient.designation());
+            update("INSERT INTO ligne_commande_ingredient(ligne_commande_id, ingredient_id, quantite, selectionne) VALUES (?,?,?,?)", id, ingredient.ingredientId(), ingredient.quantite().multiply(java.math.BigDecimal.valueOf(l.quantite())), choisi);
+        }
+        if (!exclus.isEmpty()) throw new com.restaurant.core.exception.ValidationException("Ingredient hors recette");
+        if (!noms.isEmpty()) {
+            String texte = (l.instructionsParticulieres() == null ? "" : l.instructionsParticulieres() + " | ") + "Sans : " + String.join(", ", noms);
+            if (texte.length() > 255) throw new com.restaurant.core.exception.ValidationException("Instructions trop longues");
+            update("UPDATE ligne_commande SET instructions_particulieres = ? WHERE id = ?", texte, id);
+        }
+        return id;
     }
 
     // Le suivi global et celui des lignes avancent dans la même transaction.

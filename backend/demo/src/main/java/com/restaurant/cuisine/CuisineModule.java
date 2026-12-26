@@ -21,18 +21,18 @@ public class CuisineModule implements Module {
                 new PosteCuisineDao(db),
                 new IncidentCuisineDao(db)
         ));
-        // createServices
+
 ctx.register(PreparationService.class,
         new PreparationService(new LigneCuisineDao(ctx.database()), ctx.database(), ctx.eventBus()));
 
-// registerRoutes
-PreparationService prep = ctx.get(PreparationService.class);
-new PreparationHandler(ctx.router(), prep);
-ctx.eventBus().subscribeSafe(CommandeConfirmeeEvent.class, new CuisineListener(prep)::onCommandeConfirmee);
+
     }
 
     @Override
     public void registerRoutes(AppContext ctx) {
+        PreparationService prep = ctx.get(PreparationService.class);
+        new PreparationHandler(ctx.router(), prep);
+        ctx.eventBus().subscribe(CommandeConfirmeeEvent.class, new CuisineListener(prep)::onCommandeConfirmee);
         new CuisineHandler(ctx.router(), ctx.get(CuisineService.class));
     }
 }

@@ -15,11 +15,12 @@ export function dateOrder(value) {
 export function operations(order, role) {
   if (!order) return [];
   const { statut: s, modeConsommation: mode } = order;
+  // La clôture financière passe exclusivement par le module caisse.
+  if (["SERVIE", "LIVREE"].includes(s)) return [];
   if (role === "CAISSIER") {
     if (s === "EN_ATTENTE" && mode !== "SUR_PLACE") return ["CONFIRMEE", "ANNULEE"];
     if (["CONFIRMEE", "EN_PREPARATION", "PRETE"].includes(s) && mode !== "SUR_PLACE")
       return [...(s === "PRETE" && mode === "A_EMPORTER" ? ["SERVIE"] : []), "ANNULEE"];
-    if (["SERVIE", "LIVREE"].includes(s)) return ["TERMINEE"];
   }
   if (role === "SERVEUR" && mode === "SUR_PLACE") {
     if (s === "EN_ATTENTE") return ["CONFIRMEE", "ANNULEE"];
@@ -42,6 +43,6 @@ export function deliveryOperations(order) {
 }
 export const actions = {
   CONFIRMEE: "Confirmer", ANNULEE: "Annuler", EN_PREPARATION: "Commencer la préparation",
-  PRETE: "Marquer prête", SERVIE: "Remettre au client", TERMINEE: "Clôturer",
+  PRETE: "Marquer prête", SERVIE: "Remettre au client", TERMINEE: "Clôturer la commande",
   RECUPEREE: "Récupérer la commande", EN_ROUTE: "Partir en livraison", LIVREE: "Confirmer la livraison", ECHOUEE: "Signaler un échec",
 };

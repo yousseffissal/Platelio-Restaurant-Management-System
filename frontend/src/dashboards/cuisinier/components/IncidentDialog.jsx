@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createIncident, setProductAvailability } from "../api/cuisineApi";
+import { createIncident } from "../api/cuisineApi";
 import { INCIDENT_TYPES } from "../cuisineUtils";
 import { CuisineModal } from "./CuisineUI";
 import { ErrorNotice, Field, errorMessage, inputStyle, primaryButton, secondaryButton } from "./shared";
@@ -16,7 +16,7 @@ const HINTS = {
 export default function IncidentDialog({ ligne, initialType = "RETARD", onClose, onSaved }) {
   const [type, setType] = useState(initialType);
   const [description, setDescription] = useState("");
-  const [masquer, setMasquer] = useState(false);
+  const [commandeId, setCommandeId] = useState(ligne?.commandeId ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,29 +24,22 @@ export default function IncidentDialog({ ligne, initialType = "RETARD", onClose,
     e.preventDefault();
     if (busy) return;
     if (!description.trim()) { setError("Ajoutez une description."); return; }
+    if (!Number.isSafeInteger(Number(commandeId)) || Number(commandeId) <= 0) { setError("Indiquez une commande valide."); return; }
     setBusy(true);
     setError("");
     try {
-      await createIncident({ type, description: description.trim(), commandeId: ligne?.commandeId ?? null, ligneId: ligne?.id ?? null });
+      await createIncident({ type, description: description.trim(), commandeId: Number(commandeId) });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
       return;
     }
-    let message = "L'incident a été signalé.";
-    if (masquer && ligne?.produitId) {
-      try {
-        await setProductAvailability(ligne.produitId, false);
-        message = `Incident signalé. « ${ligne.produit} » est désormais indisponible à la vente.`;
-      } catch (err) {
-        message = `Incident signalé, mais « ${ligne.produit} » n'a pas pu être rendu indisponible : ${errorMessage(err)}`;
-      }
-    }
+    const message = "L’incident a été signalé.";
     onSaved(message);
   }
 
   return (
-    <CuisineModal title={ligne ? `Signaler un incident · ${ligne.produit}` : "Signaler un incident"} onClose={onClose}>
+    <CuisineModal title={ligne ? `Signaler un incident · ${ligne.produit}` : "Signaler un incident"} onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4">
         <ErrorNotice message={error} />
         <Field label="Type d'incident">
@@ -54,17 +47,12 @@ export default function IncidentDialog({ ligne, initialType = "RETARD", onClose,
             {Object.entries(INCIDENT_TYPES).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
           </select>
         </Field>
+        {!ligne && <Field label="Identifiant de commande"><input type="number" min="1" required className={inputStyle} value={commandeId} onChange={(e) => setCommandeId(e.target.value)} /></Field>}
         <Field label="Description">
           <textarea className={inputStyle} rows={3} maxLength={500} required placeholder={HINTS[type]} value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
-        {type === "INGREDIENT_MANQUANT" && ligne?.produitId && (
-          <label className="flex items-start gap-2.5 rounded-xl border border-[#ecdeda] bg-platelio-background/60 p-3 text-sm">
-            <input type="checkbox" className="mt-0.5" checked={masquer} onChange={(e) => setMasquer(e.target.checked)} />
-            <span>Rendre « <b>{ligne.produit}</b> » indisponible à la vente jusqu'au réapprovisionnement.</span>
-          </label>
-        )}
         <div className="flex justify-end gap-2 pt-2">
-          <button type="button" className={secondaryButton} onClick={onClose}>Annuler</button>
+          <button type="button" className={secondaryButton} onClick={onClose} disabled={busy}>Annuler</button>
           <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Envoi…" : "Signaler"}</button>
         </div>
       </form>

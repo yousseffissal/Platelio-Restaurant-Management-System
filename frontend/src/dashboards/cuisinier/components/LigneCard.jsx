@@ -1,11 +1,11 @@
-import { AlertTriangle, Check, Clock, Flag, Play, StickyNote } from "lucide-react";
+import { AlertTriangle, Check, Clock, Flag, Play, StickyNote, Package } from "lucide-react";
 import useNow from "../hooks/useNow";
 import { LINE_STATUS, MODE_LABEL, formatDuration, isLate } from "../cuisineUtils";
 import { StatusPill } from "./CuisineUI";
 import { primaryButton, secondaryButton } from "./shared";
 
 /** Un plat à préparer : son avancement, son minuteur et ses actions. */
-export default function LigneCard({ ligne, busy, onStart, onFinish, onReport }) {
+export default function LigneCard({ ligne, busy, onStart, onFinish, onReport, onLots }) {
   const now = useNow(1000);
   const late = isLate(ligne, now);
   const done = ligne.statut === "PRETE";
@@ -17,11 +17,11 @@ export default function LigneCard({ ligne, busy, onStart, onFinish, onReport }) 
   const small = `${secondaryButton} px-3 text-xs`;
 
   return (
-    <article className={`rounded-2xl border p-4 ${late ? "border-red-300 bg-red-50/60" : "border-[#ecdeda] bg-white"} ${done ? "opacity-70" : ""}`}>
-      <div className="flex items-start justify-between gap-3">
+    <article className={`min-w-0 rounded-2xl border p-4 shadow-sm ${late ? "border-red-300 bg-red-50/60" : "border-platelio-panel bg-white"} ${done ? "opacity-70" : ""}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-base font-bold">{ligne.quantite}× {ligne.produit}</p>
-          <p className="mt-0.5 text-xs text-[#78646d]">
+          <p className="break-words text-base font-bold">{ligne.quantite}× {ligne.produit}</p>
+          <p className="mt-0.5 text-xs text-platelio-muted">
             Commande {ligne.commandeNumero}
             {ligne.table != null && ` · Table ${ligne.table}`}
             {ligne.mode && ` · ${MODE_LABEL[ligne.mode] ?? ligne.mode}`}
@@ -38,12 +38,13 @@ export default function LigneCard({ ligne, busy, onStart, onFinish, onReport }) 
       </p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        {chrono && <span className="flex items-center gap-1.5 font-semibold tabular-nums text-[#78646d]"><Clock size={15} /> {chrono}</span>}
+        {chrono && <span className="flex items-center gap-1.5 font-semibold tabular-nums text-platelio-muted"><Clock size={15} /> {chrono}</span>}
         {late && <span className="flex items-center gap-1.5 font-semibold text-red-700"><AlertTriangle size={15} /> En retard (estimé {ligne.tempsEstimeMin} min)</span>}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {ligne.statut === "EN_ATTENTE" && <button type="button" className={`${primaryButton} px-4 text-sm`} disabled={busy} onClick={() => onStart(ligne)}><Play size={16} /> Démarrer</button>}
+        {(preparing||done) && <button type="button" className={small} onClick={()=>onLots(ligne)}><Package size={15}/> Lots prélevés</button>}
         {preparing && <button type="button" className={`${primaryButton} px-4 text-sm`} disabled={busy} onClick={() => onFinish(ligne)}><Check size={16} /> Prête</button>}
         {!done && <button type="button" className={small} onClick={() => onReport(ligne, "RETARD")}><Flag size={15} /> Retard</button>}
         {!done && <button type="button" className={`${small} text-platelio-primary`} onClick={() => onReport(ligne, "INGREDIENT_MANQUANT")}><AlertTriangle size={15} /> Rupture</button>}

@@ -13,7 +13,7 @@ import {
   Tags,
   ShoppingBag,
   Truck,
-  BarChart3,
+  BarChart3, Package, AlertTriangle, Archive, Wallet, Boxes, ArrowLeftRight, ClipboardCheck, TrendingDown, Receipt, ChartNoAxesCombined,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -35,6 +35,7 @@ export const adminNavigation = [
     label: "Restaurant",
     items: [
       { to: A.ORDERS, label: "Commandes", icon: ShoppingBag },
+      { to: A.ARCHIVES, label: "Archives des commandes", icon: Archive },
       { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
       { to: A.CATEGORIES, label: "Catégories", icon: Tags },
       { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },
@@ -44,7 +45,22 @@ export const adminNavigation = [
   {
     label: "Approvisionnement",
     items: [
+      { to: A.STOCK, label: "Stock · Inventaire", icon: Package, end: true },
+      { to: A.STOCK_LOTS, label: "Lots", icon: Boxes, parent: A.STOCK, end: true },
+      { to: A.STOCK_MOVEMENTS, label: "Mouvements", icon: ArrowLeftRight, parent: A.STOCK, end: true },
+      { to: A.STOCK_CONTROL, label: "Contrôle quotidien", icon: ClipboardCheck, parent: A.STOCK, end: true },
+      { to: A.STOCK_ALERTS, label: "Alertes et péremptions", icon: AlertTriangle, parent: A.STOCK, end: true },
+      { to: A.STOCK_LOSSES, label: "Pertes de stock", icon: TrendingDown, parent: A.STOCK, end: true },
+      { to: A.INCIDENTS, label: "Incidents", icon: AlertTriangle },
       { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
+    ],
+  },
+  {
+    label: "Gestion financière",
+    items: [
+      { to: A.CAISSE, label: "Caisse et recettes", icon: Wallet },
+      { to: A.CHARGES, label: "Dépenses et charges", icon: Receipt },
+      { to: A.RENTABILITY, label: "Rentabilité", icon: ChartNoAxesCombined },
     ],
   },
   {

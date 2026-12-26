@@ -1,3 +1,5 @@
+import DataExplorer from "../../shared/DataExplorer";
+import { matchesSearch } from "../../shared/dataTools";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, CheckCircle2, LayoutGrid, MapPin, Plus, RefreshCw, Search, Users, Wrench } from "lucide-react";
@@ -19,8 +21,7 @@ export default function Tables() {
   const [mutationError, setMutationError] = useState("");
   const [success, setSuccess] = useState("");
   const rows = useMemo(() => (data ?? []).filter((table) => {
-    const q = search.trim().toLocaleLowerCase("fr");
-    return (!q || String(table.numero).includes(q) || (table.localisation ?? "").toLocaleLowerCase("fr").includes(q)) &&
+    return matchesSearch([table.numero,table.localisation,table.capacite,table.statut,TABLE_STATUS[table.statut]?.label],search) &&
       (!statut || table.statut === statut);
   }), [data, search, statut]);
   const count = (value) => data?.filter((table) => table.statut === value).length ?? 0;
@@ -69,7 +70,7 @@ export default function Tables() {
           <Field label="Recherche">
             <div className="relative">
               <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light" />
-              <input className={`${inputStyle} pl-9`} placeholder="Numéro ou emplacement…" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={50} />
+              <input className={`${inputStyle} pl-9`} type="search" aria-label="Rechercher une table" placeholder="Numéro, emplacement, capacité…" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={50} />
             </div>
           </Field>
           <Field label="Statut">
@@ -83,8 +84,8 @@ export default function Tables() {
         {loading ? <Loading /> : error ? <div className="p-5"><ErrorNotice message={error} retry={refresh} /></div> : data && <>
           {!rows.length
             ? <Empty icon={LayoutGrid} title="Aucune table trouvée" description="Modifiez vos filtres ou créez une table." />
-            : <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4">
-                {rows.map((table) => <article key={table.id} className="rounded-2xl border border-platelio-panel bg-white p-4 shadow-sm">
+            : <DataExplorer rows={rows} key={search+statut} hideSearch defaultSize={12}>{visible => <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4">
+                {visible.map((table) => <article key={table.id} className="rounded-2xl border border-platelio-panel bg-white p-4 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 text-lg font-bold text-platelio-dark"><span className={`grid h-10 w-10 place-items-center rounded-xl ${TABLE_STATUS[table.statut]?.tone ?? "bg-platelio-subtle"}`}><LayoutGrid size={19} /></span> Table {table.numero}</h3>
                     <StatusPill status={table.statut} map={TABLE_STATUS} />
@@ -98,7 +99,7 @@ export default function Tables() {
                     {Object.entries(TABLE_STATUS).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
                   </select>
                 </article>)}
-              </div>}
+              </div>}</DataExplorer>}
           <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} sur {data.length} table(s)</div>
         </>}
       </Panel>

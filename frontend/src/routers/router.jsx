@@ -2,10 +2,9 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
-import { ADMIN_ROUTES } from "./routePaths";
+import { ADMIN_ROUTES, STAFF_ROUTES, SUPPLIER_RESPONSE_ROUTE } from "./routePaths";
 export { ADMIN_ROUTES };
-import FilePreparation from "../dashboards/cuisinier/pages/FilePreparation";
-import Incidents from "../dashboards/cuisinier/pages/Incidents";
+
 // Toutes les URL de l'interface sont définies ici.
 export const CLIENT_ROUTES = {
   HOME: "/client",
@@ -22,27 +21,12 @@ export const CLIENT_ROUTES = {
 };
 export const STAFF_LOGIN = "/";
 export const DASHBOARDS = {
-  [ROLES.ADMIN]: "/admin",
-  [ROLES.SERVEUR]: "/employee/serveur",
-  [ROLES.CUISINIER]: "/employee/cuisinier",
-  [ROLES.CAISSIER]: "/employee/caissier",
-  [ROLES.LIVREUR]: "/employee/livreur",
+  [ROLES.ADMIN]: ADMIN_ROUTES.HOME,
+  [ROLES.SERVEUR]: STAFF_ROUTES.SERVEUR.HOME,
+  [ROLES.CUISINIER]: STAFF_ROUTES.CUISINIER.HOME,
+  [ROLES.CAISSIER]: STAFF_ROUTES.CAISSIER.HOME,
+  [ROLES.LIVREUR]: STAFF_ROUTES.LIVREUR.HOME,
 };
-// export const ADMIN_ROUTES = {
-//   HOME: DASHBOARDS[ROLES.ADMIN],
-//   EMPLOYEES: "/admin/employes",
-//   PLANNING: "/admin/planning",
-//   JOURNAL: "/admin/journal",
-//   SESSIONS: "/admin/sessions",
-//   PRODUCTS: "/admin/produits",
-//   CATEGORIES: "/admin/categories",
-//   TABLES: "/admin/salle",
-//   RESERVATIONS: "/admin/reservations",
-//   ORDERS: "/admin/commandes",
-//   SUPPLIERS: "/admin/fournisseurs",
-//   REPORTS: "/admin/rapports",
-// };
-
 // Empêche une redirection de connexion vers un espace extérieur au client.
 export function clientReturnPath(value) {
   if (typeof value !== "string") return CLIENT_ROUTES.ACCOUNT;
@@ -98,6 +82,14 @@ const LivreurDashboard = lazy(
   () => import("../dashboards/livreur/pages/LivreurDashboard"),
 );
 
+const StaffOrders = lazy(() => import("../orders/StaffOrders"));
+const RemisesLivreurs = lazy(() => import("../caisse/RemisesLivreurs"));
+const CaisseRecettes = lazy(() => import("../caisse/CaisseRecettes"));
+const MyPlanning = lazy(() => import("../dashboards/shared/pages/MyPlanning"));
+const StaffSessions = lazy(() => import("../dashboards/shared/pages/StaffSessions"));
+const FilePreparation = lazy(() => import("../dashboards/cuisinier/pages/FilePreparation"));
+const Incidents = lazy(() => import("../dashboards/cuisinier/pages/Incidents"));
+
 const ClientLayout = lazy(() => import("../client/components/ClientLayout"));
 const ClientPrivateRoute = lazy(
   () => import("../client/components/ClientPrivateRoute"),
@@ -115,10 +107,18 @@ const ClientErrorPage = lazy(() => import("../client/pages/ClientErrorPage"));
 const Fournisseurs = lazy(
   () => import("../dashboards/admin/pages/Fournisseurs"),
 );
+const Stock = lazy(() => import("../dashboards/admin/pages/Stock"));
+const StockOperations = lazy(() => import("../dashboards/shared/pages/StockOperations"));
+const StockLosses = lazy(() => import("../dashboards/admin/pages/StockLosses"));
+const Charges = lazy(() => import("../dashboards/admin/pages/Charges"));
+const Rentability = lazy(() => import("../dashboards/admin/pages/Rentability"));
+const IncidentsAdmin = lazy(() => import("../dashboards/admin/pages/IncidentsAdmin"));
 const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
 const A = ADMIN_ROUTES;
+const SupplierResponse = lazy(() => import("../fournisseur/SupplierResponse"));
 const router = createBrowserRouter([
+  { path: SUPPLIER_RESPONSE_ROUTE, element: <SupplierResponse /> },
   // Le catalogue est public ; le compte, le panier et les favoris sont privés.
   {
     path: C.HOME,
@@ -177,8 +177,19 @@ const router = createBrowserRouter([
               { path: A.TABLES, element: <Tables /> },
               { path: A.RESERVATIONS, element: <Reservations /> },
               { path: A.ORDERS, element: <AdminOrders /> },
+              { path: A.ARCHIVES, element: <StaffOrders key="admin-archives" role={ROLES.ADMIN} archive /> },
+              { path: A.CAISSE, element: <CaisseRecettes /> },
               { path: A.SUPPLIERS, element: <Fournisseurs /> },
               { path: A.REPORTS, element: <Rapports /> },
+              { path: A.STOCK, element: <Stock key="inventory" section="ingredients" /> },
+              { path: A.STOCK_LOTS, element: <Stock key="lots" section="lots" /> },
+              { path: A.STOCK_MOVEMENTS, element: <Stock key="movements" section="mouvements" /> },
+              { path: A.STOCK_CONTROL, element: <StockOperations key="control" mode="control" /> },
+              { path: A.STOCK_ALERTS, element: <StockOperations key="alerts" mode="alerts" /> },
+              { path: A.STOCK_LOSSES, element: <StockLosses /> },
+              { path: A.CHARGES, element: <Charges /> },
+              { path: A.RENTABILITY, element: <Rentability /> },
+              { path: A.INCIDENTS, element: <IncidentsAdmin /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },
@@ -189,21 +200,29 @@ const router = createBrowserRouter([
                 <ServeurDashboard />
               </RoleGuard>
             ),
+            children: [
+              { index: true, element: <StaffOrders role={ROLES.SERVEUR} /> },
+              { path: STAFF_ROUTES.SERVEUR.PLANNING, element: <MyPlanning /> },
+              { path: STAFF_ROUTES.SERVEUR.SESSIONS, element: <StaffSessions /> },
+              { path: "*", element: <ErrorPage status={404} /> },
+            ],
           },
           {
-           
-  path: DASHBOARDS[ROLES.CUISINIER],
-  element: (
-    <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
-      <CuisinierDashboard />
-    </RoleGuard>
-  ),
-  children: [
-    { index: true, element: <FilePreparation /> },
-    { path: "incidents", element: <Incidents /> },
-    { path: "*", element: <ErrorPage status={404} /> },
-  ],
-},
+            path: DASHBOARDS[ROLES.CUISINIER],
+            element: (
+              <RoleGuard allowedRoles={[ROLES.CUISINIER]}>
+                <CuisinierDashboard />
+              </RoleGuard>
+            ),
+            children: [
+              { index: true, element: <FilePreparation /> },
+              { path: STAFF_ROUTES.CUISINIER.INCIDENTS, element: <Incidents /> },
+              { path: STAFF_ROUTES.CUISINIER.STOCK, element: <StockOperations key="cuisine" mode="cuisine" /> },
+              { path: STAFF_ROUTES.CUISINIER.PLANNING, element: <MyPlanning /> },
+              { path: STAFF_ROUTES.CUISINIER.SESSIONS, element: <StaffSessions /> },
+              { path: "*", element: <ErrorPage status={404} /> },
+            ],
+          },
           {
             path: DASHBOARDS[ROLES.CAISSIER],
             element: (
@@ -211,6 +230,16 @@ const router = createBrowserRouter([
                 <CaissierDashboard />
               </RoleGuard>
             ),
+            children: [
+              { index: true, element: <StaffOrders key="caissier-actives" role={ROLES.CAISSIER} /> },
+              { path: STAFF_ROUTES.CAISSIER.SERVIES, element: <StaffOrders key="caissier-servies" role={ROLES.CAISSIER} served /> },
+              { path: STAFF_ROUTES.CAISSIER.REMISES, element: <RemisesLivreurs /> },
+              { path: STAFF_ROUTES.CAISSIER.ARCHIVES, element: <StaffOrders key="caissier-archives" role={ROLES.CAISSIER} archive /> },
+              { path: STAFF_ROUTES.CAISSIER.CAISSE, element: <CaisseRecettes /> },
+              { path: STAFF_ROUTES.CAISSIER.PLANNING, element: <MyPlanning /> },
+              { path: STAFF_ROUTES.CAISSIER.SESSIONS, element: <StaffSessions /> },
+              { path: "*", element: <ErrorPage status={404} /> },
+            ],
           },
           {
             path: DASHBOARDS[ROLES.LIVREUR],
@@ -219,6 +248,12 @@ const router = createBrowserRouter([
                 <LivreurDashboard />
               </RoleGuard>
             ),
+            children: [
+              { index: true, element: <StaffOrders role={ROLES.LIVREUR} /> },
+              { path: STAFF_ROUTES.LIVREUR.PLANNING, element: <MyPlanning /> },
+              { path: STAFF_ROUTES.LIVREUR.SESSIONS, element: <StaffSessions /> },
+              { path: "*", element: <ErrorPage status={404} /> },
+            ],
           },
         ],
       },

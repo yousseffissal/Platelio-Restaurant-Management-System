@@ -43,7 +43,7 @@ public class CuisineHandler {
             req.validate();
             c.status(201).json(service.signalerIncident(req, c.currentUser().id()));
         });
-        r.patch("/api/cuisine/incidents/{id}/resolution", equipeCuisine, c -> {
+        r.patch("/api/cuisine/incidents/{id}/resolution", Set.of(Role.RESPONSABLE), c -> {
             Resolution body = c.body(Resolution.class);
             if (body.resolu() == null) {
                 throw new ValidationException("Champ resolu obligatoire");

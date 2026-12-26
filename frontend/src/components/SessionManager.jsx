@@ -1,3 +1,4 @@
+import DataExplorer from "../dashboards/shared/DataExplorer";
 import { useEffect, useState } from "react";
 import {
   Laptop,
@@ -151,8 +152,8 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
           Aucune session active.
         </div>
       ) : (
-        <ul className="divide-y divide-platelio-border">
-          {state.sessions.map((session) => (
+        <DataExplorer rows={state.sessions} searchValue={s=>[device(s.userAgent),formatDate(s.dateCreation),formatDate(s.dateExpiration),s.courante?"Cette session":""]} placeholder="Appareil, connexion, expiration…">{visible => <ul className="divide-y divide-platelio-border">
+          {visible.map((session) => (
             <li
               key={session.id}
               className="flex flex-wrap items-center gap-4 p-5"
@@ -216,7 +217,7 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
               )}
             </li>
           ))}
-        </ul>
+        </ul>}</DataExplorer>
       )}
     </section>
   );

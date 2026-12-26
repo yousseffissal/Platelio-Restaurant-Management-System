@@ -13,7 +13,7 @@ import {
 import ConfirmDialog from "../components/ConfirmDialog";
 import PlanningForm from "../components/PlanningForm";
 import ScheduleTable from "../components/ScheduleTable";
-import { currentWeek, employeeName, errorMessage, formatDate } from "../utils";
+import { currentWeek, employeeName, errorMessage, formatDate, roleLabel } from "../utils";
 import { inputStyle, primaryButton, secondaryButton } from "../styles";
 
 const initialFilters = () => ({ ...currentWeek(), employeId: "" });
@@ -119,7 +119,7 @@ export default function Planning() {
               <option value="">Tous les employés</option>
               {(employees.data || []).map((employee) => (
                 <option key={employee.id} value={employee.id}>
-                  {employeeName(employee)} — {employee.matricule}
+                  {employeeName(employee)} — {roleLabel(employee.role)}
                 </option>
               ))}
             </select>

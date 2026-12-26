@@ -40,21 +40,24 @@ public class PreparationService {
         });
     }
     public LigneCuisine demarrer(long id, long employeId) {
+        long commandeId = getById(id).commandeId();
         return db.inTransaction(() -> {
+            lignes.lockCommande(commandeId);
             LigneCuisine l = lignes.lockById(id).orElseThrow(() -> new NotFoundException("Ligne de commande introuvable"));
-            lignes.lockCommande(l.commandeId());
             if (l.statut() != EtatPreparation.EN_ATTENTE) throw new BusinessException("Ce plat est déjà démarré ou prêt");
             boolean premiere = lignes.parCommande(l.commandeId()).stream().allMatch(x -> x.statut() == EtatPreparation.EN_ATTENTE);
+            bus.publish(new com.restaurant.events.LignePreparationDemarreeEvent(id, l.commandeId(), employeId));
             lignes.demarrer(id, LocalDateTime.now());
             if (premiere) bus.publish(new PreparationDemarreeEvent(l.commandeId(), employeId));
             return getById(id);
         });
     }
     public LigneCuisine terminer(long id, long employeId) {
+        long commandeId = getById(id).commandeId();
         return db.inTransaction(() -> {
+            lignes.lockCommande(commandeId);
             LigneCuisine l = lignes.lockById(id).orElseThrow(() -> new NotFoundException("Ligne de commande introuvable"));
             // Verrou sur la commande : deux plats terminés en même temps ne doivent pas se croire chacun « pas le dernier »
-            lignes.lockCommande(l.commandeId());
             if (l.statut() != EtatPreparation.EN_PREPARATION) throw new BusinessException("La préparation de ce plat n'a pas été démarrée");
             lignes.terminer(id, LocalDateTime.now());
             if (l.posteId() != null) lignes.ajusterCharge(l.posteId(), -1);
@@ -64,3 +67,5 @@ public class PreparationService {
         });
     }
 }
+
+

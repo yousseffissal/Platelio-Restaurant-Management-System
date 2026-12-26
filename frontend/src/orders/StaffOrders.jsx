@@ -1,80 +1,171 @@
 import { useCallback, useState } from "react";
-import { ClipboardList, RefreshCw, ChevronLeft, ChevronRight, Truck, Search } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Archive, ClipboardList, RefreshCw, Truck, ChevronRight, Wallet } from "lucide-react";
 import { staffOrders } from "./orderApi";
 import useOrderPoll from "./useOrderPoll";
-import OrderStatus from "./OrderStatus.jsx";
+import OrderStatus from "./OrderStatus";
 import OrderDetail from "./OrderDetail";
 import StaffOrderActions from "./StaffOrderActions";
+import { TextSearch } from "../dashboards/shared/DataExplorer";
+import { allPages, downloadCsv } from "../dashboards/shared/dataTools";
+import NumberedPagination from "./NumberedPagination";
+import EncaisserCommande from "../caisse/EncaisserCommande";
 import { labels, modes, orderStatuses, deliveryStatuses, dateOrder } from "./orderStatusUtils.js";
 import { formatPrice } from "../client/cart";
+import { STAFF_ROUTES } from "../routers/routePaths";
+import Modal from "../components/Modal";
+import { Empty, ErrorNotice, Field, Loading, PageHeading, Panel, SuccessNotice } from "../dashboards/admin/components/AdminUI";
+import { inputStyle, secondaryButton, panelStyle } from "../dashboards/admin/styles";
 
-const panel = "min-w-0 rounded-2xl border border-platelio-panel bg-white p-4 shadow-sm";
-const button = "inline-flex min-h-10 items-center gap-2 rounded-xl border border-platelio-border-strong bg-white px-3 py-2 text-sm font-bold hover:bg-platelio-subtle disabled:opacity-40";
-const select = "min-w-0 rounded-xl border border-platelio-input bg-white px-3 py-2.5 text-sm";
 const copy = {
-  RESPONSABLE: ["Suivi des commandes", "Toutes les commandes, leur progression et l’affectation des livraisons."],
-  CAISSIER: ["Commandes & encaissement", "Confirmez les commandes à emporter et les livraisons, puis clôturez les commandes remises."],
+  RESPONSABLE: ["Suivi des commandes", "Toutes les commandes en cours, leur progression et les affectations."],
+  CAISSIER: ["Commandes en cours", "Confirmez les commandes à emporter et les livraisons."],
   SERVEUR: ["Commandes en salle", "Suivez les commandes sur place et confirmez leur remise à table."],
   CUISINIER: ["File de préparation", "Les commandes confirmées par la salle ou la caisse arrivent ici."],
-  LIVREUR: ["Mes livraisons", "Retrouvez les livraisons qui vous sont assignées et signalez leur progression."],
+  LIVREUR: ["Mes livraisons", "Retrouvez les livraisons assignées et signalez leur progression."],
 };
 
-export default function StaffOrders({ role }) {
+export default function StaffOrders({ role, archive = false, served = false }) {
   const driver = role === "LIVREUR";
+  const cashier = role === "CAISSIER";
+  const ListIcon = archive ? Archive : driver ? Truck : ClipboardList;
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [selected, setSelected] = useState(null);
-  const [status, setStatus] = useState(role === "CAISSIER" ? "EN_ATTENTE" : "");
+  const [status, setStatus] = useState("");
   const [mode, setMode] = useState("");
   const [page, setPage] = useState(1);
-  const load = useCallback((signal) => {
-    const params = { page, taille: 20, ...(status ? { statut: status } : {}) };
-    if (driver) return staffOrders.deliveries(params, signal);
-    return staffOrders.list({ ...params, ...(mode ? { mode } : {}) }, signal);
-  }, [driver, page, status, mode]);
+  const [busy, setBusy] = useState(false);
+  const [success, setSuccess] = useState("");
+
+  const fetchPage = useCallback((p, taille, signal) => {
+    const statut = archive ? "TERMINEE" : served ? "SERVIE" : status;
+    const params = { page: p, taille, ordre: "asc", ...(search ? { q: search } : {}), ...(!archive ? { actives: true } : {}), ...(statut ? { statut } : {}) };
+    return driver ? staffOrders.deliveries(params, signal)
+      : staffOrders.list({ ...params, ...(mode ? { mode } : {}) }, signal);
+  }, [archive, served, driver, status, mode, search]);
+  const load = useCallback(async signal => {
+    const data = await fetchPage(page, 9, signal);
+    const last = Math.max(1, Math.ceil(data.total / 9));
+    if (page > last && !signal.aborted) setPage(last);
+    return data;
+  }, [fetchPage, page]);
   const loadDetail = useCallback((signal) => staffOrders.detail(selected, signal), [selected]);
   const list = useOrderPoll(load);
-  const detail = useOrderPoll(loadDetail, Boolean(selected));
-  const rows = list.data?.elements || [];
+  const detail = useOrderPoll(loadDetail, selected !== null);
   const refresh = () => { list.refresh(); detail.refresh(); };
+  const order = detail.data;
   const reset = () => { setPage(1); setSelected(null); };
-  return <section className="my-6 grid min-w-0 gap-4 text-platelio-dark">
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{copy[role][0]}</h2><p className="mt-1 text-sm text-platelio-muted">{copy[role][1]}</p></div>
-      <button type="button" className={button} onClick={refresh}><RefreshCw size={17}/> Actualiser</button>
-    </div>
-    <div className={`${panel} flex flex-wrap items-center gap-3`}>
-      <span className="inline-flex items-center gap-2 text-sm font-bold"><Search size={17}/> Filtres</span>
-      <label className="grid min-w-[145px] flex-1 gap-1 text-xs font-semibold">Statut
-        <select value={status} onChange={(e) => { setStatus(e.target.value); reset(); }} className={select}>
-          <option value="">Tous les statuts</option>
-          {(driver ? deliveryStatuses : orderStatuses.filter(s => role !== "CUISINIER" || s !== "EN_ATTENTE")).map(s => <option key={s} value={s}>{labels[s]}</option>)}
-        </select>
-      </label>
-      {!driver && role !== "SERVEUR" && <label className="grid min-w-[145px] flex-1 gap-1 text-xs font-semibold">Mode
-        <select value={mode} onChange={(e) => { setMode(e.target.value); reset(); }} className={select}><option value="">Tous les modes</option>{Object.entries(modes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-      </label>}
-      {list.data && <span className="rounded-full bg-platelio-accent-soft px-3 py-2 text-xs font-bold text-platelio-primary">{list.data.total} résultat(s)</span>}
-    </div>
-    {(list.error || detail.error) && <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{list.error || detail.error}</div>}
-    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      <div className="grid min-w-0 gap-2">
-        {list.loading ? <div className={panel}>Chargement…</div> : !rows.length ? <div className={`${panel} grid justify-items-center gap-2 py-8 text-center text-platelio-muted`}><ClipboardList size={30}/><p>{list.data ? "Aucune commande pour ce filtre." : "Impossible de charger les commandes."}</p></div> :
-          rows.map((row) => {
+  const filters = driver ? deliveryStatuses : orderStatuses.filter(s => s !== "TERMINEE");
+  const title = archive ? "Archives des commandes" : served ? "Commandes servies" : copy[role][0];
+  const description = archive ? "Commandes terminées. Les recettes vérifiées sont disponibles dans Caisse et recettes."
+    : served ? "Les commandes sur place et à emporter remises au client, à encaisser." : copy[role][1];
+
+  function encaissementSaved(recu) {
+    setSuccess(`Encaissement #${recu.id} enregistré : ${formatPrice(recu.montant)}. Commande archivée.`);
+    setSelected(null);
+    list.refresh();
+  }
+
+  async function exportOrders() {
+    if (exporting) return;
+    setExporting(true); setExportError("");
+    try {
+      const rows = await allPages((p, signal) => fetchPage(p, 100, signal));
+      downloadCsv(archive ? "archives-commandes" : "commandes", rows, [
+        {label:"Référence",key:"numeroUnique"},{label:"Date de création",key:"dateCreation"},
+        {label:"Mode de consommation",value:r=>modes[r.modeConsommation]},{label:"Statut",value:r=>labels[r.statut]},
+        {label:"Montant total (DH)",key:"montantTotal"}]);
+    } catch (e) { setExportError(e.response?.data?.message || e.message); } finally { setExporting(false); }
+  }
+
+  return (
+    <section className="min-w-0 space-y-5">
+      <PageHeading title={title} description={description}>
+        <button type="button" className={secondaryButton} onClick={refresh}>
+          <RefreshCw size={17} className={list.refreshing ? "animate-spin" : ""}/> Actualiser
+        </button>
+      </PageHeading>
+      <ErrorNotice message={exportError}/>
+      <SuccessNotice message={success} onDismiss={() => setSuccess("")}/>
+      <Panel>
+        <form className="flex flex-wrap items-end gap-3 p-4 sm:p-5" onSubmit={e => { e.preventDefault(); setSearch(query.trim()); reset(); }}>
+          <TextSearch value={query} onChange={v => { setQuery(v); if (!v) { setSearch(""); reset(); } }} placeholder={driver ? "Commande, livraison, adresse…" : "Référence, date, table, montant…"}/>
+          <button type="submit" className={secondaryButton}>Rechercher</button>
+          {!archive && !served && <div className="min-w-[150px] flex-1">
+            <Field label="Statut">
+              <select className={inputStyle} value={status} onChange={e => { setStatus(e.target.value); reset(); }}>
+                <option value="">Toutes les commandes actives</option>
+                {filters.map(s => <option key={s} value={s}>{labels[s]}</option>)}
+              </select>
+            </Field>
+          </div>}
+          {!driver && role !== "SERVEUR" && <div className="min-w-[150px] flex-1">
+            <Field label="Mode de consommation">
+              <select className={inputStyle} value={mode} onChange={e => { setMode(e.target.value); reset(); }}>
+                <option value="">Tous les modes</option>
+                {Object.entries(modes).filter(([m]) => !served || m !== "LIVRAISON").map(([m,label]) => <option key={m} value={m}>{label}</option>)}
+              </select>
+            </Field>
+          </div>}
+          {list.data && <span className="rounded-xl bg-platelio-accent-soft px-4 py-3 text-sm font-bold text-platelio-primary">{list.data.total} résultat(s)</span>}
+          {(role === "RESPONSABLE" || cashier) && <button type="button" className={secondaryButton} disabled={exporting || !list.data?.total} onClick={exportOrders}>{exporting ? "Export…" : "CSV"}</button>}
+        </form>
+        {cashier && !archive && !served && <div className="flex flex-wrap gap-2 border-t border-platelio-border px-4 py-3 sm:px-5">
+          <Link to={STAFF_ROUTES.CAISSIER.SERVIES} className={secondaryButton}><Wallet size={17}/> Servies à encaisser</Link>
+          <Link to={STAFF_ROUTES.CAISSIER.REMISES} className={secondaryButton}><Truck size={17}/> Remises des livreurs</Link>
+        </div>}
+      </Panel>
+      <ErrorNotice message={list.error} retry={list.refresh}/>
+      {list.loading ? <Loading/> : !(list.data?.elements?.length) ? (
+        <Panel><Empty icon={ListIcon} title={driver ? "Aucune livraison" : "Aucune commande"} description="Aucun résultat pour les filtres sélectionnés."/></Panel>
+      ) : (
+        <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.data.elements.map(row => {
             const id = driver ? row.commandeId : row.id;
-            return <button type="button" aria-pressed={selected === id} key={row.id} onClick={() => setSelected(id)}
-              className={`${panel} grid min-w-0 gap-2 text-left transition ${selected === id ? "ring-2 ring-platelio-accent" : "hover:border-platelio-accent"}`}>
-              <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-platelio-muted">{driver ? "Livraison #" + row.id : dateOrder(row.dateCreation)}</span><OrderStatus status={row.statut}/></div>
-              <p className="break-all text-sm font-bold">{driver ? "Commande #" + id : row.numeroUnique}</p>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 break-words">{driver ? row.adresseLivraison : modes[row.modeConsommation] + (row.tableId ? " · Table #" + row.tableId : "")}</span>{!driver && <strong className="text-platelio-primary">{formatPrice(row.montantTotal)}</strong>}</div>
-            </button>;
+            return (
+              <button type="button" key={row.id} onClick={() => setSelected(id)}
+                className={`${panelStyle} flex flex-col gap-3 p-4 text-left transition hover:border-platelio-peach focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-primary sm:p-5`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-platelio-muted">{driver ? "Livraison #" + row.id : dateOrder(row.dateCreation)}</span>
+                  <OrderStatus status={row.statut} appearance="staff"/>
+                </div>
+                <strong className="break-all text-base">{driver ? "Commande #" + id : row.numeroUnique}</strong>
+                <div className="min-w-0 break-words text-sm text-platelio-muted">
+                  {driver ? row.adresseLivraison : modes[row.modeConsommation] + (row.tableId ? " · Table #" + row.tableId : "")}
+                </div>
+                {!driver && <strong className="text-xl text-platelio-primary">{formatPrice(row.montantTotal)}</strong>}
+                <div className="mt-auto flex items-center justify-between border-t border-platelio-border pt-3 text-sm font-bold text-platelio-primary">
+                  Voir la commande <ChevronRight size={18}/>
+                </div>
+              </button>
+            );
           })}
-        {list.data && list.data.total > 20 && <div className="flex justify-between gap-2"><button type="button" className={button} disabled={page <= 1} onClick={() => { setPage(p => p - 1); setSelected(null); }}><ChevronLeft size={16}/> Préc.</button><span className="self-center text-sm">{page}</span><button type="button" className={button} disabled={page * 20 >= list.data.total} onClick={() => { setPage(p => p + 1); setSelected(null); }}>Suiv. <ChevronRight size={16}/></button></div>}
-      </div>
-      <article className={panel}>
-        {!selected ? <div className="grid justify-items-center gap-3 py-10 text-center text-platelio-muted">{driver ? <Truck size={34}/> : <ClipboardList size={34}/>}<p>Sélectionnez une commande pour consulter ses détails.</p></div> :
-          detail.loading ? <p>Chargement du suivi…</p> : detail.data ? <OrderDetail order={detail.data}>
-            <StaffOrderActions key={selected} order={detail.data} role={role} onChanged={refresh} disabled={Boolean(detail.error) || detail.refreshing}/>
-          </OrderDetail> : <p className="text-red-700">{detail.error || "Commande introuvable"}</p>}
-      </article>
-    </div>
-  </section>;
+        </div>
+      )}
+      <NumberedPagination data={list.data} onPage={setPage}/>
+      {selected !== null && (
+        <Modal title="Détail et suivi" appearance="admin" wide busy={busy} onClose={() => setSelected(null)}>
+          {detail.loading ? <Loading/> : <div className="space-y-4 p-4 sm:p-6">
+            <ErrorNotice message={detail.error} retry={detail.refresh}/>
+            {order && <OrderDetail order={order} appearance="staff">
+              {!archive && <>
+                <StaffOrderActions key={selected} order={order} role={role} onChanged={refresh}
+                  disabled={Boolean(detail.error) || detail.refreshing}/>
+                {cashier && order.statut === "SERVIE" && order.modeConsommation !== "LIVRAISON" &&
+                  <EncaisserCommande key={selected} order={order} disabled={Boolean(detail.error) || detail.refreshing}
+                    onBusy={setBusy} onSaved={encaissementSaved}/>}
+                {cashier && order.statut === "LIVREE" && (
+                  <Link className={secondaryButton} to={STAFF_ROUTES.CAISSIER.REMISES}><Truck size={17}/> Encaisser la remise du livreur</Link>
+                )}
+              </>}
+            </OrderDetail>}
+            {!order && !detail.error && <Empty icon={ListIcon} title="Commande introuvable"/>}
+          </div>}
+        </Modal>
+      )}
+    </section>
+  );
 }

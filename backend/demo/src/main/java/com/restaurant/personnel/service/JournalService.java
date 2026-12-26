@@ -58,7 +58,12 @@ public class JournalService {
             int page,
             int taille,
             JournalCategorie categorie) {
+        return chercher(employeId, debut, fin, page, taille, categorie, null);
+    }
 
+    public PageResult<JournalAction> chercher(Long employeId, LocalDate debut, LocalDate fin,
+            int page, int taille, JournalCategorie categorie, String recherche) {
+        if (recherche != null && recherche.length() > 150) throw new ValidationException("Recherche trop longue");
         if (employeId != null && employeId <= 0) {
             throw new ValidationException(
                 "Identifiant employé invalide"
@@ -91,7 +96,7 @@ public class JournalService {
             fin,
             page,
             taille,
-            categorie == null ? JournalCategorie.TOUTES : categorie
+            categorie == null ? JournalCategorie.TOUTES : categorie, recherche
         );
     }
 }

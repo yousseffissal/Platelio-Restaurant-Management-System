@@ -5,9 +5,7 @@ import { staffOrders } from "./orderApi";
 import useOrderPoll from "./useOrderPoll";
 import { actions, operations, deliveryOperations } from "./orderStatusUtils.js";
 
-const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 disabled:cursor-not-allowed";
-const red = btn + " bg-platelio-primary text-white hover:bg-platelio-primary-hover";
-const subdued = btn + " border border-platelio-border-strong bg-white text-platelio-primary";
+import { inputStyle, primaryButton as red, secondaryButton as subdued } from "../dashboards/admin/styles";
 
 export default function StaffOrderActions({ order, role, onChanged, disabled }) {
   const [target, setTarget] = useState(null);
@@ -47,7 +45,7 @@ export default function StaffOrderActions({ order, role, onChanged, disabled }) 
       <h3 className="flex items-center gap-2 font-bold"><Truck size={18}/> Affectation du livreur</h3>
       {order.livraison.employeId && <p className="text-xs text-platelio-muted">Livreur actuel : #{order.livraison.employeId}</p>}
       <div className="flex flex-wrap gap-2">
-        <select aria-label="Livreur" className="min-w-0 flex-1 rounded-xl border border-platelio-input bg-white px-3 py-2.5 text-sm" value={driver} onChange={(e) => setDriver(e.target.value)} disabled={busy || drivers.loading}>
+        <select aria-label="Livreur" className={`${inputStyle} !w-auto flex-1`} value={driver} onChange={(e) => setDriver(e.target.value)} disabled={busy || drivers.loading}>
           <option value="">Choisir un livreur</option>
           {(drivers.data || []).map((d) => <option key={d.id} value={d.id}>{d.prenom} {d.nom}</option>)}
         </select>
@@ -57,7 +55,7 @@ export default function StaffOrderActions({ order, role, onChanged, disabled }) 
     </div>}
     {target && <div className="grid gap-3 rounded-2xl border border-platelio-border-strong bg-platelio-subtle p-4">
       <p className="font-bold">Confirmer : {target === "ASSIGNER" ? "assigner le livreur" : actions[target]} ?</p>
-      {["ANNULEE", "ECHOUEE"].includes(target) && <label className="grid gap-1 text-sm font-semibold">Motif<textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={255} rows={2} className="rounded-xl border border-platelio-input bg-white p-3" required/></label>}
+      {["ANNULEE", "ECHOUEE"].includes(target) && <label className="grid gap-1 text-sm font-semibold">Motif<textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={255} rows={2} className={inputStyle} required/></label>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={subdued} disabled={busy} onClick={() => setTarget(null)}>Retour</button>
         <button type="button" className={red} disabled={busy || disabled || (["ANNULEE", "ECHOUEE"].includes(target) && !reason.trim()) || (target === "ASSIGNER" && !driver)} onClick={() => execute(target)}>{busy ? "Enregistrement…" : "Confirmer l’action"}</button>

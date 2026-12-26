@@ -84,6 +84,7 @@ export default function ClientProduct() {
 
 function ProductDetail({ product }) {
   const [quantity, setQuantity] = useState(1);
+  const [exclus, setExclus] = useState([]);
   const { addProduct, requireClient, loading } = useClientActions();
   return (
     <>
@@ -124,8 +125,8 @@ function ProductDetail({ product }) {
           <section className="w-full">
             <h2 className="mb-2 flex items-center gap-2 font-bold"><Leaf size={18} className="text-client-primary"/> Ingrédients</h2>
             {product.ingredients?.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {product.ingredients.map((name) => <li key={name} className="break-words rounded-full border border-client-line bg-client-surface px-3 py-1.5 text-sm">{name}</li>)}
+              <ul className="flex flex-wrap gap-2"><li><button type="button" className={textLink} onClick={() => setExclus([])}>Tout sélectionner</button></li>
+                {(product.composition ?? []).map(i => <li key={i.ingredientId} className="rounded-full border border-client-line px-3 py-2"><label><input type="checkbox" checked={!exclus.includes(i.ingredientId)} onChange={e => setExclus(old => e.target.checked ? old.filter(id => id !== i.ingredientId) : [...old, i.ingredientId])}/> {i.designation}</label></li>)}
               </ul>
             ) : <p className="text-sm text-client-muted">Composition non renseignée.</p>}
           </section>
@@ -151,7 +152,7 @@ function ProductDetail({ product }) {
               type="button"
               disabled={loading}
               className={`${primary} flex-wrap justify-between rounded-2xl px-4`}
-              onClick={() => addProduct(product, quantity)}
+              onClick={() => addProduct({...product, ingredientsExclus: exclus}, quantity)}
             >
               <span className="inline-flex items-center gap-2">
                 <ShoppingBag size={20} /> Ajouter au panier
@@ -207,3 +208,4 @@ function RelatedProducts({ product }) {
     </section>
   );
 }
+
