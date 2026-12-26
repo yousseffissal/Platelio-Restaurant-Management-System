@@ -113,6 +113,9 @@ const StockLosses = lazy(() => import("../dashboards/admin/pages/StockLosses"));
 const Charges = lazy(() => import("../dashboards/admin/pages/Charges"));
 const Rentability = lazy(() => import("../dashboards/admin/pages/Rentability"));
 const IncidentsAdmin = lazy(() => import("../dashboards/admin/pages/IncidentsAdmin"));
+const NouvelleCommande = lazy(
+  () => import("../dashboards/serveur/pages/NouvelleCommande"),
+);
 const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
 const A = ADMIN_ROUTES;
@@ -202,11 +205,28 @@ const router = createBrowserRouter([
             ),
             children: [
               { index: true, element: <StaffOrders role={ROLES.SERVEUR} /> },
+              { path: STAFF_ROUTES.SERVEUR.NEW_ORDER, element: <NouvelleCommande /> },
+              {
+                path: STAFF_ROUTES.SERVEUR.TABLES,
+                element: (
+                  <Tables
+                    canCreate={false}
+                    showActiveOrders
+                    newOrderPath={STAFF_ROUTES.SERVEUR.NEW_ORDER}
+                    ordersPath={STAFF_ROUTES.SERVEUR.HOME}
+                  />
+                ),
+              },
+              {
+                path: STAFF_ROUTES.SERVEUR.RESERVATIONS,
+                element: <Reservations newOrderPath={STAFF_ROUTES.SERVEUR.NEW_ORDER} />,
+              },
               { path: STAFF_ROUTES.SERVEUR.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.SERVEUR.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },
+          
           {
             path: DASHBOARDS[ROLES.CUISINIER],
             element: (

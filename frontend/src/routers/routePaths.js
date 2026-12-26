@@ -1,4 +1,3 @@
-
 export const ADMIN_ROUTES = {
   HOME: "/admin",
   EMPLOYEES: "/admin/employes",
@@ -25,11 +24,13 @@ export const ADMIN_ROUTES = {
   REPORTS: "/admin/rapports",
 };
 
-
 // Adresses des espaces employés, indépendantes de la configuration React Router.
 export const STAFF_ROUTES = {
   SERVEUR: {
     HOME: "/employee/serveur",
+    NEW_ORDER: "/employee/serveur/nouvelle-commande",
+    TABLES: "/employee/serveur/salle",
+    RESERVATIONS: "/employee/serveur/reservations",
     PLANNING: "/employee/serveur/mon-planning",
     SESSIONS: "/employee/serveur/sessions",
   },
