@@ -20,6 +20,7 @@ import com.restaurant.catalogue.CatalogueModule;
 import com.restaurant.commande.CommandeModule;
 import com.restaurant.cuisine.CuisineModule;
 import com.restaurant.caisse.CaisseModule;
+import com.restaurant.facturation.FacturationModule;
 import com.restaurant.livraison.LivraisonModule;
 
 public class Main {
@@ -34,7 +35,11 @@ public class Main {
                 new CommandeModule(),
                 new CuisineModule(),
                 new LivraisonModule(),
+<<<<<<< Updated upstream
                 new CaisseModule(),
+=======
+                new FacturationModule(),
+>>>>>>> Stashed changes
                 new StockModule(),
                 new FournisseurModule(),
                 new ReportingModule()
