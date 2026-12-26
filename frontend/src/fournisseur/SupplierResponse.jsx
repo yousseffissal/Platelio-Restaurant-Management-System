@@ -1,3 +1,4 @@
+import { unitMoney } from "../dashboards/shared/stockFormat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CheckCircle2, Printer, Truck, XCircle } from "lucide-react";
@@ -78,7 +79,7 @@ export default function SupplierResponse() {
               </div>
               <div className="divide-y divide-platelio-border">
                 {bon.articles.map((a, i) => <div key={i} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-                  <div><p className="font-bold">{a.designation}</p><p className="text-platelio-muted">{a.quantite} {a.unite} × {money(a.prixUnitaire)}</p></div>
+                  <div><p className="font-bold">{a.designation}</p><p className="text-platelio-muted">{a.quantite} {a.unite} × {unitMoney(a.prixUnitaire)}</p></div>
                   <b>{money(a.quantite * a.prixUnitaire)}</b>
                 </div>)}
               </div>

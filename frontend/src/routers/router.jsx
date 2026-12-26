@@ -108,6 +108,10 @@ const Fournisseurs = lazy(
   () => import("../dashboards/admin/pages/Fournisseurs"),
 );
 const Stock = lazy(() => import("../dashboards/admin/pages/Stock"));
+const StockOperations = lazy(() => import("../dashboards/shared/pages/StockOperations"));
+const StockLosses = lazy(() => import("../dashboards/admin/pages/StockLosses"));
+const Charges = lazy(() => import("../dashboards/admin/pages/Charges"));
+const Rentability = lazy(() => import("../dashboards/admin/pages/Rentability"));
 const IncidentsAdmin = lazy(() => import("../dashboards/admin/pages/IncidentsAdmin"));
 const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
@@ -180,6 +184,11 @@ const router = createBrowserRouter([
               { path: A.STOCK, element: <Stock key="inventory" section="ingredients" /> },
               { path: A.STOCK_LOTS, element: <Stock key="lots" section="lots" /> },
               { path: A.STOCK_MOVEMENTS, element: <Stock key="movements" section="mouvements" /> },
+              { path: A.STOCK_CONTROL, element: <StockOperations key="control" mode="control" /> },
+              { path: A.STOCK_ALERTS, element: <StockOperations key="alerts" mode="alerts" /> },
+              { path: A.STOCK_LOSSES, element: <StockLosses /> },
+              { path: A.CHARGES, element: <Charges /> },
+              { path: A.RENTABILITY, element: <Rentability /> },
               { path: A.INCIDENTS, element: <IncidentsAdmin /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
@@ -208,6 +217,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <FilePreparation /> },
               { path: STAFF_ROUTES.CUISINIER.INCIDENTS, element: <Incidents /> },
+              { path: STAFF_ROUTES.CUISINIER.STOCK, element: <StockOperations key="cuisine" mode="cuisine" /> },
               { path: STAFF_ROUTES.CUISINIER.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.CUISINIER.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },

@@ -1,11 +1,11 @@
-import { AlertTriangle, Check, Clock, Flag, Play, StickyNote } from "lucide-react";
+import { AlertTriangle, Check, Clock, Flag, Play, StickyNote, Package } from "lucide-react";
 import useNow from "../hooks/useNow";
 import { LINE_STATUS, MODE_LABEL, formatDuration, isLate } from "../cuisineUtils";
 import { StatusPill } from "./CuisineUI";
 import { primaryButton, secondaryButton } from "./shared";
 
 /** Un plat à préparer : son avancement, son minuteur et ses actions. */
-export default function LigneCard({ ligne, busy, onStart, onFinish, onReport }) {
+export default function LigneCard({ ligne, busy, onStart, onFinish, onReport, onLots }) {
   const now = useNow(1000);
   const late = isLate(ligne, now);
   const done = ligne.statut === "PRETE";
@@ -44,6 +44,7 @@ export default function LigneCard({ ligne, busy, onStart, onFinish, onReport }) 
 
       <div className="mt-4 flex flex-wrap gap-2">
         {ligne.statut === "EN_ATTENTE" && <button type="button" className={`${primaryButton} px-4 text-sm`} disabled={busy} onClick={() => onStart(ligne)}><Play size={16} /> Démarrer</button>}
+        {(preparing||done) && <button type="button" className={small} onClick={()=>onLots(ligne)}><Package size={15}/> Lots prélevés</button>}
         {preparing && <button type="button" className={`${primaryButton} px-4 text-sm`} disabled={busy} onClick={() => onFinish(ligne)}><Check size={16} /> Prête</button>}
         {!done && <button type="button" className={small} onClick={() => onReport(ligne, "RETARD")}><Flag size={15} /> Retard</button>}
         {!done && <button type="button" className={`${small} text-platelio-primary`} onClick={() => onReport(ligne, "INGREDIENT_MANQUANT")}><AlertTriangle size={15} /> Rupture</button>}

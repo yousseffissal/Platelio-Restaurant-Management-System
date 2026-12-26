@@ -1,4 +1,5 @@
 import DataExplorer from "../../shared/DataExplorer";
+import { unitMoney } from "../../shared/stockFormat";
 import { matchesSearch } from "../../shared/dataTools";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -359,12 +360,12 @@ function NewOrder({
                   onChange={(e) => change(index, "quantite", e.target.value)}
                 />
               </Field>
-              <Field label="Prix unitaire (DH)">
+              <Field label={`Prix par ${ingredients.find(i=>String(i.id)===r.ingredientId)?.unite||"unité"} (DH)`}>
                 <input
                   className={inputStyle}
                   type="number"
                   min="0"
-                  step="0.01"
+                  step="0.000001"
                   max="99999999.99"
                   required
                   value={r.prixUnitaire}
@@ -670,7 +671,7 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                           </td>
                           <td className={tableCell}>{l.quantiteRecue}</td>
                           <td className={tableCell}>
-                            {money(l.prixUnitaireAchat)}
+                            {unitMoney(l.prixUnitaireAchat)}
                           </td>
                         </tr>
                       );

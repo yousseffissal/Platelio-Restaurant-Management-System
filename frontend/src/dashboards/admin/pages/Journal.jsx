@@ -121,6 +121,7 @@ export default function Journal() {
               <option value="PLANNING">Planning</option>
               <option value="CATALOGUE">Catalogue</option>
               <option value="CAISSE">Caisse et encaissements</option>
+              <option value="STOCK">Stock et charges</option>
             </select>
           </Field>
           <Field label="Du">

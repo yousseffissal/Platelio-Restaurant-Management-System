@@ -1,4 +1,6 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
+import { ADMIN_ROUTES as A } from "../../../routers/routePaths";
 import { RefreshCw, Package, AlertTriangle, PackageX, ArrowLeftRight } from "lucide-react";
 import api from "../../../api/axios";
 import E from "../../../tools/Endpoints";
@@ -46,8 +48,8 @@ export default function Stock({ section = "ingredients" }) {
   const types = [...new Set(mouvements.map(m=>m.type))];
   const stockStates = ["Disponible", "Sous seuil", "Rupture"].map((name,i)=>({name, value:ingredients.filter(x=>status(x)===name).length, color:["#22A06B","#F4B942","#C03221"][i]}));
   const today = localDate();
-  const soon = localDate(shiftDate(new Date(), 7));
-  const lotState = l => l.datePeremption && l.datePeremption < today ? "Périmé" : l.datePeremption && l.datePeremption <= soon ? "Proche péremption" : Number(l.quantiteRestante) <= 0 ? "Épuisé" : "Disponible";
+  const soon = localDate(shiftDate(new Date(), 3));
+  const lotState = l => Number(l.quantiteRestante)<=0 ? "Épuisé / retiré" : l.datePeremption && l.datePeremption < today ? "Périmé" : l.datePeremption && l.datePeremption <= soon ? "Proche péremption" : "Disponible";
   const rows = section === "ingredients" ? ingredients.filter(i=>!filter || status(i)===filter)
     : section === "lots" ? lots.filter(l=>!filter || lotState(l)===filter)
     : mouvements.filter(m=>!filter || m.type===filter);
@@ -71,9 +73,9 @@ export default function Stock({ section = "ingredients" }) {
     {label:"Quantité signée",value:m=>quant(m.quantite,names[m.ingredientId]?.unite),render:m=><strong className={Number(m.quantite)<0?"text-red-700":"text-emerald-700"}>{quant(m.quantite,names[m.ingredientId]?.unite)}</strong>},
     {label:"Commande",value:m=>m.commandeId?"#"+m.commandeId:"—"},{label:"Motif",key:"motif"}
   ];
-  const options = section==="ingredients" ? ["Disponible","Sous seuil","Rupture"] : section==="lots" ? ["Disponible","Périmé","Proche péremption","Épuisé"] : types;
+  const options = section==="ingredients" ? ["Disponible","Sous seuil","Rupture"] : section==="lots" ? ["Disponible","Périmé","Proche péremption","Épuisé / retiré"] : types;
   return <div className="space-y-5">
-    <PageHeading title={titles[section]}><button type="button" className={secondaryButton} disabled={req.loading} onClick={req.refresh}><RefreshCw size={17}/> Actualiser</button></PageHeading>
+    <PageHeading title={titles[section]}>{section==="ingredients"&&<Link to={A.STOCK_CONTROL} className={secondaryButton}>Contrôle quotidien</Link>}{section==="lots"&&<Link to={A.STOCK_ALERTS} className={secondaryButton}>Alertes et péremptions</Link>}<button type="button" className={secondaryButton} disabled={req.loading} onClick={req.refresh}><RefreshCw size={17}/> Actualiser</button></PageHeading>
     <ErrorNotice message={req.error} retry={req.refresh}/>
     {req.loading ? <Loading/> : req.data && <>
       {section==="ingredients" && <>

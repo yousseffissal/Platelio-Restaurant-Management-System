@@ -136,11 +136,15 @@ const ENDPOINTS = {
     JOUR: `${API}/caisse/jour`,
   },
 
-  STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements` },
+  STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements`,
+    SUIVI_LOTS: `${API}/stock/suivi/lots`, CONTROLE: `${API}/stock/controle`, CONTROLES: `${API}/stock/controles`,
+    RETRAIT: id => `${API}/stock/lots/${id}/retrait-peremption`, VALORISATION: id => `${API}/stock/lots/${id}/valorisation`, PERTES: `${API}/stock/pertes` },
+  FINANCE: { CHARGES: `${API}/finance/charges`, ANNULER: id => `${API}/finance/charges/${id}/annuler`, BILAN: `${API}/finance/bilan` },
   CUISINE: {
     FILE: `${API}/cuisine/file`,
     DEMARRER: (id) => `${API}/cuisine/lignes/${id}/demarrer`,
     TERMINER: (id) => `${API}/cuisine/lignes/${id}/terminer`,
+    PRELEVEMENTS: id => `${API}/cuisine/lignes/${id}/prelevements`,
     POSTES: {
       GET_ALL: `${API}/cuisine/postes`,
       CREATE: `${API}/cuisine/postes`,
@@ -202,5 +206,3 @@ REPORTING: {
 };
 
 export default ENDPOINTS;
-
-

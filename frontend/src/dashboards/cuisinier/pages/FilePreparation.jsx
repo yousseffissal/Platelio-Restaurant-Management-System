@@ -9,6 +9,7 @@ import useNow from "../hooks/useNow";
 import { CountCard, Segmented } from "../components/CuisineUI";
 import IncidentDialog from "../components/IncidentDialog";
 import LigneCard from "../components/LigneCard";
+import PrelevementsDialog from "../components/PrelevementsDialog";
 import { Empty, ErrorNotice, Field, Loading, PageHeading, Panel, SuccessNotice, errorMessage, inputStyle, secondaryButton, useRequest } from "../components/shared";
 import { MODE_LABEL, isLate } from "../cuisineUtils";
 
@@ -26,6 +27,7 @@ export default function FilePreparation() {
   const [categorie, setCategorie] = useState("");
   const [statut, setStatut] = useState("ACTIVES");
   const [report, setReport] = useState(null);
+  const [lotsPlat,setLotsPlat]=useState(null);
   const [busyId, setBusyId] = useState(null);
   const [mutationError, setMutationError] = useState("");
   const [success, setSuccess] = useState("");
@@ -67,6 +69,7 @@ export default function FilePreparation() {
     setMutationError("");
     try {
       await action(ligne.id);
+      if(action===startLigne)setLotsPlat(ligne);
       setSuccess(done);
       await file.refresh();
     } catch (err) {
@@ -151,7 +154,7 @@ export default function FilePreparation() {
                       </>}
                     </header>
                     <div className="space-y-3">
-                      {g.lignes.map((l) => <LigneCard key={l.id} ligne={l} busy={busyId === l.id} onStart={start} onFinish={finish} onReport={(ligne, type) => setReport({ ligne, type })} />)}
+                      {g.lignes.map((l) => <LigneCard key={l.id} ligne={l} busy={busyId === l.id} onStart={start} onFinish={finish} onLots={setLotsPlat} onReport={(ligne, type) => setReport({ ligne, type })} />)}
                     </div>
                   </section>
                 );
@@ -159,6 +162,7 @@ export default function FilePreparation() {
             </div>}
         {file.updatedAt && <div className="border-t border-platelio-border px-5 py-3 text-xs text-platelio-muted">Mis à jour à {file.updatedAt.toLocaleTimeString("fr-FR")} · {filtered.length} plat(s) affiché(s) sur {lines.length}</div>}
       </Panel>
+      {lotsPlat&&<PrelevementsDialog ligne={lotsPlat} onClose={()=>setLotsPlat(null)}/>}
       {report && <IncidentDialog ligne={report.ligne} initialType={report.type} onClose={() => setReport(null)} onSaved={reported} />}
     </div>
   );

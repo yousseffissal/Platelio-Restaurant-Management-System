@@ -1,4 +1,4 @@
-import { CalendarDays, Archive, Wallet, ClipboardCheck, AlertTriangle, ChefHat, Laptop, ShoppingBag, Truck, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, Archive, Wallet, ClipboardCheck, AlertTriangle, ChefHat, Laptop, ShoppingBag, Truck, UtensilsCrossed, Package } from "lucide-react";
 import { ADMIN_ROUTES, STAFF_ROUTES } from "../routers/routePaths";
 import { ROLES } from "../tools/roles";
 import { adminNavigation } from "./admin/adminNavigation";
@@ -33,6 +33,7 @@ export const dashboardNavigation = {
   [ROLES.CUISINIER]: employeeSpace(S.CUISINIER, "Espace cuisine", "Cuisine", [
     { to: S.CUISINIER.HOME, label: "File de préparation", icon: ChefHat, end: true },
     { to: S.CUISINIER.INCIDENTS, label: "Incidents", icon: AlertTriangle, end: true },
+    { to: S.CUISINIER.STOCK, label: "Stock et FEFO", icon: Package, end: true },
   ]),
   [ROLES.CAISSIER]: employeeSpace(S.CAISSIER, "Espace caisse", "Caisse", [
     { to: S.CAISSIER.HOME, label: "Commandes en cours", icon: ShoppingBag, end: true },

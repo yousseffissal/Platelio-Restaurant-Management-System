@@ -16,6 +16,11 @@ export const ADMIN_ROUTES = {
   STOCK: "/admin/stock",
   STOCK_LOTS: "/admin/stock/lots",
   STOCK_MOVEMENTS: "/admin/stock/mouvements",
+  STOCK_CONTROL: "/admin/stock/controle",
+  STOCK_ALERTS: "/admin/stock/peremptions",
+  STOCK_LOSSES: "/admin/stock/pertes",
+  CHARGES: "/admin/finance/charges",
+  RENTABILITY: "/admin/finance/rentabilite",
   INCIDENTS: "/admin/incidents",
   REPORTS: "/admin/rapports",
 };
@@ -31,6 +36,7 @@ export const STAFF_ROUTES = {
   CUISINIER: {
     HOME: "/employee/cuisinier",
     INCIDENTS: "/employee/cuisinier/incidents",
+    STOCK: "/employee/cuisinier/stock",
     PLANNING: "/employee/cuisinier/mon-planning",
     SESSIONS: "/employee/cuisinier/sessions",
   },
