@@ -127,7 +127,11 @@ const ENDPOINTS = {
     ANNULER: (id) => `${API}/commandes/${id}/annuler`,
   },
 
+  STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements` },
   CUISINE: {
+    FILE: `${API}/cuisine/file`,
+    DEMARRER: (id) => `${API}/cuisine/lignes/${id}/demarrer`,
+    TERMINER: (id) => `${API}/cuisine/lignes/${id}/terminer`,
     POSTES: {
       GET_ALL: `${API}/cuisine/postes`,
       CREATE: `${API}/cuisine/postes`,
@@ -186,3 +190,5 @@ REPORTING: {
 };
 
 export default ENDPOINTS;
+
+

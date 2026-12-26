@@ -1,11 +1,6 @@
-
 import DashboardShell from "../../../components/DashboardShell";
-import StaffOrders from "../../../orders/StaffOrders";
+import { ROLES } from "../../../tools/roles";
 
 export default function CuisinierDashboard() {
-  return (
-    <DashboardShell title="Espace cuisine">
-      <StaffOrders role="CUISINIER" />
-    </DashboardShell>
-  );
+  return <DashboardShell role={ROLES.CUISINIER} />;
 }

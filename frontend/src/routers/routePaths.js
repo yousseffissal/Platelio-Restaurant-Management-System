@@ -11,5 +11,29 @@ export const ADMIN_ROUTES = {
   RESERVATIONS: "/admin/reservations",
   ORDERS: "/admin/commandes",
   SUPPLIERS: "/admin/fournisseurs",
+  STOCK: "/admin/stock",
+  INCIDENTS: "/admin/incidents",
   REPORTS: "/admin/rapports",
+};
+
+
+// Adresses des espaces employés, indépendantes de la configuration React Router.
+export const STAFF_ROUTES = {
+  SERVEUR: {
+    HOME: "/employee/serveur",
+    SESSIONS: "/employee/serveur/sessions",
+  },
+  CUISINIER: {
+    HOME: "/employee/cuisinier",
+    INCIDENTS: "/employee/cuisinier/incidents",
+    SESSIONS: "/employee/cuisinier/sessions",
+  },
+  CAISSIER: {
+    HOME: "/employee/caissier",
+    SESSIONS: "/employee/caissier/sessions",
+  },
+  LIVREUR: {
+    HOME: "/employee/livreur",
+    SESSIONS: "/employee/livreur/sessions",
+  },
 };

@@ -2,15 +2,15 @@ import { ChevronRight, LogOut, Menu } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import BrandLogo from "../../../components/BrandLogo";
-import { ADMIN_ROUTES as A } from "../../../routers/routePaths";
-import { adminItems } from "../adminNavigation";
 import { iconButton } from "../styles";
+import { dashboardNavigation } from "../../dashboardNavigation";
+import { ROLES } from "../../../tools/roles";
 import { employeeName, initials, roleLabel } from "../utils";
 
-export default function Header({ onMenu, menuOpen }) {
+export default function Header({ space = dashboardNavigation[ROLES.ADMIN], onMenu, menuOpen }) {
   const { user, requestLogout, loggingOut } = useAuth();
   const { pathname } = useLocation();
-  const current = adminItems.find(({ to }) => to === pathname.replace(/\/$/, ""));
+  const current = space.navigation.flatMap((group) => group.items).find(({ to }) => to === pathname.replace(/\/$/, ""));
   return (
     <header className="sticky top-2 z-30 mx-2 flex min-h-[68px] items-center justify-between gap-2 rounded-[22px] border border-platelio-panel bg-white/95 px-3 py-2.5 shadow-admin backdrop-blur sm:mx-3 sm:gap-4 sm:px-5 lg:top-4 lg:mx-0 lg:min-h-[72px]">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -25,11 +25,11 @@ export default function Header({ onMenu, menuOpen }) {
         >
           <Menu size={22} />
         </button>
-        <Link to={A.HOME} aria-label="Platelio — administration" className="shrink-0 lg:hidden">
+        <Link to={space.home} aria-label={`Platelio — ${space.title}`} className="shrink-0 lg:hidden">
           <BrandLogo variant="full-dark" className="h-auto w-24 xs:w-32" />
         </Link>
         <nav aria-label="Fil d’Ariane" className="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-          <Link to={A.HOME} className="font-medium text-platelio-muted transition hover:text-platelio-primary">Administration</Link>
+          <Link to={space.home} className="font-medium text-platelio-muted transition hover:text-platelio-primary">{space.title}</Link>
           <ChevronRight size={15} className="shrink-0 text-platelio-muted-light" />
           <span className="truncate font-bold" aria-current="page">{current?.label || "Page"}</span>
         </nav>

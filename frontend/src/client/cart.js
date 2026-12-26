@@ -59,6 +59,9 @@ export function toCartItem(product, quantity = 1) {
     return null;
   return {
     id: product.id,
+    cartKey: `${product.id}:${[...(product.ingredientsExclus ?? [])].sort((a,b)=>a-b).join(",")}`,
+    ingredientsExclus: [...(product.ingredientsExclus ?? [])],
+    sans: (product.composition ?? []).filter(i => (product.ingredientsExclus ?? []).includes(i.ingredientId)).map(i => i.designation),
     nom: product.nom,
     prixUnitaire: Number(product.prixUnitaire),
     prixEffectif: bestOffer(product)?.prixRemise ?? Number(product.prixUnitaire),
@@ -97,3 +100,4 @@ export const formatPrice = (value) =>
 export const DELIVERY_TIME_MIN = 20;
 export const estimatedArrival = (product) =>
   Number(product.tempsPreparationEstimeMin || 0) + DELIVERY_TIME_MIN;
+

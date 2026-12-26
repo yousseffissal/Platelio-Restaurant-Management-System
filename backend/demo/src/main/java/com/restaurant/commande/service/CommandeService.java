@@ -148,8 +148,12 @@ public class CommandeService {
                         (cible == StatutCommande.CONFIRMEE || cible == StatutCommande.ANNULEE))
                         || (c.modeConsommation() == ModeConsommation.A_EMPORTER && cible == StatutCommande.SERVIE)
                         || cible == StatutCommande.TERMINEE;
-                case CUISINIER -> cible == StatutCommande.EN_PREPARATION || cible == StatutCommande.PRETE;
-                case RESPONSABLE -> cible != StatutCommande.EN_LIVRAISON && cible != StatutCommande.LIVREE;
+                case CUISINIER -> false;
+                case RESPONSABLE -> cible != StatutCommande.EN_LIVRAISON
+                        && cible != StatutCommande.LIVREE
+                        && cible != StatutCommande.EN_PREPARATION
+                        && cible != StatutCommande.PRETE
+                        && cible != StatutCommande.TERMINEE;
                 default -> false;
             };
             if (!autorise) throw new ForbiddenException("Action non autorisée pour ce rôle");
@@ -161,11 +165,27 @@ public class CommandeService {
                 throw new BusinessException("La commande doit être servie ou livrée");
             if (cible == StatutCommande.ANNULEE && c.statut() == StatutCommande.EN_LIVRAISON)
                 throw new BusinessException("Utilisez le parcours de livraison");
+            // La clôture n'est possible qu'ici, après la vérification du rôle et du statut.
+            if (cible == StatutCommande.TERMINEE) {
+                return appliquerStatut(id, r, auteur.id());
+            }
             return changerStatut(id, r, auteur.id());
         });
     }
 
     public CommandeDetailDto changerStatut(long id, StatutCommandeRequest r, Long employeId) {
+        if (r.statut() == StatutCommande.TERMINEE)
+            throw new BusinessException("La clôture doit être effectuée par le caissier");
+        if (r.statut() == StatutCommande.EN_PREPARATION || r.statut() == StatutCommande.PRETE) throw new BusinessException("Utilisez la file de cuisine");
+        return appliquerStatut(id, r, employeId);
+    }
+
+    public void statutDepuisCuisine(long id, StatutCommande statut, long employeId) {
+        if (statut != StatutCommande.EN_PREPARATION && statut != StatutCommande.PRETE) throw new BusinessException("Statut cuisine invalide");
+        appliquerStatut(id, new StatutCommandeRequest(statut, "Préparation cuisine"), employeId);
+    }
+
+    private CommandeDetailDto appliquerStatut(long id, StatutCommandeRequest r, Long employeId) {
         return db.inTransaction(() -> {
             Commande c = commandes.lockById(id)
                     .orElseThrow(() -> new NotFoundException("Commande introuvable"));
@@ -175,8 +195,7 @@ public class CommandeService {
             }
 
             commandes.changerStatut(id, r.statut());
-            if (r.statut() == StatutCommande.EN_PREPARATION) lignes.demarrerPreparation(id);
-            if (r.statut() == StatutCommande.PRETE) lignes.terminerPreparation(id);
+            if (r.statut() == StatutCommande.CONFIRMEE) eventBus.publish(new com.restaurant.events.CommandeConfirmeeEvent(id));
             historique.creer(id, employeId, c.statut(), r.statut(), r.descriptionChangement());
 
             eventBus.publish(new CommandeStatutChangeEvent(
@@ -190,6 +209,12 @@ public class CommandeService {
             ));
 
             if (r.statut() == StatutCommande.ANNULEE) {
+                db.withConnection(conn -> {
+                    try (var ps = conn.prepareStatement("UPDATE poste_cuisine p JOIN (SELECT poste_cuisine_id, COUNT(*) AS n FROM ligne_commande WHERE commande_id = ? AND statut_preparation IN ('EN_ATTENTE','EN_PREPARATION') AND poste_cuisine_id IS NOT NULL GROUP BY poste_cuisine_id) x ON x.poste_cuisine_id = p.id SET p.charge_actuelle = GREATEST(p.charge_actuelle - x.n, 0)")) {
+                        ps.setLong(1, id); ps.executeUpdate();
+                    }
+                    return null;
+                });
                 lignes.annulerEnAttente(id);
                 // Une livraison associée ne reste pas active après annulation.
                 LivraisonDao livraisons = new LivraisonDao(db);

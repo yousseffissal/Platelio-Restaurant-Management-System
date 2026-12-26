@@ -1,6 +1,6 @@
 import DashboardShell from "../../../components/DashboardShell";
-import StaffOrders from "../../../orders/StaffOrders";
+import { ROLES } from "../../../tools/roles";
 
 export default function LivreurDashboard() {
-  return <DashboardShell title="Espace livraison"><StaffOrders role="LIVREUR" /></DashboardShell>;
+  return <DashboardShell role={ROLES.LIVREUR} />;
 }

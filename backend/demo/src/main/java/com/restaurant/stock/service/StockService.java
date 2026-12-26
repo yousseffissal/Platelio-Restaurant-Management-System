@@ -51,6 +51,10 @@ public class StockService {
     }
 
     /** Appelé à la confirmation d'une commande. Une rupture annule la transaction. */
+    public void consommerPourLigne(long ligneId, long commandeId, long employeId) {
+        db.runInTransaction(() -> besoins.besoinsPourLigne(ligneId).forEach((ingredientId, quantite) ->
+            prelever(ingredientId, quantite, false, TypeMouvementStock.SORTIE_CONSOMMATION, "Ligne " + ligneId, employeId, commandeId)));
+    }
     public void consommerPourCommande(long commandeId) {
         db.runInTransaction(() -> besoins.besoinsPourCommande(commandeId).forEach((ingredientId, quantite) ->
                 prelever(ingredientId, quantite, false, TypeMouvementStock.SORTIE_CONSOMMATION, "Commande " + commandeId, null, commandeId)));
@@ -128,3 +132,4 @@ public class StockService {
         if (reste.signum() > 0) throw new BusinessException("Stock insuffisant : " + getIngredient(ingredientId).designation());
     }
 }
+

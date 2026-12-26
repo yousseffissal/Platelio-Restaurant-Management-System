@@ -11,7 +11,7 @@ import com.restaurant.stock.dao.MouvementDao;
 import com.restaurant.stock.dao.SqlBesoinsIngredients;
 import com.restaurant.stock.handler.StockHandler;
 import com.restaurant.stock.service.StockService;
-import com.restaurant.events.CommandeConfirmeeEvent;;
+import com.restaurant.events.LignePreparationDemarreeEvent;
 public class StockModule implements Module {
     public void createServices(AppContext ctx) {
         Database db = ctx.database();
@@ -22,7 +22,8 @@ public class StockModule implements Module {
         StockService stock = ctx.get(StockService.class);
         new StockHandler(ctx.router(), stock);
         // Abonné critique : une rupture de stock annule la confirmation de la commande
-        ctx.eventBus().subscribe(CommandeConfirmeeEvent.class, e -> stock.consommerPourCommande(e.commandeId()));
+        ctx.eventBus().subscribe(LignePreparationDemarreeEvent.class, e -> stock.consommerPourLigne(e.ligneId(), e.commandeId(), e.employeId()));
         ctx.scheduler().every(24, TimeUnit.HOURS, stock::controlerPeremption);
     }
 }
+

@@ -30,7 +30,7 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
     event.preventDefault();
     if (sending.current || disabled || !items.length) return;
     const articles = items.map((item) => ({
-      produitId: item.id, quantite: item.quantity,
+      produitId: item.id, quantite: item.quantity, ingredientsExclus: item.ingredientsExclus ?? [],
       prixAttendu: effectivePrice(productFor(item.id) ?? item, item.quantity),
     }));
     const body = { modeConsommation: mode, adresseLivraison: mode === "LIVRAISON" ? address.trim() : null,
@@ -85,3 +85,4 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
     <button disabled={disabled || busy} className={primary} type="submit">{busy ? <LoaderCircle size={18} className="animate-spin"/> : <ArrowRight size={18}/>} {busy ? "Envoi…" : uncertain ? "Réessayer l’envoi" : "Envoyer ma commande"}</button>
   </form>;
 }
+

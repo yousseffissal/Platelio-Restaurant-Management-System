@@ -8,13 +8,15 @@ import IncidentDialog from "../components/IncidentDialog";
 import { Empty, ErrorNotice, Field, Loading, PageHeading, Panel, SuccessNotice, inputStyle, primaryButton, secondaryButton, tableCell, tableHead } from "../components/shared";
 import { INCIDENT_TYPES, RESOLUTION, formatDateTime } from "../cuisineUtils";
 
+const EMPTY_INCIDENTS = [];
+
 export default function Incidents() {
   const { data, error, loading, refresh } = usePolling(getIncidents, 15000);
   const [statut, setStatut] = useState("OUVERTS");
   const [type, setType] = useState("");
   const [form, setForm] = useState(false);
   const [success, setSuccess] = useState("");
-  const all = data ?? [];
+  const all = data ?? EMPTY_INCIDENTS;
   const rows = useMemo(() => all.filter((i) =>
     (statut === "TOUS" || (statut === "OUVERTS" ? !i.resolu : i.resolu)) && (!type || i.type === type)
   ).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "")), [all, statut, type]);
@@ -36,7 +38,7 @@ export default function Incidents() {
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
 
-      {data && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {data && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
         <CountCard label="Ouverts" value={open.length} icon={ShieldAlert} tone="bg-red-50 text-red-700" />
         <CountCard label="Retards ouverts" value={open.filter((i) => i.type === "RETARD").length} icon={Flag} tone="bg-amber-50 text-amber-700" />
         <CountCard label="Ruptures ouvertes" value={open.filter((i) => i.type === "INGREDIENT_MANQUANT").length} icon={AlertTriangle} tone="bg-orange-50 text-orange-700" />
@@ -44,7 +46,7 @@ export default function Incidents() {
       </div>}
 
       <Panel>
-        <div className="grid items-end gap-3 border-b border-[#f1e7e3] p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto]">
+        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto]">
           <Field label="Statut">
             <select className={inputStyle} value={statut} onChange={(e) => setStatut(e.target.value)}>
               <option value="OUVERTS">Ouverts</option>
@@ -66,14 +68,14 @@ export default function Incidents() {
             ? <Empty icon={ShieldAlert} title="Aucun incident" description="Aucun incident ne correspond à ces filtres." />
             : <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse text-left">
-                  <thead className="bg-[#faf6f3]"><tr>
+                  <thead className="bg-platelio-subtle"><tr>
                     <th scope="col" className={tableHead}>Date</th>
                     <th scope="col" className={tableHead}>Type</th>
                     <th scope="col" className={tableHead}>Description</th>
                     <th scope="col" className={tableHead}>Commande</th>
                     <th scope="col" className={tableHead}>Statut</th>
                   </tr></thead>
-                  <tbody className="divide-y divide-[#f1e7e3]">
+                  <tbody className="divide-y divide-platelio-border">
                     {rows.map((i) => <tr key={i.id} className="hover:bg-platelio-background/70">
                       <td className={`${tableCell} whitespace-nowrap`}>{formatDateTime(i.date)}</td>
                       <td className={tableCell}><StatusPill status={i.type} map={INCIDENT_TYPES} /></td>
@@ -84,7 +86,7 @@ export default function Incidents() {
                   </tbody>
                 </table>
               </div>}
-          <div className="border-t border-[#f1e7e3] px-5 py-4 text-sm text-[#78646d]">{rows.length} sur {all.length} incident(s)</div>
+          <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} sur {all.length} incident(s)</div>
         </>}
       </Panel>
       {form && <IncidentDialog initialType="AUTRE" onClose={() => setForm(false)} onSaved={saved} />}

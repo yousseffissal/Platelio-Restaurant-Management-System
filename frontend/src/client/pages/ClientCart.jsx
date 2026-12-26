@@ -159,7 +159,7 @@ export default function ClientCart() {
               return (
                 <article
                   className={`${panel} grid grid-cols-[76px_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[90px_minmax(0,1fr)] lg:grid-cols-[90px_minmax(0,1fr)_auto]`}
-                  key={item.id}
+                  key={item.cartKey}
                 >
                   <FoodImage
                     product={item}
@@ -169,6 +169,7 @@ export default function ClientCart() {
                     <span className="break-words text-xs font-semibold text-client-primary">
                       {item.categorieNom}
                     </span>
+                    {item.sans?.length > 0 && <p className="text-xs text-client-muted">Sans : {item.sans.join(", ")}</p>}
                     <Link to={R.PRODUCT(item.id)}>
                       <h2 className="break-words text-base font-extrabold">
                         {item.nom}
@@ -189,7 +190,7 @@ export default function ClientCart() {
                       <QuantityControl
                         quantity={item.quantity}
                         onChange={(quantity) =>
-                          dispatch(setCartQuantity({ id: item.id, quantity }))
+                          dispatch(setCartQuantity({ id: item.cartKey, quantity }))
                         }
                         label={`Quantité — ${item.nom}`}
                       />
@@ -202,7 +203,7 @@ export default function ClientCart() {
                     <button
                       type="button"
                       className={`${iconButton} text-client-primary`}
-                      onClick={() => dispatch(removeFromCart(item.id))}
+                      onClick={() => dispatch(removeFromCart(item.cartKey))}
                       aria-label={`Retirer ${item.nom}`}
                     >
                       <Trash2 size={19} />
@@ -258,3 +259,4 @@ export default function ClientCart() {
     </section>
   );
 }
+
