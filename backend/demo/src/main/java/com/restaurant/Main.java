@@ -35,11 +35,8 @@ public class Main {
                 new CommandeModule(),
                 new CuisineModule(),
                 new LivraisonModule(),
-<<<<<<< Updated upstream
                 new CaisseModule(),
-=======
                 new FacturationModule(),
->>>>>>> Stashed changes
                 new StockModule(),
                 new FournisseurModule(),
                 new ReportingModule()
