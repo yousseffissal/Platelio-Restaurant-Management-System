@@ -70,6 +70,18 @@ public class CommandeDao extends GenericDao<Commande, Long> {
     public com.restaurant.core.PageResult<Commande> listerVisible(
             StatutCommande statut, ModeConsommation mode, Long clientId,
             com.restaurant.core.Role role, int page, int taille) {
+        return listerVisible(statut, mode, clientId, role, page, taille, false);
+    }
+
+    public com.restaurant.core.PageResult<Commande> listerVisible(
+            StatutCommande statut, ModeConsommation mode, Long clientId,
+            com.restaurant.core.Role role, int page, int taille, boolean actives) {
+        return listerVisible(statut, mode, clientId, role, page, taille, actives, actives);
+    }
+
+    public com.restaurant.core.PageResult<Commande> listerVisible(
+            StatutCommande statut, ModeConsommation mode, Long clientId,
+            com.restaurant.core.Role role, int page, int taille, boolean actives, boolean ancienDabord) {
         String scope = switch (role) {
             case CLIENT -> " AND client_id = ?";
             case SERVEUR -> " AND mode_consommation = 'SUR_PLACE'";
@@ -82,7 +94,8 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         var args = new java.util.ArrayList<Object>();
         java.util.Collections.addAll(args, s, s, m, m);
         if (role == com.restaurant.core.Role.CLIENT) args.add(clientId);
-        String filtre = FILTRE + scope;
+        String filtre = FILTRE + scope + (actives
+                ? " AND statut <> 'TERMINEE'" + (statut == null ? " AND statut <> 'ANNULEE'" : "") : "");
         long total = db.withConnection(c -> {
             try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + filtre)) {
                 for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
@@ -92,7 +105,7 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         args.add(taille);
         args.add((page - 1) * taille);
         return new com.restaurant.core.PageResult<>(
-                query("SELECT * FROM commande" + filtre + " ORDER BY date_creation DESC, id DESC LIMIT ? OFFSET ?", args.toArray()),
+                query("SELECT * FROM commande" + filtre + (ancienDabord ? " ORDER BY date_creation ASC, id ASC" : " ORDER BY date_creation DESC, id DESC") + " LIMIT ? OFFSET ?", args.toArray()),
                 page, taille, total);
     }
 

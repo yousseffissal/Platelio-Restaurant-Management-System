@@ -127,6 +127,15 @@ const ENDPOINTS = {
     ANNULER: (id) => `${API}/commandes/${id}/annuler`,
   },
 
+  CAISSE: {
+    LIVREURS: `${API}/caisse/livreurs`,
+    REMISE: (id) => `${API}/caisse/livreurs/${id}`,
+    ENCAISSER_LIVREUR: (id) => `${API}/caisse/livreurs/${id}/encaisser`,
+    ENCAISSER_COMMANDE: (id) => `${API}/caisse/commandes/${id}/encaisser`,
+    JOURS: `${API}/caisse/jours`,
+    JOUR: `${API}/caisse/jour`,
+  },
+
   STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements` },
   CUISINE: {
     FILE: `${API}/cuisine/file`,

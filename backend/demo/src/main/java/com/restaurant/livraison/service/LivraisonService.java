@@ -69,6 +69,10 @@ public class LivraisonService {
         return new PageResult<>(elements, page, taille, dao.compter(statut, employeId));
     }
 
+    public PageResult<Livraison> listerActives(StatutLivraison statut, long employeId, int page, int taille) {
+        return db.inTransaction(() -> dao.listerActives(statut, employeId, page, taille));
+    }
+
     public Livraison creer(LivraisonRequest r) {
         return db.inTransaction(() -> {
             var commande = commandes.lockById(r.commandeId())

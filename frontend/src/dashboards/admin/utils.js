@@ -68,6 +68,7 @@ const ACTIONS = {
   PRODUIT_MODIFIE: "Produit modifié",
   PRODUIT_DISPONIBLE: "Produit disponible",
   PRODUIT_INDISPONIBLE: "Produit indisponible",
+  CAISSE_ENCAISSEMENT: "Encaissement de caisse",
   SESSION_CREE: "Connexion",
   SESSION_DECONNECTEE: "Déconnexion",
   SESSION_REVOQUEE: "Session révoquée",

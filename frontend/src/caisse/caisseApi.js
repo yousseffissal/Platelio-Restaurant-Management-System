@@ -1,0 +1,28 @@
+import http from "../api/axios";
+import E from "../tools/Endpoints";
+
+export const caisseApi = {
+  livreurs: async (signal) => (await http.get(E.CAISSE.LIVREURS, { signal })).data,
+  remise: async (id, signal) => (await http.get(E.CAISSE.REMISE(id), { signal })).data,
+  encaisserLivreur: async (id, commandeIds, montantRecu) =>
+    (await http.post(E.CAISSE.ENCAISSER_LIVREUR(id), { commandeIds, montantRecu })).data,
+  encaisserCommande: async (id, montantRecu) =>
+    (await http.post(E.CAISSE.ENCAISSER_COMMANDE(id), { montantRecu })).data,
+  jours: async (page, signal) => (await http.get(E.CAISSE.JOURS, { params: { page, taille: 10 }, signal })).data,
+  jour: async (date, page, signal) => (await http.get(E.CAISSE.JOUR, { params: { date: date || undefined, page, taille: 12 }, signal })).data,
+};
+
+// Comparaison en centimes sans soustraction flottante ; le serveur revérifie en BigDecimal.
+export function cents(value) {
+  const str = String(value ?? "").trim().replace(",", ".");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(str)) return null;
+  const [units, fraction = ""] = str.split(".");
+  return BigInt(units) * 100n + BigInt(fraction.padEnd(2, "0"));
+}
+export function montantExact(received, total) {
+  const n = cents(received);
+  return n !== null && n === cents(total);
+}
+export function montantNormalise(value) {
+  return value.trim().replace(",", ".");
+}

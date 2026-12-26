@@ -83,6 +83,8 @@ const LivreurDashboard = lazy(
 );
 
 const StaffOrders = lazy(() => import("../orders/StaffOrders"));
+const RemisesLivreurs = lazy(() => import("../caisse/RemisesLivreurs"));
+const CaisseRecettes = lazy(() => import("../caisse/CaisseRecettes"));
 const StaffSessions = lazy(() => import("../dashboards/shared/pages/StaffSessions"));
 const FilePreparation = lazy(() => import("../dashboards/cuisinier/pages/FilePreparation"));
 const Incidents = lazy(() => import("../dashboards/cuisinier/pages/Incidents"));
@@ -168,6 +170,8 @@ const router = createBrowserRouter([
               { path: A.TABLES, element: <Tables /> },
               { path: A.RESERVATIONS, element: <Reservations /> },
               { path: A.ORDERS, element: <AdminOrders /> },
+              { path: A.ARCHIVES, element: <StaffOrders key="admin-archives" role={ROLES.ADMIN} archive /> },
+              { path: A.CAISSE, element: <CaisseRecettes /> },
               { path: A.SUPPLIERS, element: <Fournisseurs /> },
               { path: A.REPORTS, element: <Rapports /> },
               { path: A.STOCK, element: <Stock /> },
@@ -210,7 +214,11 @@ const router = createBrowserRouter([
               </RoleGuard>
             ),
             children: [
-              { index: true, element: <StaffOrders role={ROLES.CAISSIER} /> },
+              { index: true, element: <StaffOrders key="caissier-actives" role={ROLES.CAISSIER} /> },
+              { path: STAFF_ROUTES.CAISSIER.SERVIES, element: <StaffOrders key="caissier-servies" role={ROLES.CAISSIER} served /> },
+              { path: STAFF_ROUTES.CAISSIER.REMISES, element: <RemisesLivreurs /> },
+              { path: STAFF_ROUTES.CAISSIER.ARCHIVES, element: <StaffOrders key="caissier-archives" role={ROLES.CAISSIER} archive /> },
+              { path: STAFF_ROUTES.CAISSIER.CAISSE, element: <CaisseRecettes /> },
               { path: STAFF_ROUTES.CAISSIER.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],

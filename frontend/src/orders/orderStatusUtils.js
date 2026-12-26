@@ -15,10 +15,8 @@ export function dateOrder(value) {
 export function operations(order, role) {
   if (!order) return [];
   const { statut: s, modeConsommation: mode } = order;
-  // Une commande remise ou livrée ne peut être clôturée que par la caisse.
-  if (["SERVIE", "LIVREE"].includes(s)) {
-    return role === "CAISSIER" ? ["TERMINEE"] : [];
-  }
+  // La clôture financière passe exclusivement par le module caisse.
+  if (["SERVIE", "LIVREE"].includes(s)) return [];
   if (role === "CAISSIER") {
     if (s === "EN_ATTENTE" && mode !== "SUR_PLACE") return ["CONFIRMEE", "ANNULEE"];
     if (["CONFIRMEE", "EN_PREPARATION", "PRETE"].includes(s) && mode !== "SUR_PLACE")

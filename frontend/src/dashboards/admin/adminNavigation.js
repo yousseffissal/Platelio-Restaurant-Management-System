@@ -13,7 +13,7 @@ import {
   Tags,
   ShoppingBag,
   Truck,
-  BarChart3, Package, AlertTriangle,
+  BarChart3, Package, AlertTriangle, Archive, Wallet,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -35,6 +35,8 @@ export const adminNavigation = [
     label: "Restaurant",
     items: [
       { to: A.ORDERS, label: "Commandes", icon: ShoppingBag },
+      { to: A.ARCHIVES, label: "Archives des commandes", icon: Archive },
+      { to: A.CAISSE, label: "Caisse et recettes", icon: Wallet },
       { to: A.PRODUCTS, label: "Produits", icon: UtensilsCrossed },
       { to: A.CATEGORIES, label: "Catégories", icon: Tags },
       { to: A.TABLES, label: "Plan de salle", icon: LayoutGrid },

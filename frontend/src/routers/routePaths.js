@@ -10,6 +10,8 @@ export const ADMIN_ROUTES = {
   TABLES: "/admin/salle",
   RESERVATIONS: "/admin/reservations",
   ORDERS: "/admin/commandes",
+  ARCHIVES: "/admin/archives-commandes",
+  CAISSE: "/admin/caisse",
   SUPPLIERS: "/admin/fournisseurs",
   STOCK: "/admin/stock",
   INCIDENTS: "/admin/incidents",
@@ -30,6 +32,10 @@ export const STAFF_ROUTES = {
   },
   CAISSIER: {
     HOME: "/employee/caissier",
+    SERVIES: "/employee/caissier/servies",
+    REMISES: "/employee/caissier/remises-livreurs",
+    ARCHIVES: "/employee/caissier/archives-commandes",
+    CAISSE: "/employee/caissier/caisse",
     SESSIONS: "/employee/caissier/sessions",
   },
   LIVREUR: {

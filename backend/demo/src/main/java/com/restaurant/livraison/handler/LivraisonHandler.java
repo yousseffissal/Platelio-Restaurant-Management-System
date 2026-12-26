@@ -32,7 +32,9 @@ public class LivraisonHandler {
             StatutLivraison statut = parseStatut(c.queryParam("statut"));
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.noStore().json(service.lister(statut, c.currentUser().id(), page, taille));
+            c.noStore().json("true".equals(c.queryParam("actives"))
+                    ? service.listerActives(statut, c.currentUser().id(), page, taille)
+                    : service.lister(statut, c.currentUser().id(), page, taille));
         });
 
         r.get("/api/livraisons/{id}", lectureDetail, c ->

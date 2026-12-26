@@ -61,6 +61,26 @@ public class LivraisonDao extends GenericDao<Livraison, Long> {
         });
     }
 
+    /** La liste de travail exclut les commandes clôturées avant la pagination. */
+    public com.restaurant.core.PageResult<Livraison> listerActives(StatutLivraison statut, long employeId,
+            int page, int taille) {
+        String s = statut == null ? null : statut.name();
+        String from = """
+                FROM livraison l JOIN commande c ON c.id = l.commande_id
+                WHERE l.employe_id = ? AND (? IS NULL OR l.statut = ?)
+                  AND c.statut <> 'TERMINEE'
+                """ + (statut == null ? " AND l.statut <> 'ECHOUEE'" : "");
+        long total = db.withConnection(conn -> {
+            try (var ps = conn.prepareStatement("SELECT COUNT(*) " + from)) {
+                ps.setLong(1, employeId); ps.setString(2, s); ps.setString(3, s);
+                try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+            }
+        });
+        return new com.restaurant.core.PageResult<>(query("SELECT l.* " + from +
+                " ORDER BY c.date_creation ASC, c.id ASC LIMIT ? OFFSET ?", employeId, s, s, taille, (page - 1) * taille),
+                page, taille, total);
+    }
+
     public long creer(LivraisonRequest r) {
         boolean assignee = r.employeId() != null;
         return insert(
