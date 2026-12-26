@@ -74,3 +74,18 @@ SET i.quantite_disponible = (
 );
 
 COMMIT;
+
+UPDATE ingredient i
+JOIN (
+    SELECT
+        ingredient_id,
+        SUM(quantite_restante) AS stock
+    FROM lot_ingredient
+    WHERE date_peremption IS NULL
+       OR date_peremption >= CURDATE()
+    GROUP BY ingredient_id
+    HAVING SUM(quantite_restante) > 0
+    ORDER BY ingredient_id
+    LIMIT 5
+) s ON s.ingredient_id = i.id
+SET i.seuil_minimal = s.stock * 1.5;

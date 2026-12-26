@@ -93,7 +93,7 @@ public class ReportingDao {
     public List<MargeDto> marges(LocalDateTime d, LocalDateTime f) {
         return db.withConnection(c -> {
             try (PreparedStatement ps = c.prepareStatement("SELECT p.nom, " + CA + ", SUM(lc.quantite * COALESCE(cr.cout, 0)) " + VENTES.replace("WHERE",
-                    "LEFT JOIN (SELECT r.produit_id, SUM(lr.quantite * ia.prix_moyen) AS cout FROM recette r JOIN ligne_recette lr ON lr.recette_id = r.id "
+                    "LEFT JOIN (SELECT r.produit_id, SUM(lr.quantite_necessaire * ia.prix_moyen) AS cout FROM recette r JOIN ligne_recette lr ON lr.recette_id = r.id "
                     + "JOIN (SELECT ingredient_id, AVG(prix_unitaire_achat) AS prix_moyen FROM lot_ingredient GROUP BY ingredient_id) ia "
                     + "ON ia.ingredient_id = lr.ingredient_id GROUP BY r.produit_id) cr ON cr.produit_id = p.id WHERE")
                     + "GROUP BY p.id, p.nom ORDER BY 2 DESC")) {

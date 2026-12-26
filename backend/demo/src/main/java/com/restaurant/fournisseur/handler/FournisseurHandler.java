@@ -11,11 +11,24 @@ import com.restaurant.fournisseur.dto.StatutRequest;
 import com.restaurant.fournisseur.model.StatutCommandeFournisseur;
 import com.restaurant.fournisseur.service.CommandeFournisseurService;
 import com.restaurant.fournisseur.service.FournisseurService;
+import com.restaurant.fournisseur.service.InvitationFournisseurService;
+import com.restaurant.fournisseur.dto.ReponseFournisseurRequest;
 import java.util.Set;
 
 public class FournisseurHandler {
-    public FournisseurHandler(Router r, FournisseurService fournisseurs, CommandeFournisseurService commandes) {
+    public FournisseurHandler(Router r, FournisseurService fournisseurs, CommandeFournisseurService commandes, InvitationFournisseurService invitations) {
         Role resp = Role.RESPONSABLE;
+        // Les routes publiques ne connaissent qu'un jeton aléatoire, jamais un ID de commande.
+        r.post("/api/fournisseurs/reponse/consulter", Role.PUBLIC, c -> {
+            var q = c.body(ReponseFournisseurRequest.class);
+            c.noStore().json(invitations.consulter(q.token()));
+        });
+        r.post("/api/fournisseurs/reponse", Role.PUBLIC, c -> {
+            var q = c.body(ReponseFournisseurRequest.class);
+            c.noStore().json(invitations.repondre(q));
+        });
+        r.post("/api/commandes-fournisseurs/{id}/envoi", resp, c ->
+                c.noStore().json(invitations.envoyer(c.pathLong("id"), c.currentUser().id())));
         r.get("/api/fournisseurs", resp, c -> c.json(fournisseurs.lister().stream().map(FournisseurDto::from).toList()));
         r.post("/api/fournisseurs", resp, c -> {
             FournisseurRequest q = c.body(FournisseurRequest.class);

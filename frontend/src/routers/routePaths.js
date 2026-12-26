@@ -43,3 +43,5 @@ export const STAFF_ROUTES = {
     SESSIONS: "/employee/livreur/sessions",
   },
 };
+
+export const SUPPLIER_RESPONSE_ROUTE = "/fournisseur/reponse";

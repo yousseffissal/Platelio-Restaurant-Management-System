@@ -2,7 +2,7 @@
 import { lazy } from "react";
 import { createBrowserRouter, Outlet, matchPath } from "react-router-dom";
 import { ROLES } from "../tools/roles";
-import { ADMIN_ROUTES, STAFF_ROUTES } from "./routePaths";
+import { ADMIN_ROUTES, STAFF_ROUTES, SUPPLIER_RESPONSE_ROUTE } from "./routePaths";
 export { ADMIN_ROUTES };
 
 // Toutes les URL de l'interface sont définies ici.
@@ -111,7 +111,9 @@ const IncidentsAdmin = lazy(() => import("../dashboards/admin/pages/IncidentsAdm
 const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
 const A = ADMIN_ROUTES;
+const SupplierResponse = lazy(() => import("../fournisseur/SupplierResponse"));
 const router = createBrowserRouter([
+  { path: SUPPLIER_RESPONSE_ROUTE, element: <SupplierResponse /> },
   // Le catalogue est public ; le compte, le panier et les favoris sont privés.
   {
     path: C.HOME,

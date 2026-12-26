@@ -168,6 +168,8 @@ const ENDPOINTS = {
   },
 
   FOURNISSEURS: {
+  CONSULTER_REPONSE: "/api/fournisseurs/reponse/consulter",
+  REPONSE: "/api/fournisseurs/reponse",
   GET_ALL: "/api/fournisseurs",
   CREATE: "/api/fournisseurs",
   UPDATE: (id) => `/api/fournisseurs/${id}`,
@@ -179,6 +181,7 @@ COMMANDES_FOURNISSEURS: {
   DETAIL: (id) => `/api/commandes-fournisseurs/${id}`,
   STATUT: (id) => `/api/commandes-fournisseurs/${id}/statut`,
   RECEPTION: (id) => `/api/commandes-fournisseurs/${id}/reception`,
+  ENVOI: (id) => `/api/commandes-fournisseurs/${id}/envoi`,
 },
 REPORTING: {
   VENTES_PRODUITS: "/api/reporting/ventes/produits",
