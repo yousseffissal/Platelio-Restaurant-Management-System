@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.reporting.ReportingModule;
+import com.restaurant.facturation.FacturationModule;
 import com.restaurant.salle.SalleModule;
 import com.restaurant.stock.StockModule;
 import com.restaurant.client.ClientModule;
@@ -34,7 +35,8 @@ public class Main {
                 new CaisseModule(),
                 new StockModule(),
                 new FournisseurModule(),
-                new ReportingModule()
+                new ReportingModule(),
+                new FacturationModule()
         );
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
