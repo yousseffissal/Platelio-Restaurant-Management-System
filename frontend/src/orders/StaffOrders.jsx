@@ -194,7 +194,13 @@ export default function StaffOrders({ role, archive = false, served = false }) {
             <div className="space-y-4 p-4 sm:p-6">
               <ErrorNotice message={detail.error} retry={detail.refresh} />
               {order && (
-                <OrderDetail order={order} appearance="staff">
+                <OrderDetail
+                  order={order}
+                  appearance="staff"
+                  canViewFacture={["RESPONSABLE", "CAISSIER", "SERVEUR"].includes(role)}
+                  userRole={role}
+                  onFactureChanged={refresh}
+                >
                   {!archive && (
                     <>
                       <StaffOrderActions

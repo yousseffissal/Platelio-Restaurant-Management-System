@@ -2,6 +2,7 @@ import {
   CalendarCheck,
   CalendarDays,
   Archive,
+  FileText,
   Wallet,
   ClipboardCheck,
   AlertTriangle,
@@ -59,6 +60,7 @@ export const dashboardNavigation = {
     { to: S.CAISSIER.REMISES, label: "Remises des livreurs", icon: Truck, end: true },
     { to: S.CAISSIER.ARCHIVES, label: "Archives des commandes", icon: Archive, end: true },
     { to: S.CAISSIER.CAISSE, label: "Caisse et recettes", icon: Wallet, end: true },
+    { to: S.CAISSIER.FACTURES, label: "Factures", icon: FileText, end: true },
   ]),
   [ROLES.LIVREUR]: employeeSpace(S.LIVREUR, "Espace livraison", "Livraison", [
     { to: S.LIVREUR.HOME, label: "Mes livraisons", icon: Truck, end: true },

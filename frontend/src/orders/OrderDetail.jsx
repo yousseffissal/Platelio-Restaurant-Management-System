@@ -1,9 +1,20 @@
-import { Check, Clock3, MapPin, Phone, Truck, Utensils, CalendarClock } from "lucide-react";
+import { useState } from "react";
+import { Check, Clock3, FileText, MapPin, Phone, Truck, Utensils, CalendarClock } from "lucide-react";
 import OrderStatus from "./OrderStatus.jsx";
 import { labels, modes, dateOrder } from "./orderStatusUtils.js";
 import { formatPrice } from "../client/cart";
+import FactureDetailModal from "../facturation/FactureDetailModal";
+import { secondaryButton } from "../dashboards/admin/styles";
 
-export default function OrderDetail({ order, children, appearance = "client" }) {
+export default function OrderDetail({
+  order,
+  children,
+  appearance = "client",
+  canViewFacture = false,
+  userRole = null,
+  onFactureChanged = null,
+}) {
+  const [factureOpen, setFactureOpen] = useState(false);
   // La page client conserve son propre thème.
   const staff = appearance === "staff";
   const muted = staff ? "text-platelio-muted" : "text-client-muted";
@@ -21,7 +32,18 @@ export default function OrderDetail({ order, children, appearance = "client" }) 
         <h2 className="break-all text-lg font-extrabold sm:text-2xl">{order.numeroUnique}</h2>
         <p className={`mt-1 flex items-center gap-1 text-xs ${muted}`}><CalendarClock size={14}/>{dateOrder(order.dateCreation)} · {modes[order.modeConsommation]}{order.tableId ? ` · Table #${order.tableId}` : ""}</p>
       </div>
-      <OrderStatus status={order.statut} appearance={appearance} />
+      <div className="flex flex-wrap items-center gap-2">
+        {staff && canViewFacture && (
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setFactureOpen(true)}
+          >
+            <FileText size={16} /> Facture
+          </button>
+        )}
+        <OrderStatus status={order.statut} appearance={appearance} />
+      </div>
     </div>
     {children}
     <div className={`rounded-2xl border ${border} p-4 ${surface}`}>
@@ -57,5 +79,13 @@ export default function OrderDetail({ order, children, appearance = "client" }) 
         </li>)}
       </ol>
     </div>
+    {factureOpen && (
+      <FactureDetailModal
+        commandeId={order.id}
+        role={userRole}
+        onClose={() => setFactureOpen(false)}
+        onChanged={(updated) => onFactureChanged?.(updated)}
+      />
+    )}
   </div>;
 }

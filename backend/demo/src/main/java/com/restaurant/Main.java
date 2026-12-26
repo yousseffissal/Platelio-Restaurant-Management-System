@@ -32,11 +32,11 @@ public class Main {
                 new CommandeModule(),
                 new CuisineModule(),
                 new LivraisonModule(),
+                new FacturationModule(),
                 new CaisseModule(),
                 new StockModule(),
                 new FournisseurModule(),
-                new ReportingModule(),
-                new FacturationModule()
+                new ReportingModule()
         );
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));

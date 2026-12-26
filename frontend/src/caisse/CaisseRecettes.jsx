@@ -33,6 +33,7 @@ import {
 import { DataTable } from "../dashboards/shared/DataExplorer";
 import { allPages } from "../dashboards/shared/dataTools";
 import { useDashboardPreferences } from "../dashboards/shared/dashboardPreferences";
+import { useAuth } from "../context/AuthContext";
 import Modal from "../components/Modal";
 
 function dateLabel(value) {
@@ -218,6 +219,7 @@ function amountMatches(value, filters) {
 }
 
 function DailyDialog({ date, onClose }) {
+  const { user } = useAuth() || {};
   const [view, setView] = useState("summary");
   const [selected, setSelected] = useState(null);
   const [filters, setFilters] = useState(emptyDetail);
@@ -310,7 +312,13 @@ function DailyDialog({ date, onClose }) {
             <>
               <ErrorNotice message={detail.error} retry={detail.refresh} />
               {detail.data && (
-                <OrderDetail order={detail.data} appearance="staff" />
+                <OrderDetail
+                  order={detail.data}
+                  appearance="staff"
+                  canViewFacture={["RESPONSABLE", "CAISSIER"].includes(user?.role)}
+                  userRole={user?.role}
+                  onFactureChanged={req.refresh}
+                />
               )}
             </>
           )

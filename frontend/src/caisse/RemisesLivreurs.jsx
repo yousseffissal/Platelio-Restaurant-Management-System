@@ -7,6 +7,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { caisseApi, montantExact, montantNormalise } from "./caisseApi";
+import { MODE_PAIEMENTS, MODE_PAIEMENT_LABELS } from "../facturation/factureApi";
+import { ROLES } from "../tools/roles";
 import useOrderPoll from "../orders/useOrderPoll";
 import DataExplorer from "../dashboards/shared/DataExplorer";
 import { staffOrders } from "../orders/orderApi";
@@ -33,6 +35,8 @@ import Modal from "../components/Modal";
 
 function RemiseForm({ remise, disabled, onBusy, onSaved, onRefresh }) {
   const [received, setReceived] = useState("");
+  const [modePaiement, setModePaiement] = useState("ESPECES");
+  const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const exact = montantExact(received, remise.total);
@@ -47,6 +51,8 @@ function RemiseForm({ remise, disabled, onBusy, onSaved, onRefresh }) {
         remise.livreurId,
         remise.commandes.map((c) => c.id),
         montantNormalise(received),
+        modePaiement,
+        reference.trim() || null,
       );
       onSaved(recu);
     } catch (err) {
@@ -70,17 +76,48 @@ function RemiseForm({ remise, disabled, onBusy, onSaved, onRefresh }) {
           {formatPrice(remise.total)}
         </strong>
       </div>
-      <Field label="Montant reçu (MAD)">
-        <input
-          className={inputStyle}
-          inputMode="decimal"
-          value={received}
-          onChange={(e) => setReceived(e.target.value)}
-          placeholder="0,00"
-          required
-          disabled={busy}
-        />
-      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Mode de paiement">
+          <select
+            className={inputStyle}
+            value={modePaiement}
+            disabled={busy}
+            onChange={(e) => setModePaiement(e.target.value)}
+          >
+            {MODE_PAIEMENTS.map((m) => (
+              <option key={m} value={m}>
+                {MODE_PAIEMENT_LABELS[m]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Montant reçu (MAD)">
+          <input
+            className={inputStyle}
+            inputMode="decimal"
+            value={received}
+            onChange={(e) => setReceived(e.target.value)}
+            placeholder="0,00"
+            required
+            disabled={busy}
+          />
+        </Field>
+        {modePaiement !== "ESPECES" && (
+          <div className="sm:col-span-2">
+            <Field label="Référence de transaction (optionnelle)">
+              <input
+                type="text"
+                maxLength={80}
+                className={inputStyle}
+                value={reference}
+                disabled={busy}
+                onChange={(e) => setReference(e.target.value)}
+                placeholder="N° transaction, bordereau…"
+              />
+            </Field>
+          </div>
+        )}
+      </div>
       {received && !exact && (
         <p className="text-sm text-red-700">
           Le montant reçu doit correspondre exactement au total dû.
@@ -306,7 +343,13 @@ export default function RemisesLivreurs() {
             <div className="space-y-4 p-4 sm:p-6">
               <ErrorNotice message={order.error} retry={order.refresh} />
               {order.data && (
-                <OrderDetail order={order.data} appearance="staff" />
+                <OrderDetail
+                  order={order.data}
+                  appearance="staff"
+                  canViewFacture
+                  userRole={ROLES.CAISSIER}
+                  onFactureChanged={refresh}
+                />
               )}
             </div>
           )}

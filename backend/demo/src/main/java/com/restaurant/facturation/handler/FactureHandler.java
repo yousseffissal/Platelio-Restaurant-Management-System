@@ -20,21 +20,26 @@ public class FactureHandler {
             StatutFacture statut = parseStatut(c.queryParam("statut"));
             LocalDate debut = parseDate(c.queryParam("debut"), "debut");
             LocalDate fin = parseDate(c.queryParam("fin"), "fin");
-            int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
-            int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
-            c.json(service.lister(statut, debut, fin, page, taille));
+            int page = entier(c.queryParam("page"), 1, 100000);
+            int taille = entier(c.queryParam("taille"), 20, 100);
+            c.noStore().json(service.lister(statut, debut, fin, page, taille));
         });
 
         r.get("/api/factures/{id}", caissierOuResp, c ->
-                c.json(service.getById(c.pathLong("id"))));
+                c.noStore().json(service.getById(c.pathLong("id"))));
+
+        r.get("/api/factures/{id}/pdf", caissierOuResp, c -> {
+            byte[] pdf = service.exporterPdf(c.pathLong("id"));
+            c.noStore().binary(pdf, "application/pdf");
+        });
 
         r.get("/api/factures/commande/{id}", consultationCommande, c ->
-                c.json(service.getByCommandeId(c.pathLong("id"))));
+                c.noStore().json(service.getByCommandeId(c.pathLong("id"), c.currentUser())));
 
         r.post("/api/factures/{id}/promotion", caissierOuResp, c -> {
             PromotionRequest req = c.body(PromotionRequest.class);
             req.validate();
-            c.json(service.appliquerPromotion(c.pathLong("id"), req.code()));
+            c.noStore().json(service.appliquerPromotion(c.pathLong("id"), req.code()));
         });
     }
 
@@ -56,12 +61,14 @@ public class FactureHandler {
         }
     }
 
-    private static int parseInt(String raw, int defaut, int min, int max, String champ) {
+    private static int entier(String raw, int defaut, int max) {
         if (raw == null || raw.isBlank()) return defaut;
         try {
-            return Math.max(min, Math.min(Integer.parseInt(raw.trim()), max));
+            int n = Integer.parseInt(raw.trim());
+            if (n < 1 || n > max) throw new NumberFormatException();
+            return n;
         } catch (NumberFormatException e) {
-            throw new ValidationException("Paramètre invalide : " + champ);
+            throw new ValidationException("Pagination invalide");
         }
     }
 }
