@@ -605,3 +605,52 @@ GROUP BY i.id, i.designation, DATE(m.date_mouvement);
 --      - lot_ingredient.prix_unitaire_achat (necessaire aux couts/marges)
 --      - tables de jonction pour tous les liens 0..* <-> 0..*
 -- ============================================================================
+
+-- MODULE CAISSE : recettes effectivement encaissées
+-- Appliquer une seule fois sur la base existante (sans effacer les commandes).
+-- MySQL 8 / MariaDB 10.4+, InnoDB. Les anciennes TERMINEE ne sont PAS encaissées rétroactivement.
+CREATE TABLE IF NOT EXISTS caisse_journaliere (
+    date_jour DATE PRIMARY KEY
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS encaissement (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    date_jour DATE NOT NULL,
+    date_encaissement DATETIME(6) NOT NULL,
+    caissier_id BIGINT NOT NULL,
+    livreur_id BIGINT NULL,
+    montant_recu DECIMAL(18,2) NOT NULL,
+    CONSTRAINT fk_enc_caisse FOREIGN KEY (date_jour) REFERENCES caisse_journaliere(date_jour),
+    CONSTRAINT fk_enc_caissier FOREIGN KEY (caissier_id) REFERENCES employe(id),
+    CONSTRAINT fk_enc_livreur FOREIGN KEY (livreur_id) REFERENCES employe(id),
+    CONSTRAINT ck_enc_montant CHECK (montant_recu >= 0),
+    INDEX idx_enc_jour (date_jour, id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS encaissement_commande (
+    commande_id BIGINT PRIMARY KEY,
+    encaissement_id BIGINT NOT NULL,
+    montant DECIMAL(12,2) NOT NULL,
+    mode_consommation VARCHAR(15) NOT NULL,
+    CONSTRAINT fk_ec_commande FOREIGN KEY (commande_id) REFERENCES commande(id),
+    CONSTRAINT fk_ec_enc FOREIGN KEY (encaissement_id) REFERENCES encaissement(id),
+    CONSTRAINT ck_ec_montant CHECK (montant >= 0),
+    CONSTRAINT ck_ec_mode CHECK (mode_consommation IN ('SUR_PLACE','A_EMPORTER','LIVRAISON')),
+    INDEX idx_ec_enc (encaissement_id)
+) ENGINE=InnoDB;
+-- Appliquer après 010 sur restaurant_db. Aucun changement des commandes client.
+-- Une invitation active par bon de commande, jamais de jeton brut en base.
+CREATE TABLE IF NOT EXISTS invitation_fournisseur (
+    commande_id BIGINT PRIMARY KEY,
+    empreinte CHAR(64) NOT NULL UNIQUE,
+    destinataire VARCHAR(120),
+    bon_json LONGTEXT NOT NULL,
+    cree_le DATETIME(6) NOT NULL,
+    expire_le DATETIME(6) NOT NULL,
+    etat_envoi VARCHAR(20) NOT NULL,
+    decision VARCHAR(20) NOT NULL DEFAULT 'EN_ATTENTE',
+    repondu_le DATETIME(6),
+    CONSTRAINT fk_invitation_cf FOREIGN KEY (commande_id) REFERENCES commande_fournisseur(id),
+    CONSTRAINT ck_invitation_etat CHECK (etat_envoi IN ('EN_COURS','SMTP_ACCEPTE','ECHEC','LIEN_MANUEL')),
+    CONSTRAINT ck_invitation_decision CHECK (decision IN ('EN_ATTENTE','ACCEPTEE','REFUSEE'))
+) ENGINE=InnoDB;

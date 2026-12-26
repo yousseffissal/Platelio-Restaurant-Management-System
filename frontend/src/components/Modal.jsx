@@ -7,6 +7,7 @@ export default function Modal({
   onClose,
   busy = false,
   wide = false,
+  scrollKey,
   appearance = "default",
   closeOnBackdrop = false,
 }) {
@@ -17,11 +18,12 @@ export default function Modal({
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  useEffect(() => { if (ref.current) ref.current.scrollTop = 0; }, [scrollKey]);
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%_-_2rem)] overflow-y-auto border-0 bg-white p-0 text-platelio-dark shadow-2xl ${appearance === "admin" ? "!m-auto fixed inset-0 max-h-[calc(100dvh-2rem)] rounded-[26px] backdrop:bg-black/35 backdrop:backdrop-blur-sm" : "max-h-[92vh] rounded-2xl backdrop:bg-platelio-dark/50"} ${wide ? "max-w-2xl" : "max-w-lg"}`}
+      className={`m-auto w-[calc(100%_-_2rem)] overflow-y-auto border-0 bg-white p-0 text-platelio-dark shadow-2xl ${appearance === "admin" ? "!m-auto fixed inset-0 max-h-[calc(100dvh-2rem)] rounded-[26px] backdrop:bg-black/35 backdrop:backdrop-blur-sm" : "max-h-[92vh] rounded-2xl backdrop:bg-platelio-dark/50"} ${wide === "xl" ? "max-w-5xl" : wide ? "max-w-2xl" : "max-w-lg"}`}
       onClick={(event) => {
         if (!closeOnBackdrop || busy || event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();

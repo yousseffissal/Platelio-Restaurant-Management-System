@@ -27,6 +27,7 @@ public record ProduitPublicDto(
         BigDecimal remisePourcentage,
         BigDecimal prixEffectif,
         List<String> ingredients,
+        List<LigneRecette> composition,
         int quantiteMinPromotion,
         List<OffrePromotion> promotions
 ) {
@@ -36,6 +37,7 @@ public record ProduitPublicDto(
                 p.imageUrl(), p.categorieId(), p.categorieNom(), p.categorieActive(),
                 p.disponible(), stats.noteMoyenne(), stats.nombreEvaluations(), p.estSpecial(), p.remisePourcentage(),
                 p.prixEffectif(), p.recette().stream().map(LigneRecette::designation).distinct().toList(),
-                p.quantiteMinPromotion(), p.promotions());
+                p.recette(), p.quantiteMinPromotion(), p.promotions());
     }
 }
+

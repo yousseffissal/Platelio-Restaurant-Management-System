@@ -1,21 +1,29 @@
-import { useCallback, useMemo, useState } from "react";
+import DataExplorer from "../../shared/DataExplorer";
+import { unitMoney } from "../../shared/stockFormat";
+import { matchesSearch } from "../../shared/dataTools";
+import { useCallback, useRef, useState } from "react";
 import {
   Building2,
   ClipboardCheck,
+  Copy,
+  Eye,
   Lightbulb,
+  Mail,
   PackagePlus,
   Pencil,
   Plus,
   RefreshCw,
-  Search,
+  Trash2,
   Truck,
-  X,
 } from "lucide-react";
 import {
   createCommandeFournisseur,
   createFournisseur,
+  envoyerCommande,
+  getCommandeFournisseurDetail,
   getCommandesFournisseurs,
   getFournisseurs,
+  getIngredients,
   getSuggestionsCommandes,
   receptionnerCommande,
   updateCommandeStatut,
@@ -31,7 +39,8 @@ import {
   Panel,
   SuccessNotice,
 } from "../components/AdminUI";
-import { errorMessage } from "../utils";
+import Modal from "../../../components/Modal";
+import { errorMessage, formatDate, localDate } from "../utils";
 import {
   inputStyle,
   primaryButton,
@@ -39,21 +48,83 @@ import {
   tableCell,
   tableHead,
 } from "../styles";
+import SupplierCharts from "../components/SupplierCharts";
 
-const STATUTS = [
-  "BROUILLON",
-  "ENVOYEE",
-  "EN_COURS",
-  "LIVREE_PARTIELLE",
-  "LIVREE",
-  "ANNULEE",
-];
+const STATUTS = {
+  BROUILLON: "Brouillon",
+  ENVOYEE: "Envoyée / transmise",
+  PARTIELLEMENT_RECUE: "Partiellement reçue",
+  RECUE: "Reçue",
+  ANNULEE: "Annulée",
+};
+const MAIL = {
+  EN_COURS: "Envoi en cours",
+  SMTP_ACCEPTE: "Accepté par SMTP",
+  ECHEC: "Envoi non confirmé",
+  LIEN_MANUEL: "Lien manuel",
+};
+const DECISIONS = {
+  EN_ATTENTE: "En attente",
+  ACCEPTEE: "Acceptée",
+  REFUSEE: "Refusée",
+};
+const money = (v) =>
+  Number(v).toLocaleString("fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }) + " DH";
+const blankLine = () => ({ ingredientId: "", quantite: "", prixUnitaire: "" });
+const dateUTC = (v) => (v ? new Date(v + "Z").toLocaleString("fr-FR") : "—");
 
+function Badge({ children, tone = "neutral" }) {
+  const cls = {
+    neutral: "bg-platelio-subtle text-platelio-muted",
+    success: "bg-emerald-50 text-emerald-700",
+    error: "bg-red-50 text-red-700",
+    waiting: "bg-amber-50 text-amber-700",
+  }[tone];
+  return (
+    <span
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${cls}`}
+    >
+      {children}
+    </span>
+  );
+}
+function Decision({ order }) {
+  const i = order.invitation;
+  if (!i)
+    return order.statut === "BROUILLON" ? (
+      "—"
+    ) : (
+      <Badge>Hors ligne / ancien bon</Badge>
+    );
+  const expired =
+    i.decision === "EN_ATTENTE" && new Date(i.expireLe + "Z") <= new Date();
+  if (order.statut === "ANNULEE" && i.decision === "EN_ATTENTE")
+    return <Badge>Annulée</Badge>;
+  return (
+    <div className="space-y-1">
+      <Badge
+        tone={
+          i.decision === "ACCEPTEE"
+            ? "success"
+            : i.decision === "REFUSEE"
+              ? "error"
+              : "waiting"
+        }
+      >
+        {expired ? "Lien expiré" : DECISIONS[i.decision]}
+      </Badge>
+      <p className="text-xs text-platelio-muted">{MAIL[i.etatEnvoi]}</p>
+    </div>
+  );
+}
 function CountCard({ label, value, icon: Icon, tone }) {
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5">
       <span
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}
+        className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
         <Icon size={23} />
       </span>
@@ -64,232 +135,736 @@ function CountCard({ label, value, icon: Icon, tone }) {
     </div>
   );
 }
-
-function Modal({ title, onClose, children }) {
+function Dialog({ children, ...props }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-platelio-border bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-platelio-border px-5 py-4">
-          <h2 className="text-lg font-semibold text-platelio-dark">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-platelio-muted hover:bg-platelio-subtle"
-            aria-label="Fermer"
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <div className="p-5">{children}</div>
-      </div>
-    </div>
+    <Modal appearance="admin" {...props}>
+      <div className="space-y-4 p-5 sm:p-6">{children}</div>
+    </Modal>
   );
 }
 
-function formatMoney(v) {
-  if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
-  return `${new Intl.NumberFormat("fr-FR", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(Number(v))} DH`;
+function SupplierForm({ item, busy, onClose, onSave, error }) {
+  return (
+    <Dialog
+      title={item ? "Modifier le fournisseur" : "Nouveau fournisseur"}
+      busy={busy}
+      onClose={onClose}
+    >
+      <ErrorNotice message={error} />
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          onSave({
+            raisonSociale: String(f.get("raisonSociale")).trim(),
+            adresse: String(f.get("adresse")).trim(),
+            telephone: String(f.get("telephone")).trim(),
+            email: String(f.get("email")).trim(),
+            delaiLivraisonJours: Number(f.get("delaiLivraisonJours")),
+          });
+        }}
+      >
+        <Field label="Raison sociale">
+          <input
+            className={inputStyle}
+            name="raisonSociale"
+            required
+            maxLength={150}
+            defaultValue={item?.raisonSociale || ""}
+          />
+        </Field>
+        <Field label="Email">
+          <input
+            className={inputStyle}
+            name="email"
+            type="email"
+            maxLength={120}
+            defaultValue={item?.email || ""}
+          />
+        </Field>
+        <Field label="Téléphone">
+          <input
+            className={inputStyle}
+            name="telephone"
+            maxLength={20}
+            defaultValue={item?.telephone || ""}
+          />
+        </Field>
+        <Field label="Adresse">
+          <input
+            className={inputStyle}
+            name="adresse"
+            maxLength={255}
+            defaultValue={item?.adresse || ""}
+          />
+        </Field>
+        <Field label="Délai habituel (jours)">
+          <input
+            className={inputStyle}
+            name="delaiLivraisonJours"
+            type="number"
+            min="0"
+            max="365"
+            required
+            defaultValue={item?.delaiLivraisonJours ?? 1}
+          />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            className={secondaryButton}
+            disabled={busy}
+            onClick={onClose}
+          >
+            Annuler
+          </button>
+          <button className={primaryButton} disabled={busy}>
+            {busy ? "Enregistrement…" : "Enregistrer"}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+function NewOrder({
+  fournisseurs,
+  ingredients,
+  initial,
+  error,
+  busy,
+  onClose,
+  onSave,
+}) {
+  const [rows, setRows] = useState(() =>
+    initial
+      ? [
+          {
+            ingredientId: String(initial.ingredientId),
+            quantite: String(initial.quantiteSuggeree),
+            prixUnitaire: "",
+          },
+        ]
+      : [blankLine()],
+  );
+  const change = (index, key, value) =>
+    setRows((prev) =>
+      prev.map((r, i) => (i === index ? { ...r, [key]: value } : r)),
+    );
+  const total = rows.reduce(
+    (sum, r) =>
+      sum +
+      Math.round(Number(r.quantite || 0) * Number(r.prixUnitaire || 0) * 100) /
+        100,
+    0,
+  );
+  return (
+    <Dialog
+      title="Nouvelle commande fournisseur"
+      busy={busy}
+      onClose={onClose}
+      wide
+    >
+      <ErrorNotice message={error} />
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          onSave({
+            fournisseurId: Number(form.get("fournisseurId")),
+            dateLivraisonPrevue: form.get("dateLivraisonPrevue") || null,
+            lignes: rows.map((r) => ({
+              ingredientId: Number(r.ingredientId),
+              quantite: r.quantite,
+              prixUnitaire: r.prixUnitaire,
+            })),
+          });
+        }}
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Fournisseur">
+            <select className={inputStyle} name="fournisseurId" required>
+              <option value="">Choisir…</option>
+              {fournisseurs.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.raisonSociale}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Livraison souhaitée (facultatif)">
+            <input
+              type="date"
+              name="dateLivraisonPrevue"
+              className={inputStyle}
+              min={localDate()}
+            />
+          </Field>
+        </div>
+        <h3 className="font-bold">Ingrédients à commander</h3>
+        {rows.map((r, index) => (
+          <div
+            key={index}
+            className="space-y-3 rounded-xl border border-platelio-border p-3"
+          >
+            <div className="flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <Field label="Ingrédient">
+                  <select
+                    className={inputStyle}
+                    required
+                    value={r.ingredientId}
+                    onChange={(e) =>
+                      change(index, "ingredientId", e.target.value)
+                    }
+                  >
+                    <option value="">Choisir…</option>
+                    {ingredients
+                      .filter(
+                        (i) =>
+                          String(i.id) === r.ingredientId ||
+                          !rows.some((x) => x.ingredientId === String(i.id)),
+                      )
+                      .map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.designation} ({i.unite})
+                        </option>
+                      ))}
+                  </select>
+                </Field>
+              </div>
+              <button
+                type="button"
+                title="Retirer la ligne"
+                aria-label="Retirer la ligne"
+                className={secondaryButton}
+                disabled={rows.length === 1 || busy}
+                onClick={() =>
+                  setRows((prev) => prev.filter((_, i) => i !== index))
+                }
+              >
+                <Trash2 size={17} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Quantité">
+                <input
+                  className={inputStyle}
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  max="1000000000"
+                  required
+                  value={r.quantite}
+                  onChange={(e) => change(index, "quantite", e.target.value)}
+                />
+              </Field>
+              <Field label={`Prix par ${ingredients.find(i=>String(i.id)===r.ingredientId)?.unite||"unité"} (DH)`}>
+                <input
+                  className={inputStyle}
+                  type="number"
+                  min="0"
+                  step="0.000001"
+                  max="99999999.99"
+                  required
+                  value={r.prixUnitaire}
+                  onChange={(e) =>
+                    change(index, "prixUnitaire", e.target.value)
+                  }
+                />
+              </Field>
+            </div>
+          </div>
+        ))}
+        <button
+          className={secondaryButton}
+          type="button"
+          disabled={busy || rows.length >= Math.min(ingredients.length, 100)}
+          onClick={() => setRows((prev) => [...prev, blankLine()])}
+        >
+          <Plus size={17} /> Ajouter un ingrédient
+        </button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-platelio-border pt-4">
+          <strong>Total estimé : {money(total)}</strong>
+          <button className={primaryButton} disabled={busy}>
+            {busy ? "Création…" : "Créer le brouillon"}
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function ReceptionForm({ order, ingredients, busy, onSave, onBack }) {
+  const remaining = order.lignes.filter((l) => Number(l.ecart) > 0);
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        onSave({
+          lignes: remaining
+            .filter((l) => Number(f.get(`q-${l.id}`)) > 0)
+            .map((l) => ({
+              ligneId: l.id,
+              quantiteRecue: f.get(`q-${l.id}`),
+              numeroLot: String(f.get(`lot-${l.id}`)).trim(),
+              datePeremption: f.get(`date-${l.id}`) || null,
+            })),
+        });
+      }}
+    >
+      <p className="text-sm text-platelio-muted">
+        Saisissez les quantités réellement reçues, dans l’unité de l’inventaire.
+        Une réception crée les lots et mouvements de stock.
+      </p>
+      {remaining.map((l) => (
+        <div
+          key={l.id}
+          className="space-y-2 rounded-xl border border-platelio-border p-3"
+        >
+          <p className="font-bold">
+            {ingredients.find((i) => i.id === l.ingredientId)?.designation ||
+              `Ingrédient #${l.ingredientId}`}
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field
+              label={`Quantité reçue (reste ${l.ecart} ${ingredients.find((i) => i.id === l.ingredientId)?.unite || ""})`}
+            >
+              <input
+                name={`q-${l.id}`}
+                type="number"
+                className={inputStyle}
+                min="0"
+                max={l.ecart}
+                step="0.001"
+                defaultValue="0"
+              />
+            </Field>
+            <Field label="N° de lot (si quantité > 0)">
+              <input
+                name={`lot-${l.id}`}
+                className={inputStyle}
+                maxLength={50}
+              />
+            </Field>
+            <Field label="Péremption (facultatif)">
+              <input
+                name={`date-${l.id}`}
+                type="date"
+                min={localDate()}
+                className={inputStyle}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          className={secondaryButton}
+          disabled={busy}
+          onClick={onBack}
+        >
+          Retour
+        </button>
+        <button className={primaryButton} disabled={busy}>
+          {busy ? "Réception…" : "Valider la réception"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
+  const fetcher = useCallback(
+    (signal) => getCommandeFournisseurDetail(id, signal),
+    [id],
+  );
+  const req = useRequest(fetcher);
+  const [override, setOverride] = useState(null);
+  const order = override || req.data;
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [link, setLink] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [reception, setReception] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  async function act(action) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    setLink("");
+    setCopied(false);
+    try {
+      const result = await action();
+      setOverride(result.commande || result);
+      if (result.lien) setLink(result.lien);
+      setMessage(result.message || "Commande mise à jour.");
+      setConfirm("");
+      setReception(false);
+      onChanged();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  }
+  const invitation = order?.invitation;
+  const canSend =
+    order &&
+    ["BROUILLON", "ENVOYEE"].includes(order.statut) &&
+    (!invitation || invitation.decision === "EN_ATTENTE");
+  const canReceive =
+    order &&
+    ["ENVOYEE", "PARTIELLEMENT_RECUE"].includes(order.statut) &&
+    (!invitation || invitation.decision === "ACCEPTEE");
+  const canCancel = order && ["BROUILLON", "ENVOYEE"].includes(order.statut);
+  const supplier = fournisseurs.find((f) => f.id === order?.fournisseurId);
+  return (
+    <Dialog
+      title={order ? order.reference : "Commande fournisseur"}
+      onClose={onClose}
+      busy={busy}
+      wide
+    >
+      <ErrorNotice message={error || req.error} />
+      {message && (
+        <div
+          role="status"
+          className="rounded-xl bg-platelio-subtle p-3 text-sm"
+        >
+          {message}
+        </div>
+      )}
+      {link && (
+        <div className="space-y-2 rounded-xl border border-platelio-border p-3">
+          <Field label="Lien privé à transmettre au fournisseur">
+            <input
+              className={inputStyle}
+              value={link}
+              readOnly
+              onFocus={(e) => e.target.select()}
+            />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={secondaryButton}
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(link);
+                  setCopied(true);
+                } catch {
+                  setError("Sélectionnez et copiez le lien manuellement.");
+                }
+              }}
+            >
+              <Copy size={16} /> {copied ? "Copié" : "Copier"}
+            </button>
+            <a
+              className={secondaryButton}
+              href={link}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ouvrir le lien
+            </a>
+          </div>
+        </div>
+      )}
+      {!order ? (
+        req.loading ? (
+          <Loading />
+        ) : (
+          <button className={secondaryButton} onClick={req.refresh}>
+            Réessayer
+          </button>
+        )
+      ) : (
+        <>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="font-bold">
+                {supplier?.raisonSociale ||
+                  `Fournisseur #${order.fournisseurId}`}
+              </p>
+              <p className="text-sm text-platelio-muted">
+                {supplier?.email || "Aucun email"} · Livraison souhaitée :{" "}
+                {formatDate(order.dateLivraisonPrevue)}
+              </p>
+            </div>
+            <Badge tone={order.statut === "RECUE" ? "success" : "neutral"}>
+              {STATUTS[order.statut]}
+            </Badge>
+          </div>
+          <div className="rounded-xl bg-platelio-subtle p-3 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <strong>Réponse du fournisseur</strong>
+              <Decision order={order} />
+            </div>
+            {invitation && (
+              <div className="mt-2 space-y-1 text-xs text-platelio-muted">
+                <p>Destinataire : {invitation.destinataire || "Lien manuel"}</p>
+                <p>Expiration : {dateUTC(invitation.expireLe)}</p>
+                {invitation.reponduLe && (
+                  <p>Réponse le {dateUTC(invitation.reponduLe)}</p>
+                )}
+              </div>
+            )}
+          </div>
+          {reception ? (
+            <ReceptionForm
+              order={order}
+              ingredients={ingredients}
+              busy={busy}
+              onBack={() => setReception(false)}
+              onSave={(body) => {
+                if (!body.lignes.length) {
+                  setError("Indiquez au moins une quantité reçue.");
+                  return;
+                }
+                if (body.lignes.some((l) => !l.numeroLot)) {
+                  setError(
+                    "Indiquez un numéro de lot pour chaque quantité reçue.",
+                  );
+                  return;
+                }
+                act(() => receptionnerCommande(id, body));
+              }}
+            />
+          ) : (
+            <>
+              <DataExplorer rows={order.lignes} placeholder="Ingrédient, quantité…" searchValue={l=>[ingredients.find(x=>x.id===l.ingredientId)?.designation,l.quantiteCommandee,l.quantiteRecue,l.prixUnitaireAchat]} columns={[{label:"Ingrédient",value:l=>ingredients.find(x=>x.id===l.ingredientId)?.designation??l.ingredientId},{label:"Quantité commandée",key:"quantiteCommandee"},{label:"Quantité reçue",key:"quantiteRecue"},{label:"Prix unitaire d’achat (DH)",key:"prixUnitaireAchat"}]} exportName={"bon-"+order.reference}>{visible => <div className="overflow-x-auto">
+                <table className="w-full min-w-[430px] text-left">
+                  <thead className="bg-platelio-subtle">
+                    <tr>
+                      {["Ingrédient", "Quantité commandée", "Quantité reçue", "Prix unitaire d’achat (DH)"].map(
+                        (h) => (
+                          <th key={h} className={tableHead}>
+                            {h}
+                          </th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-platelio-border">
+                    {visible.map((l) => {
+                      const i = ingredients.find(
+                        (x) => x.id === l.ingredientId,
+                      );
+                      return (
+                        <tr key={l.id}>
+                          <td className={tableCell}>
+                            {i?.designation || `#${l.ingredientId}`}
+                          </td>
+                          <td className={tableCell}>
+                            {l.quantiteCommandee} {i?.unite}
+                          </td>
+                          <td className={tableCell}>{l.quantiteRecue}</td>
+                          <td className={tableCell}>
+                            {unitMoney(l.prixUnitaireAchat)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>}</DataExplorer>
+              <p className="text-right font-bold">
+                Total :{" "}
+                <span className="text-lg text-platelio-primary">
+                  {money(order.montantTotal)}
+                </span>
+              </p>
+              {confirm ? (
+                <div className="space-y-3 rounded-xl border border-platelio-border p-3 text-sm">
+                  <p>
+                    {confirm === "send"
+                      ? invitation
+                        ? "Générer un nouveau lien invalidera le précédent. Continuer ?"
+                        : "Créer le lien de réponse à transmettre au fournisseur ?"
+                      : confirm === "manual"
+                        ? "Confirmez uniquement si le fournisseur a accepté le bon par téléphone ou autrement."
+                        : "Annuler définitivement ce bon ? Le lien ne permettra plus de répondre."}
+                  </p>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      className={secondaryButton}
+                      disabled={busy}
+                      onClick={() => setConfirm("")}
+                    >
+                      Retour
+                    </button>
+                    <button
+                      className={primaryButton}
+                      disabled={busy}
+                      onClick={() =>
+                        act(() =>
+                          confirm === "send"
+                            ? envoyerCommande(id)
+                            : updateCommandeStatut(
+                                id,
+                                confirm === "manual" ? "ENVOYEE" : "ANNULEE",
+                              ),
+                        )
+                      }
+                    >
+                      {busy ? "Traitement…" : "Confirmer"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {canSend && (
+                    <button
+                      className={primaryButton}
+                      onClick={() => setConfirm("send")}
+                    >
+                      <Mail size={17} />{" "}
+                      {invitation
+                        ? "Renvoyer / nouveau lien"
+                        : "Envoyer au fournisseur"}
+                    </button>
+                  )}
+                  {order.statut === "BROUILLON" && (
+                    <button
+                      className={secondaryButton}
+                      onClick={() => setConfirm("manual")}
+                    >
+                      Confirmée par téléphone
+                    </button>
+                  )}
+                  {canReceive && (
+                    <button
+                      className={primaryButton}
+                      onClick={() => {
+                        setError("");
+                        setReception(true);
+                      }}
+                    >
+                      <ClipboardCheck size={17} /> Réceptionner
+                    </button>
+                  )}
+                  {canCancel && (
+                    <button
+                      className={secondaryButton}
+                      onClick={() => setConfirm("cancel")}
+                    >
+                      Annuler le bon
+                    </button>
+                  )}
+                  <button
+                    className={secondaryButton}
+                    onClick={() => {
+                      setOverride(null);
+                      setError("");
+                      req.refresh();
+                    }}
+                  >
+                    <RefreshCw size={17} /> Actualiser
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </Dialog>
+  );
 }
 
 export default function Fournisseurs() {
-  const [tab, setTab] = useState("fournisseurs"); // fournisseurs | commandes | suggestions
+  const [tab, setTab] = useState("fournisseurs");
   const [search, setSearch] = useState("");
-  const [statutFilter, setStatutFilter] = useState("");
-  const [fournisseurFilter, setFournisseurFilter] = useState("");
-
-  const [success, setSuccess] = useState("");
-  const [mutationError, setMutationError] = useState("");
+  const [statut, setStatut] = useState("");
+  const [fournisseurId, setFournisseurId] = useState("");
+  const [modal, setModal] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [busy, setBusy] = useState(false);
-
-  // Modals
-  const [fournisseurModal, setFournisseurModal] = useState(null); // { item } ou { item: null }
-  const [commandeModal, setCommandeModal] = useState(false);
-  const [receptionModal, setReceptionModal] = useState(null); // commande
-
-  // Données
-  const {
-    data: fournisseursData,
-    error: fournisseursError,
-    loading: fournisseursLoading,
-    refresh: refreshFournisseurs,
-  } = useRequest(getFournisseurs);
-
-  const commandesFetcher = useCallback(
-    (signal) =>
-      getCommandesFournisseurs(
-        { statut: statutFilter, fournisseurId: fournisseurFilter },
-        signal,
-      ),
-    [statutFilter, fournisseurFilter],
+  const busyRef = useRef(false);
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+  const f = useRequest(getFournisseurs);
+  const i = useRequest(getIngredients);
+  const s = useRequest(getSuggestionsCommandes);
+  const fetcher = useCallback(
+    (signal) => getCommandesFournisseurs({ statut, fournisseurId }, signal),
+    [statut, fournisseurId],
   );
-
-  const {
-    data: commandesData,
-    error: commandesError,
-    loading: commandesLoading,
-    refresh: refreshCommandes,
-  } = useRequest(commandesFetcher);
-
-  const {
-    data: suggestionsData,
-    error: suggestionsError,
-    loading: suggestionsLoading,
-    refresh: refreshSuggestions,
-  } = useRequest(getSuggestionsCommandes);
-
-  const fournisseurs = fournisseursData ?? [];
-  const commandes = commandesData ?? [];
-  const suggestions = suggestionsData ?? [];
-
-  const filteredFournisseurs = useMemo(() => {
-    const q = search.trim().toLocaleLowerCase("fr");
-    if (!q) return fournisseurs;
-    return fournisseurs.filter((f) =>
-      [f.raisonSociale, f.nom, f.email, f.telephone]
-        .filter(Boolean)
-        .some((v) => String(v).toLocaleLowerCase("fr").includes(q)),
-    );
-  }, [fournisseurs, search]);
-
-  function refreshAll() {
-    refreshFournisseurs();
-    refreshCommandes();
-    refreshSuggestions();
+  const c = useRequest(fetcher);
+  const fournisseurs = f.data || [],
+    ingredients = i.data || [],
+    commandes = c.data || [],
+    suggestions = s.data || [];
+  const filtered = fournisseurs.filter((x) =>
+    matchesSearch([x.raisonSociale, x.email, x.telephone, x.adresse, x.delaiLivraisonJours], search),
+  );
+  function showModal(value) {
+    setError("");
+    setModal(value);
   }
-
-  async function handleSaveFournisseur(e) {
-    e.preventDefault();
-    if (busy) return;
-    const form = new FormData(e.currentTarget);
-    const payload = {
-      raisonSociale: String(form.get("raisonSociale") ?? "").trim(),
-      email: String(form.get("email") ?? "").trim(),
-      telephone: String(form.get("telephone") ?? "").trim(),
-      adresse: String(form.get("adresse") ?? "").trim(),
-    };
+  function refresh() {
+    f.refresh();
+    i.refresh();
+    s.refresh();
+    c.refresh();
+  }
+  async function save(action, message, order = false) {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
-    setMutationError("");
+    setError("");
     try {
-      if (fournisseurModal?.item?.id) {
-        await updateFournisseur(fournisseurModal.item.id, payload);
-        setSuccess("Fournisseur mis à jour.");
-      } else {
-        await createFournisseur(payload);
-        setSuccess("Fournisseur créé.");
+      const result = await action();
+      setSuccess(message);
+      setModal(null);
+      refresh();
+      if (order) {
+        setTab("commandes");
+        setSelected(result.id);
       }
-      setFournisseurModal(null);
-      refreshFournisseurs();
-    } catch (err) {
-      setMutationError(errorMessage(err));
+    } catch (e) {
+      setError(errorMessage(e));
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
-
-  async function handleCreateCommande(e) {
-    e.preventDefault();
-    if (busy) return;
-    const form = new FormData(e.currentTarget);
-    const payload = {
-      fournisseurId: Number(form.get("fournisseurId")),
-      notes: String(form.get("notes") ?? "").trim(),
-      lignes: [],
-    };
-    setBusy(true);
-    setMutationError("");
-    try {
-      await createCommandeFournisseur(payload);
-      setSuccess("Commande fournisseur créée.");
-      setCommandeModal(false);
-      refreshCommandes();
-      setTab("commandes");
-    } catch (err) {
-      setMutationError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleChangeStatut(commandeId, nouveauStatut) {
-    if (busy || !nouveauStatut) return;
-    setBusy(true);
-    setMutationError("");
-    try {
-      await updateCommandeStatut(commandeId, nouveauStatut);
-      setSuccess(`Statut mis à jour : ${nouveauStatut}.`);
-      refreshCommandes();
-    } catch (err) {
-      setMutationError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleReception(e) {
-    e.preventDefault();
-    if (busy || !receptionModal) return;
-    const form = new FormData(e.currentTarget);
-    let lignes = [];
-    const raw = String(form.get("lignesJson") ?? "").trim();
-    if (raw) {
-      try {
-        lignes = JSON.parse(raw);
-      } catch {
-        setMutationError("JSON des lignes de réception invalide.");
-        return;
-      }
-    }
-    setBusy(true);
-    setMutationError("");
-    try {
-      await receptionnerCommande(receptionModal.id, { lignes });
-      setSuccess(`Commande #${receptionModal.id} réceptionnée.`);
-      setReceptionModal(null);
-      refreshCommandes();
-    } catch (err) {
-      setMutationError(errorMessage(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
+  const request = tab === "fournisseurs" ? f : tab === "commandes" ? c : s;
   return (
     <div className="space-y-5">
       <PageHeading
         title="Fournisseurs & Approvisionnement"
-        description="Gérez vos partenaires, suivez les commandes fournisseurs et réceptionnez les livraisons."
+        description="Créez les bons, obtenez la réponse du fournisseur et réceptionnez les livraisons dans le stock."
       >
         <div className="flex flex-wrap gap-2">
           <button
-            type="button"
             className={secondaryButton}
-            onClick={() => {
-              setMutationError("");
-              setCommandeModal(true);
-            }}
-            disabled={!fournisseurs.length}
+            disabled={!fournisseurs.length || !ingredients.length}
+            onClick={() => showModal({ type: "commande" })}
           >
             <PackagePlus size={18} /> Nouvelle commande
           </button>
           <button
-            type="button"
             className={primaryButton}
-            onClick={() => {
-              setMutationError("");
-              setFournisseurModal({ item: null });
-            }}
+            onClick={() => showModal({ type: "fournisseur" })}
           >
             <Plus size={19} /> Nouveau fournisseur
           </button>
         </div>
       </PageHeading>
-
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
-      <ErrorNotice message={mutationError} />
-
+      <ErrorNotice message={i.error} retry={i.refresh} />
+      {!modal && <ErrorNotice message={error} />}
       <div className="grid gap-3 sm:grid-cols-3">
         <CountCard
           label="Fournisseurs"
@@ -298,7 +873,7 @@ export default function Fournisseurs() {
           tone="bg-platelio-cream text-platelio-primary"
         />
         <CountCard
-          label="Commandes"
+          label="Bons affichés"
           value={commandes.length}
           icon={Truck}
           tone="bg-emerald-50 text-emerald-700"
@@ -310,409 +885,269 @@ export default function Fournisseurs() {
           tone="bg-amber-50 text-amber-700"
         />
       </div>
-
-      {/* Onglets */}
       <div className="flex flex-wrap gap-2">
         {[
-          { key: "fournisseurs", label: "Fournisseurs", icon: Building2 },
-          { key: "commandes", label: "Commandes", icon: Truck },
-          { key: "suggestions", label: "Suggestions", icon: Lightbulb },
-        ].map(({ key, label, icon: Icon }) => (
+          ["fournisseurs", "Fournisseurs"],
+          ["commandes", "Commandes"],
+          ["suggestions", "Suggestions"],
+        ].map(([key, label]) => (
           <button
             key={key}
-            type="button"
-            onClick={() => setTab(key)}
             className={tab === key ? primaryButton : secondaryButton}
+            onClick={() => setTab(key)}
           >
-            <Icon size={17} /> {label}
+            {label}
           </button>
         ))}
-        <button
-          type="button"
-          className={`${secondaryButton} ml-auto`}
-          onClick={refreshAll}
-        >
+        <button className={secondaryButton + " ml-auto"} onClick={refresh}>
           <RefreshCw size={17} /> Actualiser
         </button>
       </div>
-
+      {tab === "commandes" &&
+        !c.loading &&
+        !c.error &&
+        !f.loading &&
+        !f.error && (
+          <SupplierCharts fournisseurs={fournisseurs} commandes={commandes} />
+        )}
       <Panel>
         {tab === "fournisseurs" && (
-          <>
-            <div className="border-b border-platelio-border p-4 sm:p-5">
-              <Field label="Recherche">
-                <div className="relative max-w-md">
-                  <Search
-                    size={17}
-                    className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light"
-                  />
-                  <input
-                    className={`${inputStyle} pl-9`}
-                    placeholder="Raison sociale, email, téléphone…"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-              </Field>
-            </div>
-            {fournisseursLoading ? (
-              <Loading />
-            ) : fournisseursError ? (
-              <div className="p-5">
-                <ErrorNotice
-                  message={fournisseursError}
-                  retry={refreshFournisseurs}
-                />
-              </div>
-            ) : !filteredFournisseurs.length ? (
-              <Empty
-                icon={Building2}
-                title="Aucun fournisseur trouvé"
-                description="Créez votre premier fournisseur pour commencer."
+          <div className="border-b border-platelio-border p-4">
+            <Field label="Recherche">
+              <input
+                className={inputStyle}
+                placeholder="Nom, email, téléphone…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left">
-                  <thead className="bg-platelio-subtle">
-                    <tr>
-                      <th className={tableHead}>Raison sociale</th>
-                      <th className={tableHead}>Email</th>
-                      <th className={tableHead}>Téléphone</th>
-                      <th className={tableHead}>Adresse</th>
-                      <th className={`${tableHead} text-right`}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-platelio-border">
-                    {filteredFournisseurs.map((f) => (
-                      <tr
-                        key={f.id}
-                        className="hover:bg-platelio-background/70"
-                      >
-                        <td className={`${tableCell} font-semibold`}>
-                          {f.raisonSociale ?? f.nom ?? `#${f.id}`}
-                        </td>
-                        <td className={tableCell}>{f.email || "—"}</td>
-                        <td className={tableCell}>{f.telephone || "—"}</td>
-                        <td className={tableCell}>{f.adresse || "—"}</td>
-                        <td className={tableCell}>
-                          <div className="flex justify-end">
-                            <button
-                              type="button"
-                              className={`${secondaryButton} px-3 text-xs`}
-                              onClick={() => {
-                                setMutationError("");
-                                setFournisseurModal({ item: f });
-                              }}
-                            >
-                              <Pencil size={15} /> Modifier
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
+            </Field>
+          </div>
         )}
-
         {tab === "commandes" && (
-          <>
-            <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5">
-              <Field label="Statut">
-                <select
-                  className={inputStyle}
-                  value={statutFilter}
-                  onChange={(e) => setStatutFilter(e.target.value)}
-                >
-                  <option value="">Tous les statuts</option>
-                  {STATUTS.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Fournisseur">
-                <select
-                  className={inputStyle}
-                  value={fournisseurFilter}
-                  onChange={(e) => setFournisseurFilter(e.target.value)}
-                >
-                  <option value="">Tous les fournisseurs</option>
-                  {fournisseurs.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.raisonSociale ?? f.nom ?? `#${f.id}`}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            {commandesLoading ? (
-              <Loading />
-            ) : commandesError ? (
-              <div className="p-5">
-                <ErrorNotice
-                  message={commandesError}
-                  retry={refreshCommandes}
-                />
-              </div>
-            ) : !commandes.length ? (
-              <Empty
-                icon={Truck}
-                title="Aucune commande fournisseur"
-                description="Modifiez vos filtres ou créez une nouvelle commande."
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[740px] border-collapse text-left">
-                  <thead className="bg-platelio-subtle">
-                    <tr>
-                      <th className={tableHead}>ID</th>
-                      <th className={tableHead}>Fournisseur</th>
-                      <th className={tableHead}>Date</th>
-                      <th className={tableHead}>Montant</th>
-                      <th className={tableHead}>Statut</th>
-                      <th className={`${tableHead} text-right`}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-platelio-border">
-                    {commandes.map((cmd) => (
-                      <tr
-                        key={cmd.id}
-                        className="hover:bg-platelio-background/70"
-                      >
-                        <td className={`${tableCell} font-semibold`}>
-                          #{cmd.id}
-                        </td>
-                        <td className={tableCell}>
-                          {cmd.fournisseurNom ??
-                            cmd.raisonSociale ??
-                            cmd.fournisseurId ??
-                            "—"}
-                        </td>
-                        <td className={tableCell}>
-                          {cmd.dateCreation ?? cmd.date ?? "—"}
-                        </td>
-                        <td className={tableCell}>
-                          {formatMoney(cmd.montantTotal)}
-                        </td>
-                        <td className={tableCell}>
-                          <select
-                            className={`${inputStyle} py-1 text-xs`}
-                            value={cmd.statut ?? ""}
-                            disabled={busy}
-                            onChange={(e) =>
-                              handleChangeStatut(cmd.id, e.target.value)
-                            }
-                          >
-                            {STATUTS.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className={tableCell}>
-                          <div className="flex justify-end">
-                            <button
-                              type="button"
-                              className={`${secondaryButton} px-3 text-xs`}
-                              onClick={() => {
-                                setMutationError("");
-                                setReceptionModal(cmd);
-                              }}
-                            >
-                              <ClipboardCheck size={15} /> Réceptionner
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-
-        {tab === "suggestions" && (
-          <>
-            {suggestionsLoading ? (
-              <Loading />
-            ) : suggestionsError ? (
-              <div className="p-5">
-                <ErrorNotice
-                  message={suggestionsError}
-                  retry={refreshSuggestions}
-                />
-              </div>
-            ) : !suggestions.length ? (
-              <Empty
-                icon={Lightbulb}
-                title="Aucune suggestion pour le moment"
-                description="Vos stocks ne déclenchent aucune alerte de réapprovisionnement."
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[600px] border-collapse text-left">
-                  <thead className="bg-platelio-subtle">
-                    <tr>
-                      {Object.keys(suggestions[0]).map((col) => (
-                        <th key={col} className={tableHead}>
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-platelio-border">
-                    {suggestions.map((s, idx) => (
-                      <tr
-                        key={s.id ?? s.ingredientId ?? idx}
-                        className="hover:bg-platelio-background/70"
-                      >
-                        {Object.keys(suggestions[0]).map((col) => (
-                          <td key={col} className={tableCell}>
-                            {s[col] === null || s[col] === undefined
-                              ? "—"
-                              : typeof s[col] === "object"
-                                ? JSON.stringify(s[col])
-                                : String(s[col])}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </>
-        )}
-      </Panel>
-
-      {/* Modal Création / Modification Fournisseur */}
-      {fournisseurModal && (
-        <Modal
-          title={
-            fournisseurModal.item
-              ? "Modifier le fournisseur"
-              : "Nouveau fournisseur"
-          }
-          onClose={() => setFournisseurModal(null)}
-        >
-          <form onSubmit={handleSaveFournisseur} className="space-y-4">
-            <Field label="Raison sociale">
-              <input
-                name="raisonSociale"
-                required
+          <div className="grid gap-3 border-b border-platelio-border p-4 sm:grid-cols-2">
+            <Field label="Statut">
+              <select
                 className={inputStyle}
-                defaultValue={fournisseurModal.item?.raisonSociale ?? ""}
-              />
-            </Field>
-            <Field label="Email">
-              <input
-                name="email"
-                type="email"
-                className={inputStyle}
-                defaultValue={fournisseurModal.item?.email ?? ""}
-              />
-            </Field>
-            <Field label="Téléphone">
-              <input
-                name="telephone"
-                className={inputStyle}
-                defaultValue={fournisseurModal.item?.telephone ?? ""}
-              />
-            </Field>
-            <Field label="Adresse">
-              <input
-                name="adresse"
-                className={inputStyle}
-                defaultValue={fournisseurModal.item?.adresse ?? ""}
-              />
-            </Field>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                className={secondaryButton}
-                onClick={() => setFournisseurModal(null)}
+                value={statut}
+                onChange={(e) => setStatut(e.target.value)}
               >
-                Annuler
-              </button>
-              <button type="submit" className={primaryButton} disabled={busy}>
-                {fournisseurModal.item ? "Enregistrer" : "Créer"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* Modal Nouvelle Commande */}
-      {commandeModal && (
-        <Modal
-          title="Nouvelle commande fournisseur"
-          onClose={() => setCommandeModal(false)}
-        >
-          <form onSubmit={handleCreateCommande} className="space-y-4">
-            <Field label="Fournisseur">
-              <select name="fournisseurId" required className={inputStyle}>
-                <option value="">Choisir…</option>
-                {fournisseurs.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.raisonSociale ?? f.nom ?? `#${f.id}`}
+                <option value="">Tous</option>
+                {Object.entries(STATUTS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Notes (optionnel)">
-              <input name="notes" className={inputStyle} />
-            </Field>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                className={secondaryButton}
-                onClick={() => setCommandeModal(false)}
-              >
-                Annuler
-              </button>
-              <button type="submit" className={primaryButton} disabled={busy}>
-                Créer la commande
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {/* Modal Réception */}
-      {receptionModal && (
-        <Modal
-          title={`Réceptionner la commande #${receptionModal.id}`}
-          onClose={() => setReceptionModal(null)}
-        >
-          <form onSubmit={handleReception} className="space-y-4">
-            <Field label="Lignes réceptionnées (JSON)">
-              <textarea
-                name="lignesJson"
-                rows={4}
+            <Field label="Fournisseur">
+              <select
                 className={inputStyle}
-                placeholder='[{"ingredientId": 1, "quantiteRecue": 10, "prixUnitaire": 25}]'
-              />
-            </Field>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                className={secondaryButton}
-                onClick={() => setReceptionModal(null)}
+                value={fournisseurId}
+                onChange={(e) => setFournisseurId(e.target.value)}
               >
-                Annuler
-              </button>
-              <button type="submit" className={primaryButton} disabled={busy}>
-                Valider la réception
-              </button>
-            </div>
-          </form>
-        </Modal>
+                <option value="">Tous</option>
+                {fournisseurs.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.raisonSociale}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+        )}
+        {request.loading ? (
+          <Loading />
+        ) : request.error ? (
+          <div className="p-4">
+            <ErrorNotice message={request.error} retry={request.refresh} />
+          </div>
+        ) : tab === "fournisseurs" ? (
+          !filtered.length ? (
+            <Empty icon={Building2} title="Aucun fournisseur" />
+          ) : (
+            <DataExplorer rows={filtered} key={search} hideSearch columns={[{label:"Raison sociale",key:"raisonSociale"},{label:"E-mail",key:"email"},{label:"Téléphone",key:"telephone"},{label:"Délai de livraison (jours)",key:"delaiLivraisonJours"}]} exportName="fournisseurs">{visible => <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left">
+                <thead className="bg-platelio-subtle">
+                  <tr>
+                    {[
+                      "Raison sociale",
+                      "Email",
+                      "Téléphone",
+                      "Délai de livraison (jours)",
+                      "Actions",
+                    ].map((h) => (
+                      <th key={h} className={tableHead}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-platelio-border">
+                  {visible.map((x) => (
+                    <tr key={x.id}>
+                      <td className={tableCell + " font-bold"}>
+                        {x.raisonSociale}
+                      </td>
+                      <td className={tableCell}>{x.email || "—"}</td>
+                      <td className={tableCell}>{x.telephone || "—"}</td>
+                      <td className={tableCell}>{x.delaiLivraisonJours} j</td>
+                      <td className={tableCell}>
+                        <button
+                          className={secondaryButton}
+                          onClick={() =>
+                            showModal({ type: "fournisseur", item: x })
+                          }
+                        >
+                          <Pencil size={15} /> Modifier
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>}</DataExplorer>
+          )
+        ) : tab === "commandes" ? (
+          !commandes.length ? (
+            <Empty icon={Truck} title="Aucun bon de commande" />
+          ) : (
+            <DataExplorer rows={commandes} key={statut+fournisseurId} placeholder="Référence, fournisseur, montant, statut…" searchValue={x=>[x.reference,fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale,x.dateLivraisonPrevue,formatDate(x.dateLivraisonPrevue),x.montantTotal,STATUTS[x.statut],x.reponseStatut]} columns={[{label:"Référence du bon",key:"reference"},{label:"Fournisseur",value:x=>fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale??x.fournisseurId},{label:"Livraison prévue",key:"dateLivraisonPrevue"},{label:"Montant du bon (DH)",key:"montantTotal"},{label:"Statut",value:x=>STATUTS[x.statut]}]} exportName="commandes-fournisseurs">{visible => <div className="overflow-x-auto">
+              <table className="w-full min-w-[810px] text-left">
+                <thead className="bg-platelio-subtle">
+                  <tr>
+                    {[
+                      "Référence",
+                      "Fournisseur",
+                      "Livraison prévue",
+                      "Montant du bon (DH)",
+                      "Statut",
+                      "Réponse",
+                      "Actions",
+                    ].map((h) => (
+                      <th key={h} className={tableHead}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-platelio-border">
+                  {visible.map((x) => (
+                    <tr key={x.id}>
+                      <td className={tableCell + " font-bold"}>
+                        {x.reference}
+                      </td>
+                      <td className={tableCell}>
+                        {fournisseurs.find((y) => y.id === x.fournisseurId)
+                          ?.raisonSociale || `#${x.fournisseurId}`}
+                      </td>
+                      <td className={tableCell}>
+                        {formatDate(x.dateLivraisonPrevue)}
+                      </td>
+                      <td className={tableCell}>{money(x.montantTotal)}</td>
+                      <td className={tableCell}>
+                        <Badge
+                          tone={
+                            x.statut === "RECUE"
+                              ? "success"
+                              : x.statut === "ANNULEE"
+                                ? "error"
+                                : "neutral"
+                          }
+                        >
+                          {STATUTS[x.statut]}
+                        </Badge>
+                      </td>
+                      <td className={tableCell}>
+                        <Decision order={x} />
+                      </td>
+                      <td className={tableCell}>
+                        <button
+                          className={secondaryButton}
+                          onClick={() => setSelected(x.id)}
+                        >
+                          <Eye size={16} /> Détails
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>}</DataExplorer>
+          )
+        ) : !suggestions.length ? (
+          <Empty
+            icon={Lightbulb}
+            title="Aucune suggestion"
+            description="Aucun ingrédient sous le seuil minimal."
+          />
+        ) : (
+          <DataExplorer rows={suggestions} placeholder="Ingrédient, unité…">{visible => <div className="divide-y divide-platelio-border">
+            {visible.map((x) => (
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 p-4"
+                key={x.ingredientId}
+              >
+                <div>
+                  <p className="font-bold">{x.designation}</p>
+                  <p className="text-sm text-platelio-muted">
+                    Quantité suggérée : {x.quantiteSuggeree} {x.unite}
+                  </p>
+                </div>
+                <button
+                  className={secondaryButton}
+                  disabled={!fournisseurs.length || !ingredients.length}
+                  onClick={() => showModal({ type: "commande", initial: x })}
+                >
+                  <PackagePlus size={16} /> Commander
+                </button>
+              </div>
+            ))}
+          </div>}</DataExplorer>
+        )}
+      </Panel>
+      {modal?.type === "fournisseur" && (
+        <SupplierForm
+          item={modal.item}
+          busy={busy}
+          error={error}
+          onClose={() => setModal(null)}
+          onSave={(body) =>
+            save(
+              () =>
+                modal.item
+                  ? updateFournisseur(modal.item.id, body)
+                  : createFournisseur(body),
+              "Fournisseur enregistré.",
+            )
+          }
+        />
+      )}
+      {modal?.type === "commande" && (
+        <NewOrder
+          fournisseurs={fournisseurs}
+          ingredients={ingredients}
+          initial={modal.initial}
+          busy={busy}
+          error={error}
+          onClose={() => setModal(null)}
+          onSave={(body) =>
+            save(() => createCommandeFournisseur(body), "Brouillon créé.", true)
+          }
+        />
+      )}
+      {selected !== null && (
+        <OrderDetail
+          key={selected}
+          id={selected}
+          fournisseurs={fournisseurs}
+          ingredients={ingredients}
+          onClose={() => setSelected(null)}
+          onChanged={() => {
+            c.refresh();
+            i.refresh();
+            s.refresh();
+          }}
+        />
       )}
     </div>
   );

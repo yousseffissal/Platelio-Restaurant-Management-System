@@ -72,3 +72,13 @@ export async function receptionnerCommande(id, payload) {
   );
   return data;
 }
+
+export async function getIngredients(signal) {
+  const { data } = await api.get(ENDPOINTS.STOCK.INGREDIENTS, { signal });
+  return Array.isArray(data) ? data : [];
+}
+
+export async function envoyerCommande(id) {
+  const { data } = await api.post(ENDPOINTS.COMMANDES_FOURNISSEURS.ENVOI(id), {}, { timeout: 90000 });
+  return data;
+}

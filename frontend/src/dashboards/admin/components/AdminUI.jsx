@@ -1,15 +1,17 @@
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
+  Star, Eye, EyeOff,
   Loader2,
   X,
 } from "lucide-react";
 import { secondaryButton, panelStyle } from "../styles";
+import NumberedPagination from "../../../orders/NumberedPagination";
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
 import BaseModal from "../../../components/Modal";
 
 export function PageHeading({ title, description, children }) {
+  const prefs = useDashboardPreferences();
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
@@ -20,14 +22,19 @@ export function PageHeading({ title, description, children }) {
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-platelio-muted">{description}</p>
         )}
       </div>
-      {children}
+      <div className="flex flex-wrap items-center gap-2">
+        {prefs?.canFavorite && <button type="button" onClick={prefs.toggleFavorite} aria-pressed={prefs.favorites.includes(prefs.path)} title="Accès rapide" className={secondaryButton}><Star size={18} className={prefs.favorites.includes(prefs.path) ? "fill-amber-400 text-amber-600" : ""}/>{prefs.favorites.includes(prefs.path) ? "Épinglé" : "Épingler"}</button>}
+        {prefs?.canToggleCharts && <button type="button" onClick={prefs.toggleCharts} aria-expanded={prefs.showCharts} className={secondaryButton}>{prefs.showCharts ? <EyeOff size={18}/> : <Eye size={18}/>} {prefs.showCharts ? "Masquer les graphiques" : "Afficher les graphiques"}</button>}
+        {children}
+      </div>
+      {prefs?.notice && prefs.canFavorite && !prefs.favorites.includes(prefs.path) && <p role="status" className="w-full text-sm font-medium text-amber-800">{prefs.notice}</p>}
     </div>
   );
 }
 
-export function Panel({ title, children, action }) {
+export function Panel({ title, children, action, className = "" }) {
   return (
-    <section className={panelStyle}>
+    <section className={panelStyle + " " + className}>
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-5">
           <h2 className="text-base font-bold tracking-tight text-platelio-dark">{title}</h2>
@@ -110,41 +117,7 @@ export function Empty({ icon: Icon, title, description }) {
 }
 
 export function Pagination({ data, onPage }) {
-  if (!data) return null;
-  const { page, taille, total, elements } = data;
-  const pages = Math.max(1, Math.ceil(total / taille));
-  const first = elements.length ? (page - 1) * taille + 1 : 0;
-  const last = elements.length ? first + elements.length - 1 : 0;
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-platelio-border px-5 py-4">
-      <p className="text-sm text-platelio-muted">
-        {first}–{last} sur {total}
-      </p>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="Page précédente"
-          className={secondaryButton}
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-        >
-          <ChevronLeft size={17} />
-        </button>
-        <span className="min-w-16 text-center text-xs font-medium">
-          {page} / {pages}
-        </span>
-        <button
-          type="button"
-          aria-label="Page suivante"
-          className={secondaryButton}
-          disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
-        >
-          <ChevronRight size={17} />
-        </button>
-      </div>
-    </div>
-  );
+  return <div className="border-t border-platelio-border px-5"><NumberedPagination data={data} onPage={onPage}/></div>;
 }
 
 export function Field({ label, children }) {

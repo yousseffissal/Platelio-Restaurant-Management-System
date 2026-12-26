@@ -11,7 +11,7 @@ public record CommandeClientRequest(
         String adresseLivraison, String telephoneContact, String instructionsClient,
         List<Article> articles
 ) {
-    public record Article(Long produitId, Integer quantite, BigDecimal prixAttendu) {}
+    public record Article(Long produitId, Integer quantite, BigDecimal prixAttendu, List<Long> ingredientsExclus) {}
 
     public UUID verifier() {
         UUID uuid;
@@ -22,13 +22,14 @@ public record CommandeClientRequest(
             throw new ValidationException("Choisissez livraison ou à emporter");
         if (articles == null || articles.isEmpty() || articles.size() > 50)
             throw new ValidationException("Panier : 1 à 50 articles distincts");
-        var ids = new java.util.HashSet<Long>();
+        var ids = new java.util.HashSet<String>();
         for (Article a : articles) {
             if (a == null || a.produitId() == null || a.produitId() <= 0 ||
                     a.quantite() == null || a.quantite() < 1 || a.quantite() > 99 ||
-                    a.prixAttendu() == null || a.prixAttendu().signum() < 0 || !ids.add(a.produitId()))
+                    a.prixAttendu() == null || a.prixAttendu().signum() < 0 || !ids.add(a.produitId() + ":" + new java.util.TreeSet<>(a.ingredientsExclus() == null ? List.of() : a.ingredientsExclus())))
                 throw new ValidationException("Article, quantité ou prix invalide");
         }
         return uuid;
     }
 }
+

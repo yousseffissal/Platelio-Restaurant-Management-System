@@ -59,7 +59,7 @@ public class JournalHandler {
                 fin,
                 (int) page,
                 (int) taille,
-                categorie
+                categorie, c.queryParam("q")
             ));
         });
     }

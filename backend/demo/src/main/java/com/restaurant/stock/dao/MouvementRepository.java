@@ -7,5 +7,6 @@ import java.util.List;
 
 public interface MouvementRepository {
     long creer(MouvementStock m);
+    long creer(MouvementStock m, Long ligneId, String categoriePerte);
     List<MouvementStock> chercher(Long ingredientId, TypeMouvementStock type, LocalDate debut, LocalDate fin);
 }

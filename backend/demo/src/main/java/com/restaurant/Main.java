@@ -19,6 +19,7 @@ import com.restaurant.client.ClientModule;
 import com.restaurant.catalogue.CatalogueModule;
 import com.restaurant.commande.CommandeModule;
 import com.restaurant.cuisine.CuisineModule;
+import com.restaurant.caisse.CaisseModule;
 import com.restaurant.livraison.LivraisonModule;
 
 public class Main {
@@ -33,6 +34,7 @@ public class Main {
                 new CommandeModule(),
                 new CuisineModule(),
                 new LivraisonModule(),
+                new CaisseModule(),
                 new StockModule(),
                 new FournisseurModule(),
                 new ReportingModule()

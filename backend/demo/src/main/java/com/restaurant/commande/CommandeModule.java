@@ -30,6 +30,9 @@ public class CommandeModule implements Module {
 
     @Override
     public void registerRoutes(AppContext ctx) {
+        var service = ctx.get(CommandeService.class);
+        ctx.eventBus().subscribe(com.restaurant.events.PreparationDemarreeEvent.class, e -> service.statutDepuisCuisine(e.commandeId(), com.restaurant.commande.model.StatutCommande.EN_PREPARATION, e.employeId()));
+        ctx.eventBus().subscribe(com.restaurant.events.CommandePreteEvent.class, e -> service.statutDepuisCuisine(e.commandeId(), com.restaurant.commande.model.StatutCommande.PRETE, e.employeId()));
         new CommandeHandler(ctx.router(), ctx.get(CommandeService.class));
         new CommandePortailHandler(ctx.router(), ctx.get(CommandeService.class), ctx.get(CommandePortailService.class));
     }

@@ -127,7 +127,24 @@ const ENDPOINTS = {
     ANNULER: (id) => `${API}/commandes/${id}/annuler`,
   },
 
+  CAISSE: {
+    LIVREURS: `${API}/caisse/livreurs`,
+    REMISE: (id) => `${API}/caisse/livreurs/${id}`,
+    ENCAISSER_LIVREUR: (id) => `${API}/caisse/livreurs/${id}/encaisser`,
+    ENCAISSER_COMMANDE: (id) => `${API}/caisse/commandes/${id}/encaisser`,
+    JOURS: `${API}/caisse/jours`,
+    JOUR: `${API}/caisse/jour`,
+  },
+
+  STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements`,
+    SUIVI_LOTS: `${API}/stock/suivi/lots`, CONTROLE: `${API}/stock/controle`, CONTROLES: `${API}/stock/controles`,
+    RETRAIT: id => `${API}/stock/lots/${id}/retrait-peremption`, VALORISATION: id => `${API}/stock/lots/${id}/valorisation`, PERTES: `${API}/stock/pertes` },
+  FINANCE: { CHARGES: `${API}/finance/charges`, ANNULER: id => `${API}/finance/charges/${id}/annuler`, BILAN: `${API}/finance/bilan` },
   CUISINE: {
+    FILE: `${API}/cuisine/file`,
+    DEMARRER: (id) => `${API}/cuisine/lignes/${id}/demarrer`,
+    TERMINER: (id) => `${API}/cuisine/lignes/${id}/terminer`,
+    PRELEVEMENTS: id => `${API}/cuisine/lignes/${id}/prelevements`,
     POSTES: {
       GET_ALL: `${API}/cuisine/postes`,
       CREATE: `${API}/cuisine/postes`,
@@ -155,6 +172,8 @@ const ENDPOINTS = {
   },
 
   FOURNISSEURS: {
+  CONSULTER_REPONSE: "/api/fournisseurs/reponse/consulter",
+  REPONSE: "/api/fournisseurs/reponse",
   GET_ALL: "/api/fournisseurs",
   CREATE: "/api/fournisseurs",
   UPDATE: (id) => `/api/fournisseurs/${id}`,
@@ -166,6 +185,7 @@ COMMANDES_FOURNISSEURS: {
   DETAIL: (id) => `/api/commandes-fournisseurs/${id}`,
   STATUT: (id) => `/api/commandes-fournisseurs/${id}/statut`,
   RECEPTION: (id) => `/api/commandes-fournisseurs/${id}/reception`,
+  ENVOI: (id) => `/api/commandes-fournisseurs/${id}/envoi`,
 },
 REPORTING: {
   VENTES_PRODUITS: "/api/reporting/ventes/produits",

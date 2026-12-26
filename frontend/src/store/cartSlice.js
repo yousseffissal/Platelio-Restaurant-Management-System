@@ -26,7 +26,7 @@ const cartSlice = createSlice({
 
       const item = toCartItem(product, quantity);
       if (!item) return;
-      const index = state.items.findIndex((value) => value.id === item.id);
+      const index = state.items.findIndex((value) => value.cartKey === item.cartKey);
       const existing = index === -1 ? null : state.items[index];
 
       if (
@@ -54,12 +54,12 @@ const cartSlice = createSlice({
     setCartQuantity(state, { payload }) {
       const { id, quantity } = payload ?? {};
       if (!Number.isInteger(quantity)) return;
-      const item = state.items.find((value) => value.id === id);
+      const item = state.items.find((value) => value.cartKey === id);
       if (item) item.quantity = Math.min(MAX_QUANTITY, Math.max(1, quantity));
     },
 
     removeFromCart(state, { payload: id }) {
-      const index = state.items.findIndex((item) => item.id === id);
+      const index = state.items.findIndex((item) => item.cartKey === id);
       if (index !== -1) state.items.splice(index, 1);
     },
 
@@ -68,12 +68,12 @@ const cartSlice = createSlice({
       const index = state.items.findIndex((item) => item.id === product.id);
       if (index === -1) return;
       const existing = state.items[index];
-      const updated = toCartItem(product, existing.quantity);
+      const updated = toCartItem({...product, ingredientsExclus: existing.ingredientsExclus}, existing.quantity);
       if (!updated) return;
 
       // Aucun changement si le produit est identique : conserve la référence.
       if (Object.keys(updated).some((key) =>
-        key === "promotions"
+        ["promotions", "ingredientsExclus", "sans"].includes(key)
           ? JSON.stringify(updated.promotions) !== JSON.stringify(existing.promotions)
           : updated[key] !== existing[key])) {
         state.items[index] = updated;
@@ -83,7 +83,7 @@ const cartSlice = createSlice({
     // Ne retire que les quantités confirmées par le serveur (même si le panier a changé entre-temps).
     removePurchasedItems(state, { payload }) {
       for (const article of payload) {
-        const index = state.items.findIndex((item) => item.id === article.produitId);
+        const index = state.items.findIndex((item) => item.cartKey === `${article.produitId}:${[...(article.ingredientsExclus ?? [])].sort((a,b)=>a-b).join(",")}`);
         if (index < 0) continue;
         const remaining = state.items[index].quantity - article.quantite;
         if (remaining <= 0) state.items.splice(index, 1);
@@ -124,3 +124,4 @@ export const selectCartSubtotal = createSelector(
 );
 
 export default cartSlice.reducer;
+
