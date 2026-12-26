@@ -1,3 +1,4 @@
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
 
 import {
   UsersRound,
@@ -44,6 +45,7 @@ function EmployeeStat({
 export default function EmployeeCharts({
   employees = [],
 }) {
+  const showCharts = useDashboardPreferences()?.showCharts !== false;
   const total = employees.length;
 
   const active = employees.filter(
@@ -149,7 +151,7 @@ export default function EmployeeCharts({
         />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
         <ChartPanel
           title="Répartition par fonction"
           description="Nombre d’employés pour chaque rôle"
@@ -232,6 +234,7 @@ export default function EmployeeCharts({
           )}
         </div>
       </ChartPanel>
+      </>}
     </section>
   );
 }

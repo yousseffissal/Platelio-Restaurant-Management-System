@@ -14,6 +14,8 @@ export const ADMIN_ROUTES = {
   CAISSE: "/admin/caisse",
   SUPPLIERS: "/admin/fournisseurs",
   STOCK: "/admin/stock",
+  STOCK_LOTS: "/admin/stock/lots",
+  STOCK_MOVEMENTS: "/admin/stock/mouvements",
   INCIDENTS: "/admin/incidents",
   REPORTS: "/admin/rapports",
 };
@@ -23,11 +25,13 @@ export const ADMIN_ROUTES = {
 export const STAFF_ROUTES = {
   SERVEUR: {
     HOME: "/employee/serveur",
+    PLANNING: "/employee/serveur/mon-planning",
     SESSIONS: "/employee/serveur/sessions",
   },
   CUISINIER: {
     HOME: "/employee/cuisinier",
     INCIDENTS: "/employee/cuisinier/incidents",
+    PLANNING: "/employee/cuisinier/mon-planning",
     SESSIONS: "/employee/cuisinier/sessions",
   },
   CAISSIER: {
@@ -36,10 +40,12 @@ export const STAFF_ROUTES = {
     REMISES: "/employee/caissier/remises-livreurs",
     ARCHIVES: "/employee/caissier/archives-commandes",
     CAISSE: "/employee/caissier/caisse",
+    PLANNING: "/employee/caissier/mon-planning",
     SESSIONS: "/employee/caissier/sessions",
   },
   LIVREUR: {
     HOME: "/employee/livreur",
+    PLANNING: "/employee/livreur/mon-planning",
     SESSIONS: "/employee/livreur/sessions",
   },
 };

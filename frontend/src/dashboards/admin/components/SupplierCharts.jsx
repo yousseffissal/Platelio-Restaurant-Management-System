@@ -1,3 +1,4 @@
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
 
 import {
   ChartPanel,
@@ -41,6 +42,7 @@ export default function SupplierCharts({
   fournisseurs = [],
   commandes = [],
 }) {
+  const showCharts = useDashboardPreferences()?.showCharts !== false;
   const statusData = Object.entries(
     STATUS_CONFIG,
   ).map(([key, config]) => ({
@@ -162,8 +164,7 @@ export default function SupplierCharts({
         </h2>
 
         <p className="mt-1 text-sm text-platelio-muted">
-          Les indicateurs correspondent aux commandes
-          fournisseurs actuellement affichées.
+          Commandes correspondant aux filtres sélectionnés.
         </p>
       </div>
 
@@ -227,7 +228,7 @@ export default function SupplierCharts({
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
         <ChartPanel
           title="État des commandes"
           description="Répartition des bons selon leur statut"
@@ -245,10 +246,10 @@ export default function SupplierCharts({
 
       <ChartPanel
         title="Montants par fournisseur"
-        description="Valeur des bons transmis, hors annulations et refus. Ces montants ne représentent pas les paiements effectués."
+        description="Valeur des bons transmis hors annulations et refus (hors paiements)."
       >
         <AdminBarChart
-          data={supplierAmounts.slice(0, 15)}
+          data={supplierAmounts}
           xKey="name"
           height={320}
           formatter={formatChartMoney}
@@ -268,7 +269,7 @@ export default function SupplierCharts({
           description="Nombre de bons transmis par fournisseur"
         >
           <AdminBarChart
-            data={supplierAmounts.slice(0, 15)}
+            data={supplierAmounts}
             xKey="name"
             series={[
               {
@@ -282,10 +283,10 @@ export default function SupplierCharts({
 
         <ChartPanel
           title="Délais de livraison prévus"
-          description="Délais renseignés dans les fiches fournisseurs, et non délais réellement observés"
+          description="Délais prévus par fournisseur"
         >
           <AdminBarChart
-            data={deliveryData.slice(0, 15)}
+            data={deliveryData}
             xKey="name"
             formatter={(value) =>
               `${value} jour(s)`
@@ -300,6 +301,7 @@ export default function SupplierCharts({
           />
         </ChartPanel>
       </div>
+      </>}
     </section>
   );
 }

@@ -84,7 +84,12 @@ public class CommandeService {
     }
     public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
             int page, int taille, AuthUser auteur, boolean actives, boolean ancienDabord) {
-        return db.inTransaction(() -> commandes.listerVisible(statut, mode, auteur.id(), auteur.role(), page, taille, actives, ancienDabord));
+        return listerVisible(statut, mode, page, taille, auteur, actives, ancienDabord, null);
+    }
+
+    public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
+            int page, int taille, AuthUser auteur, boolean actives, boolean ancienDabord, String recherche) {
+        return db.inTransaction(() -> commandes.listerVisible(statut, mode, auteur.id(), auteur.role(), page, taille, actives, ancienDabord, recherche));
     }
 
     public void verifierLecture(Commande c, AuthUser auteur) {

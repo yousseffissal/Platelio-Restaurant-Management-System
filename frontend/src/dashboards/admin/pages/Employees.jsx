@@ -12,7 +12,6 @@ import { useAuth } from "../../../context/AuthContext";
 import { ROLES } from "../../../tools/roles";
 
 import {
-  getEmployees,
   getAllEmployees,
   setEmployeeActive,
 } from "../api/adminApi";
@@ -25,12 +24,12 @@ import {
   Field,
   Loading,
   PageHeading,
-  Pagination,
   Panel,
   StatusBadge,
   SuccessNotice,
 } from "../components/AdminUI";
 
+import DataExplorer from "../../shared/DataExplorer";
 import ConfirmDialog from "../components/ConfirmDialog";
 import EmployeeForm from "../components/EmployeeForm";
 import EmployeeCharts from "../components/EmployeeCharts";
@@ -53,7 +52,6 @@ import {
 export default function Employees() {
   const { user } = useAuth();
 
-  const [page, setPage] = useState(1);
   const [role, setRole] = useState("");
 
   const [createOpen, setCreateOpen] =
@@ -69,29 +67,6 @@ export default function Employees() {
 
   const [success, setSuccess] = useState("");
 
-  const [showCharts, setShowCharts] =
-    useState(true);
-
-  const load = useCallback(
-    (signal) =>
-      getEmployees(
-        {
-          page,
-          taille: 10,
-          ...(role ? { role } : {}),
-        },
-        signal,
-      ),
-    [page, role],
-  );
-
-  const {
-    data,
-    loading,
-    error,
-    refresh,
-  } = useRequest(load);
-
   const loadAllEmployees = useCallback(
     (signal) => getAllEmployees(signal),
     [],
@@ -101,8 +76,9 @@ export default function Employees() {
     loadAllEmployees,
   );
 
+  const { data: employees, loading, error } = allEmployees;
+  const rows = (employees || []).filter(e => !role || e.role === role);
   function refreshAll() {
-    refresh();
     allEmployees.refresh();
   }
 
@@ -111,7 +87,6 @@ export default function Employees() {
 
     setSuccess("L’employé a été créé.");
 
-    setPage(1);
 
     refreshAll();
   }
@@ -160,14 +135,14 @@ export default function Employees() {
             type="button"
             className={secondaryButton}
             disabled={
-              loading || allEmployees.loading
+              loading
             }
             onClick={refreshAll}
           >
             <RefreshCw
               size={17}
               className={
-                loading || allEmployees.loading
+                loading
                   ? "animate-spin"
                   : ""
               }
@@ -193,47 +168,7 @@ export default function Employees() {
         onDismiss={() => setSuccess("")}
       />
 
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">
-          Statistiques
-        </h2>
-
-        <button
-          type="button"
-          className={secondaryButton}
-          onClick={() =>
-            setShowCharts((value) => !value)
-          }
-        >
-          {showCharts
-            ? "Masquer les graphiques"
-            : "Afficher les graphiques"}
-        </button>
-      </div>
-
-      {showCharts && (
-        <>
-          <ErrorNotice
-            message={allEmployees.error}
-            retry={allEmployees.refresh}
-          />
-
-          {allEmployees.loading &&
-          !allEmployees.data ? (
-            <Panel>
-              <Loading />
-            </Panel>
-          ) : (
-            !allEmployees.error &&
-            allEmployees.data && (
-              <EmployeeCharts
-                employees={allEmployees.data}
-              />
-            )
-          )}
-        </>
-      )}
-
+      {employees && <EmployeeCharts employees={employees}/>}
       <Panel title="Liste des employés">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-platelio-border p-5">
           <div className="w-full sm:max-w-xs">
@@ -243,7 +178,6 @@ export default function Employees() {
                 value={role}
                 onChange={(event) => {
                   setRole(event.target.value);
-                  setPage(1);
                 }}
               >
                 <option value="">
@@ -264,9 +198,9 @@ export default function Employees() {
             </Field>
           </div>
 
-          {data && (
+          {employees && (
             <p className="pb-2 text-sm font-medium text-platelio-muted">
-              {data.total} employé(s)
+              {rows.length} employé(s)
             </p>
           )}
         </div>
@@ -277,20 +211,20 @@ export default function Employees() {
           <div className="p-5">
             <ErrorNotice
               message={error}
-              retry={refresh}
+              retry={refreshAll}
             />
           </div>
         ) : (
-          data && (
+          employees && (
             <>
-              {!data.elements.length ? (
+              {!rows.length ? (
                 <Empty
                   icon={UsersRound}
                   title="Aucun employé"
                   description="Modifiez le filtre ou créez un nouveau compte."
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <DataExplorer key={role} rows={rows} placeholder="Nom, matricule, e-mail, téléphone…" searchValue={e=>[employeeName(e),e.matricule,e.email,e.telephone,roleLabel(e.role),e.actif?"Actif":"Inactif"]} columns={[{label:"Employé",value:employeeName},{label:"Matricule",key:"matricule"},{label:"Rôle",value:e=>roleLabel(e.role)},{label:"E-mail",key:"email"},{label:"Téléphone",key:"telephone"},{label:"État",value:e=>e.actif?"Actif":"Inactif"}]} exportName="employes">{visible => <div className="overflow-x-auto">
                   <table className="w-full min-w-[850px] border-collapse text-left">
                     <thead className="bg-platelio-subtle">
                       <tr>
@@ -339,7 +273,7 @@ export default function Employees() {
                     </thead>
 
                     <tbody className="divide-y divide-platelio-border">
-                      {data.elements.map(
+                      {visible.map(
                         (employee) => {
                           const ownAccount =
                             String(employee.id) ===
@@ -440,13 +374,9 @@ export default function Employees() {
                       )}
                     </tbody>
                   </table>
-                </div>
+                </div>}</DataExplorer>
               )}
 
-              <Pagination
-                data={data}
-                onPage={setPage}
-              />
             </>
           )
         )}

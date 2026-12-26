@@ -1,3 +1,5 @@
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
+import DataExplorer from "../../shared/DataExplorer";
 
 import {
   useCallback,
@@ -217,6 +219,13 @@ function formatNumber(value) {
   });
 }
 
+function reportColumnLabel(key, report) {
+  const fields = {chiffreAffaires:"Chiffre d’affaires (DH)",cout:"Coût estimé (DH)",marge:"Marge estimée (DH)",tauxMarge:"Taux de marge (%)",montant:"Montant (DH)",nombreCommandes:"Nombre de commandes",commandes:"Nombre de commandes",produit:"Produit",quantite:"Quantité",employe:"Employé",employeId:"Identifiant employé",libelle:"Libellé",valeur:"Valeur",dureeMoyenne:"Durée moyenne",nombre:"Nombre"};
+  if (key==="libelle") return ({ventesProduits:"Produit",ventesCategories:"Catégorie",topProduits:"Produit",flopProduits:"Produit",consommationIngredients:"Ingrédient",commandesModes:"Mode de consommation",paiementsModes:"Mode de paiement",activitePeriodes:"Heure de création",depensesApprovisionnement:"Fournisseur"})[report] || "Indicateur";
+  if (key==="valeur") return MONEY_REPORTS.has(report) ? "Montant (DH)" : ({topProduits:"Quantité commandée",flopProduits:"Quantité commandée",consommationIngredients:"Quantité consommée",delaiPreparation:"Durée moyenne (min)",delaiLivraison:"Durée moyenne (min)",commandesModes:"Nombre de commandes",activitePeriodes:"Nombre de commandes"})[report] || "Valeur";
+  return fields[key] || formatLabel(key);
+}
+
 function formatLabel(key) {
   return LABELS[key] || String(key)
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -312,7 +321,8 @@ function ReportNotice({ children }) {
 }
 
 function ReportCharts({ reportKey, data }) {
-  if (!data) return null;
+  const prefs = useDashboardPreferences();
+  if (prefs?.showCharts === false || !data) return null;
 
   const rows = Array.isArray(data)
     ? data
@@ -331,10 +341,10 @@ function ReportCharts({ reportKey, data }) {
       return (
         <ChartPanel
           title="Ventes par produit"
-          description="Valeur des lignes de commandes non annulées. Les 15 premiers produits sont affichés."
+          description="Valeur des lignes de commandes non annulées."
         >
           <AdminBarChart
-            data={points.slice(0, 15)}
+            data={points}
             xKey="name"
             height={340}
             formatter={formatChartMoney}
@@ -393,10 +403,10 @@ function ReportCharts({ reportKey, data }) {
               ? "Produits les plus commandés"
               : "Produits les moins commandés"
           }
-          description="Quantités commandées sur la période, hors commandes annulées. Maximum 20 produits dans le graphique."
+          description="Quantités commandées hors commandes annulées."
         >
           <AdminBarChart
-            data={points.slice(0, 20)}
+            data={points}
             xKey="name"
             height={340}
             series={[
@@ -446,10 +456,7 @@ function ReportCharts({ reportKey, data }) {
       return (
         <div className="space-y-4">
           <ReportNotice>
-            Ce rapport utilise la table paiement.
-            Pour consulter les montants réellement
-            encaissés par les caissiers, utilisez
-            la page Caisse et recettes.
+            Paiements enregistrés. Les recettes encaissées sont consultables dans Caisse et recettes.
           </ReportNotice>
 
           <ChartPanel
@@ -621,7 +628,7 @@ function ReportCharts({ reportKey, data }) {
             description="Commandes non annulées associées à chaque employé"
           >
             <AdminBarChart
-              data={employees.slice(0, 20)}
+              data={employees}
               xKey="name"
               height={320}
               series={[
@@ -639,7 +646,7 @@ function ReportCharts({ reportKey, data }) {
             description="Valeur des commandes associées aux employés, hors annulations"
           >
             <AdminBarChart
-              data={employees.slice(0, 20)}
+              data={employees}
               xKey="name"
               height={320}
               formatter={formatChartMoney}
@@ -659,12 +666,7 @@ function ReportCharts({ reportKey, data }) {
     case "consommationIngredients":
       return (
         <ReportNotice>
-          Les ingrédients peuvent être mesurés
-          en kilogrammes, grammes, litres ou
-          unités. Une comparaison graphique
-          directe serait trompeuse sans
-          connaître leurs unités de mesure.
-          Consultez le tableau ci-dessous.
+          Consommation par ingrédient : les unités de mesure diffèrent.
         </ReportNotice>
       );
 
@@ -672,10 +674,10 @@ function ReportCharts({ reportKey, data }) {
       return (
         <ChartPanel
           title="Approvisionnement par fournisseur"
-          description="Montants des commandes fournisseurs retenues par le rapport, et non paiements réellement effectués"
+          description="Valeur des commandes fournisseurs (hors paiements)"
         >
           <AdminBarChart
-            data={points.slice(0, 20)}
+            data={points}
             xKey="name"
             height={340}
             formatter={formatChartMoney}
@@ -704,11 +706,7 @@ function ReportCharts({ reportKey, data }) {
       return (
         <div className="space-y-5">
           <ReportNotice>
-            Les marges sont estimées à partir
-            des recettes et des prix d'achat
-            moyens des ingrédients. Elles ne
-            représentent pas le bénéfice net
-            du restaurant.
+            Marges estimées hors charges d’exploitation.
           </ReportNotice>
 
           <ChartPanel
@@ -716,7 +714,7 @@ function ReportCharts({ reportKey, data }) {
             description="Comparaison économique par produit"
           >
             <AdminBarChart
-              data={margins.slice(0, 15)}
+              data={margins}
               xKey="name"
               height={360}
               formatter={formatChartMoney}
@@ -745,7 +743,7 @@ function ReportCharts({ reportKey, data }) {
             description="Marge estimée rapportée à la valeur des ventes"
           >
             <AdminBarChart
-              data={margins.slice(0, 15)}
+              data={margins}
               xKey="name"
               height={320}
               formatter={(value) =>
@@ -1056,7 +1054,7 @@ export default function Rapports() {
                         description="Modifiez les dates ou sélectionnez un autre rapport."
                       />
                     ) : (
-                      <div className="overflow-x-auto">
+                      <DataExplorer rows={rows} key={rapportKey+debut+fin} placeholder="Rechercher dans les données du rapport…" searchValue={r=>columns.map(c=>formatValue(r[c],c,rapportKey))} columns={columns.map(c=>({label:reportColumnLabel(c,rapportKey),value:r=>r[c]}))} exportName={"rapport-"+rapportKey}>{visible => <div className="overflow-x-auto">
                         <table className="w-full min-w-[680px] border-collapse text-left">
                           <thead className="bg-platelio-subtle">
                             <tr>
@@ -1066,14 +1064,14 @@ export default function Rapports() {
                                   scope="col"
                                   className={tableHead}
                                 >
-                                  {formatLabel(col)}
+                                  {reportColumnLabel(col, rapportKey)}
                                 </th>
                               ))}
                             </tr>
                           </thead>
 
                           <tbody className="divide-y divide-platelio-border">
-                            {rows.map((row, index) => (
+                            {visible.map((row, index) => (
                               <tr
                                 key={row.id ?? index}
                                 className="hover:bg-platelio-background/70"
@@ -1094,7 +1092,7 @@ export default function Rapports() {
                             ))}
                           </tbody>
                         </table>
-                      </div>
+                      </div>}</DataExplorer>
                     )}
 
                     <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">
@@ -1103,28 +1101,7 @@ export default function Rapports() {
                     </div>
                   </>
                 ) : objectEntries.length ? (
-                  <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {objectEntries.map(
-                      ([key, value]) => (
-                        <div
-                          key={key}
-                          className="rounded-xl border border-platelio-border bg-platelio-subtle/50 p-4"
-                        >
-                          <p className="text-xs font-medium text-platelio-muted">
-                            {formatLabel(key)}
-                          </p>
-
-                          <p className="mt-1 text-xl font-bold text-platelio-dark">
-                            {formatValue(
-                              value,
-                              key,
-                              rapportKey,
-                            )}
-                          </p>
-                        </div>
-                      ),
-                    )}
-                  </div>
+                  <DataExplorer rows={objectEntries.map(([key,value])=>({key,value}))} placeholder="Indicateur, valeur…" searchValue={r=>[formatLabel(r.key),formatValue(r.value,r.key,rapportKey)]} columns={[{label:"Indicateur",value:r=>formatLabel(r.key)},{label:"Valeur",key:"value"}]} exportName={"rapport-"+rapportKey}>{visible=><div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map(({key,value})=><div key={key} className="rounded-xl border border-platelio-border bg-platelio-subtle/50 p-4"><p className="text-xs font-medium text-platelio-muted">{formatLabel(key)}</p><p className="mt-1 text-xl font-bold">{formatValue(value,key,rapportKey)}</p></div>)}</div>}</DataExplorer>
                 ) : (
                   <Empty
                     icon={ActiveIcon}

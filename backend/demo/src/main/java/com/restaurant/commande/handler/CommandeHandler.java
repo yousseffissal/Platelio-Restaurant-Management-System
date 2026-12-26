@@ -26,8 +26,10 @@ public class CommandeHandler {
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
             boolean actives = "true".equals(c.queryParam("actives"));
+            String recherche = c.queryParam("q");
+            if (recherche != null && recherche.length() > 150) throw new ValidationException("Recherche trop longue");
             c.noStore().json(service.listerVisible(statut, mode, page, taille, c.currentUser(),
-                    actives, actives || "asc".equals(c.queryParam("ordre"))));
+                    actives, actives || "asc".equals(c.queryParam("ordre")), recherche));
         });
 
         r.get("/api/commandes/{id}", lecture, c ->

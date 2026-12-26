@@ -1,3 +1,4 @@
+import DataExplorer from "../../shared/DataExplorer";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChefHat, Flag, Plus, RefreshCw, ShieldAlert } from "lucide-react";
@@ -66,7 +67,7 @@ export default function Incidents() {
           {data && <ErrorNotice message={error} retry={refresh} />}
           {!rows.length
             ? <Empty icon={ShieldAlert} title="Aucun incident" description="Aucun incident ne correspond à ces filtres." />
-            : <div className="overflow-x-auto">
+            : <DataExplorer rows={rows} key={statut+type} placeholder="Description, commande, date, type…" searchValue={i=>[i.description,i.commandeId,i.date,formatDateTime(i.date),INCIDENT_TYPES[i.type]?.label,i.resolu?"Résolu":"Ouvert"]}>{visible => <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px] border-collapse text-left">
                   <thead className="bg-platelio-subtle"><tr>
                     <th scope="col" className={tableHead}>Date</th>
@@ -76,7 +77,7 @@ export default function Incidents() {
                     <th scope="col" className={tableHead}>Statut</th>
                   </tr></thead>
                   <tbody className="divide-y divide-platelio-border">
-                    {rows.map((i) => <tr key={i.id} className="hover:bg-platelio-background/70">
+                    {visible.map((i) => <tr key={i.id} className="hover:bg-platelio-background/70">
                       <td className={`${tableCell} whitespace-nowrap`}>{formatDateTime(i.date)}</td>
                       <td className={tableCell}><StatusPill status={i.type} map={INCIDENT_TYPES} /></td>
                       <td className={`${tableCell} max-w-[360px]`}>{i.description}</td>
@@ -85,7 +86,7 @@ export default function Incidents() {
                     </tr>)}
                   </tbody>
                 </table>
-              </div>}
+              </div>}</DataExplorer>}
           <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} sur {all.length} incident(s)</div>
         </>}
       </Panel>

@@ -50,14 +50,14 @@ function SidebarContent({ space, onClose, mobile = false }) {
             </p>
 
             <div className="space-y-1">
-              {group.items.map(({ to, label, icon: Icon, end }) => (
+              {group.items.map(({ to, label, icon: Icon, end, parent }) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={end}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-accent ${
+                    `group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-accent ${parent ? "ml-5 border-l border-platelio-border !min-h-9 !py-1.5" : ""} ${
                       isActive
                         ? "bg-platelio-accent-soft text-platelio-primary"
                         : "text-platelio-muted hover:bg-platelio-subtle hover:text-platelio-dark"

@@ -1,3 +1,5 @@
+import { TextSearch } from "../../shared/DataExplorer";
+import { matchesSearch } from "../../shared/dataTools";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChefHat, Clock, Flame, RefreshCw } from "lucide-react";
@@ -18,6 +20,7 @@ export default function FilePreparation() {
   const file = usePolling(getFile, 5000);
   const postesRequest = useRequest(getPostes);
   const now = useNow(30000);
+  const [query,setQuery] = useState("");
   const [view, setView] = useState("poste");
   const [poste, setPoste] = useState("");
   const [categorie, setCategorie] = useState("");
@@ -33,9 +36,9 @@ export default function FilePreparation() {
   const count = (s) => lines.filter((l) => l.statut === s).length;
 
   const filtered = useMemo(() => lines.filter((l) =>
-    (!poste || l.poste === poste) && (!categorie || l.categorie === categorie) &&
+    matchesSearch([l.produit,l.commandeNumero,l.commandeId,l.poste,l.categorie,l.instructions,l.table,MODE_LABEL[l.mode]],query) && (!poste || l.poste === poste) && (!categorie || l.categorie === categorie) &&
     (statut === "ACTIVES" ? ACTIVES.includes(l.statut) : statut === "TOUTES" || l.statut === statut)
-  ).sort(byAge), [lines, poste, categorie, statut]);
+  ).sort(byAge), [lines, poste, categorie, statut, query]);
 
   const progress = useMemo(() => {
     const result = {};
@@ -96,6 +99,7 @@ export default function FilePreparation() {
       </div>}
 
       <Panel>
+        <div className="border-b border-platelio-border p-4"><TextSearch value={query} onChange={setQuery} placeholder="Plat, commande, poste, table…"/></div>
         <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[auto_1fr_1fr_1fr_auto]">
           <Field label="Affichage">
             <Segmented label="Affichage" value={view} onChange={setView} options={[{ value: "poste", label: "Par poste" }, { value: "commande", label: "Par commande" }]} />

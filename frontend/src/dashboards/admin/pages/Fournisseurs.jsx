@@ -1,3 +1,5 @@
+import DataExplorer from "../../shared/DataExplorer";
+import { matchesSearch } from "../../shared/dataTools";
 import { useCallback, useRef, useState } from "react";
 import {
   Building2,
@@ -640,11 +642,11 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
             />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <DataExplorer rows={order.lignes} placeholder="Ingrédient, quantité…" searchValue={l=>[ingredients.find(x=>x.id===l.ingredientId)?.designation,l.quantiteCommandee,l.quantiteRecue,l.prixUnitaireAchat]} columns={[{label:"Ingrédient",value:l=>ingredients.find(x=>x.id===l.ingredientId)?.designation??l.ingredientId},{label:"Quantité commandée",key:"quantiteCommandee"},{label:"Quantité reçue",key:"quantiteRecue"},{label:"Prix unitaire d’achat (DH)",key:"prixUnitaireAchat"}]} exportName={"bon-"+order.reference}>{visible => <div className="overflow-x-auto">
                 <table className="w-full min-w-[430px] text-left">
                   <thead className="bg-platelio-subtle">
                     <tr>
-                      {["Ingrédient", "Commandé", "Reçu", "Prix unitaire"].map(
+                      {["Ingrédient", "Quantité commandée", "Quantité reçue", "Prix unitaire d’achat (DH)"].map(
                         (h) => (
                           <th key={h} className={tableHead}>
                             {h}
@@ -654,7 +656,7 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-platelio-border">
-                    {order.lignes.map((l) => {
+                    {visible.map((l) => {
                       const i = ingredients.find(
                         (x) => x.id === l.ingredientId,
                       );
@@ -675,7 +677,7 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </div>}</DataExplorer>
               <p className="text-right font-bold">
                 Total :{" "}
                 <span className="text-lg text-platelio-primary">
@@ -688,7 +690,7 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                     {confirm === "send"
                       ? invitation
                         ? "Générer un nouveau lien invalidera le précédent. Continuer ?"
-                        : "Transmettre ce bon au fournisseur ? En simulation, seul un lien sera créé."
+                        : "Créer le lien de réponse à transmettre au fournisseur ?"
                       : confirm === "manual"
                         ? "Confirmez uniquement si le fournisseur a accepté le bon par téléphone ou autrement."
                         : "Annuler définitivement ce bon ? Le lien ne permettra plus de répondre."}
@@ -803,11 +805,7 @@ export default function Fournisseurs() {
     commandes = c.data || [],
     suggestions = s.data || [];
   const filtered = fournisseurs.filter((x) =>
-    [x.raisonSociale, x.email, x.telephone]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    matchesSearch([x.raisonSociale, x.email, x.telephone, x.adresse, x.delaiLivraisonJours], search),
   );
   function showModal(value) {
     setError("");
@@ -966,7 +964,7 @@ export default function Fournisseurs() {
           !filtered.length ? (
             <Empty icon={Building2} title="Aucun fournisseur" />
           ) : (
-            <div className="overflow-x-auto">
+            <DataExplorer rows={filtered} key={search} hideSearch columns={[{label:"Raison sociale",key:"raisonSociale"},{label:"E-mail",key:"email"},{label:"Téléphone",key:"telephone"},{label:"Délai de livraison (jours)",key:"delaiLivraisonJours"}]} exportName="fournisseurs">{visible => <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left">
                 <thead className="bg-platelio-subtle">
                   <tr>
@@ -974,7 +972,7 @@ export default function Fournisseurs() {
                       "Raison sociale",
                       "Email",
                       "Téléphone",
-                      "Délai",
+                      "Délai de livraison (jours)",
                       "Actions",
                     ].map((h) => (
                       <th key={h} className={tableHead}>
@@ -984,7 +982,7 @@ export default function Fournisseurs() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-platelio-border">
-                  {filtered.map((x) => (
+                  {visible.map((x) => (
                     <tr key={x.id}>
                       <td className={tableCell + " font-bold"}>
                         {x.raisonSociale}
@@ -1006,13 +1004,13 @@ export default function Fournisseurs() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>}</DataExplorer>
           )
         ) : tab === "commandes" ? (
           !commandes.length ? (
             <Empty icon={Truck} title="Aucun bon de commande" />
           ) : (
-            <div className="overflow-x-auto">
+            <DataExplorer rows={commandes} key={statut+fournisseurId} placeholder="Référence, fournisseur, montant, statut…" searchValue={x=>[x.reference,fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale,x.dateLivraisonPrevue,formatDate(x.dateLivraisonPrevue),x.montantTotal,STATUTS[x.statut],x.reponseStatut]} columns={[{label:"Référence du bon",key:"reference"},{label:"Fournisseur",value:x=>fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale??x.fournisseurId},{label:"Livraison prévue",key:"dateLivraisonPrevue"},{label:"Montant du bon (DH)",key:"montantTotal"},{label:"Statut",value:x=>STATUTS[x.statut]}]} exportName="commandes-fournisseurs">{visible => <div className="overflow-x-auto">
               <table className="w-full min-w-[810px] text-left">
                 <thead className="bg-platelio-subtle">
                   <tr>
@@ -1020,7 +1018,7 @@ export default function Fournisseurs() {
                       "Référence",
                       "Fournisseur",
                       "Livraison prévue",
-                      "Montant",
+                      "Montant du bon (DH)",
                       "Statut",
                       "Réponse",
                       "Actions",
@@ -1032,7 +1030,7 @@ export default function Fournisseurs() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-platelio-border">
-                  {commandes.map((x) => (
+                  {visible.map((x) => (
                     <tr key={x.id}>
                       <td className={tableCell + " font-bold"}>
                         {x.reference}
@@ -1073,7 +1071,7 @@ export default function Fournisseurs() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>}</DataExplorer>
           )
         ) : !suggestions.length ? (
           <Empty
@@ -1082,8 +1080,8 @@ export default function Fournisseurs() {
             description="Aucun ingrédient sous le seuil minimal."
           />
         ) : (
-          <div className="divide-y divide-platelio-border">
-            {suggestions.map((x) => (
+          <DataExplorer rows={suggestions} placeholder="Ingrédient, unité…">{visible => <div className="divide-y divide-platelio-border">
+            {visible.map((x) => (
               <div
                 className="flex flex-wrap items-center justify-between gap-3 p-4"
                 key={x.ingredientId}
@@ -1103,7 +1101,7 @@ export default function Fournisseurs() {
                 </button>
               </div>
             ))}
-          </div>
+          </div>}</DataExplorer>
         )}
       </Panel>
       {modal?.type === "fournisseur" && (

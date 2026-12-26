@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Filter, RefreshCw } from "lucide-react";
+import { Download, Filter, RefreshCw } from "lucide-react";
 import { getAllEmployees, getJournal } from "../api/adminApi";
 import useRequest from "../hooks/useRequest";
 import {
@@ -10,11 +10,14 @@ import {
   Pagination,
   Panel,
 } from "../components/AdminUI";
+import { TextSearch } from "../../shared/DataExplorer";
+import { allPages, downloadCsv } from "../../shared/dataTools";
 import ActivityTable from "../components/ActivityTable";
-import { employeeName, localDate, shiftDate } from "../utils";
+import { actionLabel, employeeName, formatDate, localDate, shiftDate } from "../utils";
 import { inputStyle, secondaryButton } from "../styles";
 
 const initialFilters = () => ({
+  q: "",
   employeId: "",
   categorie: "",
   debut: localDate(shiftDate(new Date(), -30)),
@@ -26,6 +29,8 @@ export default function Journal() {
   const [applied, setApplied] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
   const [filterError, setFilterError] = useState("");
   const loadEmployees = useCallback((signal) => getAllEmployees(signal), []);
   const employees = useRequest(loadEmployees);
@@ -35,21 +40,13 @@ export default function Journal() {
       employeeName(employee),
     ]),
   );
-  const load = useCallback(
-    (signal) =>
-      getJournal(
-        {
-          page,
-          taille: size,
-          debut: applied.debut,
-          fin: applied.fin,
-          ...(applied.employeId ? { employeId: applied.employeId } : {}),
-          ...(applied.categorie ? { categorie: applied.categorie } : {}),
-        },
-        signal,
-      ),
-    [page, size, applied],
-  );
+  const fetchPage = useCallback((page, taille, signal) => getJournal({
+    page, taille, debut: applied.debut, fin: applied.fin,
+    ...(applied.employeId ? {employeId: applied.employeId} : {}),
+    ...(applied.categorie ? {categorie: applied.categorie} : {}),
+    ...(applied.q?.trim() ? {q: applied.q.trim()} : {}),
+  }, signal), [applied]);
+  const load = useCallback(signal => fetchPage(page, size, signal), [fetchPage,page,size]);
   const { data, loading, error, refresh } = useRequest(load);
   const change = (key, value) =>
     setFilters((old) => ({ ...old, [key]: value }));
@@ -65,6 +62,15 @@ export default function Journal() {
     setApplied({ ...filters });
   }
 
+  async function exportJournal() {
+    if (exporting) return;
+    setExporting(true);setExportError("");
+    try {
+      const rows = await allPages((p,signal)=>fetchPage(p,100,signal));
+      downloadCsv("journal-"+applied.debut+"-"+applied.fin,rows,[
+        {label:"Date et heure",value:a=>formatDate(a.dateAction,true)},{label:"Auteur",value:a=>names[a.employeId]??a.employeId},{label:"Action",value:a=>actionLabel(a.typeAction)},{label:"Détails",key:"details"}]);
+    } catch (e) {setExportError(e.response?.data?.message||e.message);} finally {setExporting(false);}
+  }
   return (
     <div className="space-y-6">
       <PageHeading
@@ -80,12 +86,14 @@ export default function Journal() {
           <RefreshCw size={17} /> Actualiser
         </button>
       </PageHeading>
+      <ErrorNotice message={exportError}/>
       <ErrorNotice message={employees.error} retry={employees.refresh} />
       <Panel>
         <form
           onSubmit={search}
           className="grid items-end gap-4 border-b border-platelio-border p-5 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_1fr_auto]"
         >
+          <div className="sm:col-span-2 xl:col-span-5"><TextSearch value={filters.q} onChange={v=>change("q",v)} placeholder="Auteur, action, date, détails…"/></div>
           <Field label="Auteur de l’action">
             <select
               className={inputStyle}
@@ -146,6 +154,7 @@ export default function Journal() {
           <p className="text-sm font-semibold">
             {data ? `${data.total} opération(s)` : "Opérations"}
           </p>
+          <button type="button" className={secondaryButton} disabled={exporting || !data?.total} onClick={exportJournal}><Download size={16}/> {exporting?"Export…":"CSV"}</button>
           <label className="flex items-center gap-2 text-xs font-medium text-platelio-muted">
             Par page
             <select

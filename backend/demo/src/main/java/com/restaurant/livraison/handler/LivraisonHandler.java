@@ -32,8 +32,10 @@ public class LivraisonHandler {
             StatutLivraison statut = parseStatut(c.queryParam("statut"));
             int page = parseInt(c.queryParam("page"), 1, 1, 100000, "page");
             int taille = parseInt(c.queryParam("taille"), 20, 1, 100, "taille");
+            String recherche = c.queryParam("q");
+            if (recherche != null && recherche.length() > 150) throw new ValidationException("Recherche trop longue");
             c.noStore().json("true".equals(c.queryParam("actives"))
-                    ? service.listerActives(statut, c.currentUser().id(), page, taille)
+                    ? service.listerActives(statut, c.currentUser().id(), page, taille, recherche)
                     : service.lister(statut, c.currentUser().id(), page, taille));
         });
 

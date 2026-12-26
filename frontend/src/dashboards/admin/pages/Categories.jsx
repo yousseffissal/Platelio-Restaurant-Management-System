@@ -1,3 +1,5 @@
+import DataExplorer from "../../shared/DataExplorer";
+import { matchesSearch } from "../../shared/dataTools";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -56,10 +58,7 @@ export default function Categories() {
     () =>
       (data ?? []).filter(
         (category) =>
-          (!search.trim() ||
-            category.nom
-              .toLocaleLowerCase("fr")
-              .includes(search.trim().toLocaleLowerCase("fr"))) &&
+          matchesSearch([category.nom,typeLabel(category.type),category.actif?"Active":"Inactive"],search) &&
           (!type || category.type === type) &&
           (active === "" || category.actif === (active === "true")),
       ),
@@ -219,7 +218,7 @@ export default function Categories() {
                   description="Modifiez vos filtres ou créez une catégorie."
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <DataExplorer rows={rows} key={search+type+active} hideSearch columns={[{label:"Catégorie",key:"nom"},{label:"Type de produit",value:c=>typeLabel(c.type)},{label:"État",value:c=>c.actif?"Active":"Inactive"}]} exportName="categories">{visible => <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] border-collapse text-left">
                     <thead className="bg-platelio-subtle">
                       <tr>
@@ -238,7 +237,7 @@ export default function Categories() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-platelio-border">
-                      {rows.map((category) => (
+                      {visible.map((category) => (
                         <tr
                           key={category.id}
                           className="hover:bg-platelio-background/70"
@@ -292,7 +291,7 @@ export default function Categories() {
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </div>}</DataExplorer>
               )}
               <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">
                 {rows.length} sur {data.length} catégorie(s)

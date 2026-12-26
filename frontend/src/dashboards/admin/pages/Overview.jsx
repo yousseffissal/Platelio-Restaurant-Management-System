@@ -4,21 +4,20 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
-  CalendarCheck,
   CalendarDays,
   ClipboardList,
   Clock3,
-  LayoutGrid,
   RefreshCw,
   UserCheck,
   UsersRound,
-  UtensilsCrossed,
   Wallet,
   ShoppingBag,
-  TrendingUp,
+  TrendingUp, Star,
 } from "lucide-react";
 
 import { ADMIN_ROUTES as A } from "../../../routers/routePaths";
+import { adminItems } from "../adminNavigation";
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
 import { useAuth } from "../../../context/AuthContext";
 
 import {
@@ -69,30 +68,6 @@ import { ROLE_LABELS } from "../../../tools/roles";
 const heroImage =
   import.meta.env.BASE_URL +
   "images/client/home-hero.webp";
-
-const quickLinks = [
-  {
-    to: A.PRODUCTS,
-    title: "Catalogue",
-    description: "Produits et disponibilités",
-    icon: UtensilsCrossed,
-    tone: "bg-platelio-accent-soft text-platelio-primary",
-  },
-  {
-    to: A.TABLES,
-    title: "Plan de salle",
-    description: "État et capacité des tables",
-    icon: LayoutGrid,
-    tone: "bg-platelio-gold-soft text-amber-800",
-  },
-  {
-    to: A.RESERVATIONS,
-    title: "Réservations",
-    description: "Préparer les prochains services",
-    icon: CalendarCheck,
-    tone: "bg-violet-50 text-violet-700",
-  },
-];
 
 function Stat({
   label,
@@ -258,6 +233,8 @@ function RecentActivity({ actions, names }) {
 
 export default function Overview() {
   const { user } = useAuth();
+  const prefs = useDashboardPreferences();
+  const quickLinks = (prefs?.favorites || []).map(to => adminItems.find(item => item.to === to)).filter(Boolean);
   const today = localDate();
 
   const load = useCallback(
@@ -454,85 +431,51 @@ export default function Overview() {
         </div>
       </section>
 
-       <section aria-labelledby="admin-quick-links">
-        <h2
-          id="admin-quick-links"
-          className="mb-3 text-lg font-bold tracking-tight"
-        >
-          Accès rapides
-        </h2>
-
+      <section aria-labelledby="admin-quick-links">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 id="admin-quick-links" className="text-lg font-bold tracking-tight">Accès rapides</h2>
+          <span className="text-xs font-medium text-platelio-muted">{quickLinks.length}/3 épinglés</span>
+        </div>
         <div className="grid gap-3 md:grid-cols-3">
-          {quickLinks.map(
-            ({
-              to,
-              title,
-              description,
-              icon: Icon,
-              tone,
-            }) => (
-              <Link
-                key={to}
-                to={to}
-                className={`${panelStyle} group flex items-center gap-3 p-4 transition hover:border-platelio-peach hover:shadow-admin-hover`}
-              >
-                <span
-                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tone}`}
-                >
-                  <Icon
-                    size={23}
-                    strokeWidth={1.9}
-                  />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold">
-                    {title}
-                  </p>
-
-                  <p className="mt-1 text-xs leading-snug text-platelio-muted">
-                    {description}
-                  </p>
-                </div>
-
-                <ArrowUpRight
-                  size={17}
-                  className="shrink-0 text-platelio-muted-border group-hover:text-platelio-primary"
-                />
-              </Link>
-            ),
-          )}
+          {quickLinks.map(({ to, label, icon: Icon }) => <div key={to} className={panelStyle + " flex items-center gap-2 p-3"}>
+            <Link to={to} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:text-platelio-primary">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-platelio-accent-soft text-platelio-primary"><Icon size={23}/></span>
+              <strong className="flex-1 text-sm">{label}</strong><ArrowUpRight size={17}/>
+            </Link>
+            <button type="button" title="Retirer des accès rapides" aria-label={`Retirer ${label}`} onClick={() => prefs.removeFavorite(to)} className="rounded-lg p-2 hover:bg-amber-50"><Star size={19} className="fill-amber-400 text-amber-600"/></button>
+          </div>)}
+          {Array.from({ length: 3 - quickLinks.length }, (_, i) => <div key={i} className="flex min-h-[78px] items-center gap-3 rounded-2xl border-2 border-dashed border-platelio-border p-4 text-sm text-platelio-muted"><Star size={19}/> Épinglez une page avec son étoile</div>)}
         </div>
       </section>
 
       {ready && (
-        <div className="grid items-start gap-4 xl:grid-cols-2">
+        <div className="grid items-stretch gap-4 xl:grid-cols-2">
           <Panel
-            title="Planning du jour"
+            title="Planning du jour" className="flex h-[380px] flex-col"
             action={
               <SeeAll to={A.PLANNING}>
                 Planning
               </SeeAll>
             }
           >
-            <TodaySchedule
+            <div className="min-h-0 flex-1 overflow-y-auto"><TodaySchedule
               assignments={data.planning.slice(0, 5)}
               names={names}
-            />
+            /></div>
           </Panel>
 
           <Panel
-            title="Dernières opérations"
+            title="Dernières opérations" className="flex h-[380px] flex-col"
             action={
               <SeeAll to={A.JOURNAL}>
                 Journal
               </SeeAll>
             }
           >
-            <RecentActivity
+            <div className="min-h-0 flex-1 overflow-y-auto"><RecentActivity
               actions={data.journal.elements}
               names={names}
-            />
+            /></div>
           </Panel>
         </div>
       )}
@@ -579,7 +522,7 @@ export default function Overview() {
               />
             </div>
 
-            <ChartPanel
+            {prefs?.showCharts !== false && <><ChartPanel
               title="Évolution des recettes"
               description="Les 10 dernières journées d’encaissement enregistrées"
             >
@@ -593,7 +536,7 @@ export default function Overview() {
               />
             </ChartPanel>
 
-            <RevenueDayCharts jour={current} />
+            <RevenueDayCharts jour={current} /></>}
           </>
         )}
       </section>
@@ -650,7 +593,7 @@ export default function Overview() {
               />
             </div>
 
-            <div className="grid gap-5 xl:grid-cols-2">
+            {prefs?.showCharts !== false && <div className="grid gap-5 xl:grid-cols-2">
               <ChartPanel
                 title="Répartition du personnel"
                 description="Nombre d’employés par fonction"
@@ -681,7 +624,7 @@ export default function Overview() {
                   ]}
                 />
               </ChartPanel>
-            </div>
+            </div>}
           </>
         )}
       </section>

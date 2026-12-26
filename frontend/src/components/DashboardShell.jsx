@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { DashboardPreferences } from "../dashboards/shared/dashboardPreferences";
+import { useAuth } from "../context/AuthContext";
 import Header from "../dashboards/admin/components/Header";
 import Sidebar from "../dashboards/admin/components/Sidebar";
 import { dashboardNavigation } from "../dashboards/dashboardNavigation";
@@ -7,6 +9,7 @@ import { dashboardNavigation } from "../dashboards/dashboardNavigation";
 /** Le même cadre, la même palette et les mêmes composants pour tout le personnel. */
 export default function DashboardShell({ role, children }) {
   const space = dashboardNavigation[role];
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -16,6 +19,7 @@ export default function DashboardShell({ role, children }) {
   }, [pathname]);
 
   return (
+    <DashboardPreferences key={role + ":" + user?.id} role={role} userId={user?.id}>
     <div className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:flex lg:items-start lg:gap-4 lg:p-4">
       <Sidebar space={space} open={menuOpen} onClose={closeMenu} />
       <div className="min-w-0 flex-1">
@@ -25,5 +29,6 @@ export default function DashboardShell({ role, children }) {
         </main>
       </div>
     </div>
+    </DashboardPreferences>
   );
 }

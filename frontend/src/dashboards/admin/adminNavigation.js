@@ -13,7 +13,7 @@ import {
   Tags,
   ShoppingBag,
   Truck,
-  BarChart3, Package, AlertTriangle, Archive, Wallet,
+  BarChart3, Package, AlertTriangle, Archive, Wallet, Boxes, ArrowLeftRight,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -46,7 +46,9 @@ export const adminNavigation = [
   {
     label: "Approvisionnement",
     items: [
-      { to: A.STOCK, label: "Stock", icon: Package },
+      { to: A.STOCK, label: "Stock · Inventaire", icon: Package, end: true },
+      { to: A.STOCK_LOTS, label: "Lots", icon: Boxes, parent: A.STOCK, end: true },
+      { to: A.STOCK_MOVEMENTS, label: "Mouvements", icon: ArrowLeftRight, parent: A.STOCK, end: true },
       { to: A.INCIDENTS, label: "Incidents", icon: AlertTriangle },
       { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
     ],
@@ -63,4 +65,3 @@ export const adminNavigation = [
 export const adminItems = adminNavigation.flatMap(
   (group) => group.items
 );
-

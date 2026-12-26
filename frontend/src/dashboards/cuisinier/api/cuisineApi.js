@@ -58,12 +58,12 @@ export const updatePoste = (id, body) => data(api.put(ENDPOINTS.CUISINE.POSTES.U
 export const deletePoste = (id) => data(api.delete(ENDPOINTS.CUISINE.POSTES.DELETE(id)));
 
 /* ---------- Incidents cuisine (CuisineHandler) ---------- */
-export const getIncidents = async ({ resolu } = {}) => {
+export const getIncidents = async ({ resolu } = {}, signal) => {
   const rows = [];
   let page = 1;
   const taille = 100;
   while (true) {
-    const res = await data(api.get(ENDPOINTS.CUISINE.INCIDENTS.GET_ALL, { params: { page, taille, resolu } }));
+    const res = await data(api.get(ENDPOINTS.CUISINE.INCIDENTS.GET_ALL, { params: { page, taille, resolu }, signal }));
     const batch = toList(res);
     rows.push(...batch.map(normalizeIncident));
     if (batch.length < taille || rows.length >= (res.total ?? Infinity)) return rows;
@@ -90,4 +90,3 @@ export const startLigne = (id) =>
 
 export const finishLigne = (id) =>
   data(api.patch(ENDPOINTS.CUISINE.TERMINER(id))).then(normalizeLigne);
-

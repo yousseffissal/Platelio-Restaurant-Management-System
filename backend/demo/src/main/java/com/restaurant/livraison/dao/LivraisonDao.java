@@ -64,20 +64,34 @@ public class LivraisonDao extends GenericDao<Livraison, Long> {
     /** La liste de travail exclut les commandes clôturées avant la pagination. */
     public com.restaurant.core.PageResult<Livraison> listerActives(StatutLivraison statut, long employeId,
             int page, int taille) {
+        return listerActives(statut, employeId, page, taille, null);
+    }
+
+    public com.restaurant.core.PageResult<Livraison> listerActives(StatutLivraison statut, long employeId,
+            int page, int taille, String recherche) {
         String s = statut == null ? null : statut.name();
         String from = """
                 FROM livraison l JOIN commande c ON c.id = l.commande_id
                 WHERE l.employe_id = ? AND (? IS NULL OR l.statut = ?)
                   AND c.statut <> 'TERMINEE'
                 """ + (statut == null ? " AND l.statut <> 'ECHOUEE'" : "");
+        var args = new java.util.ArrayList<Object>();
+        java.util.Collections.addAll(args, employeId, s, s);
+        if (recherche != null && !recherche.isBlank()) {
+            from += " AND LOCATE(?, LOWER(CONCAT_WS(' ', l.id, c.id, c.numero_unique, l.adresse_livraison, l.telephone_contact, REPLACE(l.statut, '_', ' '), DATE_FORMAT(c.date_creation, '%Y-%m-%d')))) > 0";
+            args.add(recherche.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+        final String filtre = from;
         long total = db.withConnection(conn -> {
-            try (var ps = conn.prepareStatement("SELECT COUNT(*) " + from)) {
-                ps.setLong(1, employeId); ps.setString(2, s); ps.setString(3, s);
+            try (var ps = conn.prepareStatement("SELECT COUNT(*) " + filtre)) {
+                for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
                 try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
             }
         });
-        return new com.restaurant.core.PageResult<>(query("SELECT l.* " + from +
-                " ORDER BY c.date_creation ASC, c.id ASC LIMIT ? OFFSET ?", employeId, s, s, taille, (page - 1) * taille),
+        args.add(taille);
+        args.add((page - 1) * taille);
+        return new com.restaurant.core.PageResult<>(query("SELECT l.* " + filtre +
+                " ORDER BY c.date_creation ASC, c.id ASC LIMIT ? OFFSET ?", args.toArray()),
                 page, taille, total);
     }
 

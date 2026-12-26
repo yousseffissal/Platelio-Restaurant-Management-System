@@ -1,4 +1,4 @@
-import { Archive, Wallet, ClipboardCheck, AlertTriangle, ChefHat, Laptop, ShoppingBag, Truck, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, Archive, Wallet, ClipboardCheck, AlertTriangle, ChefHat, Laptop, ShoppingBag, Truck, UtensilsCrossed } from "lucide-react";
 import { ADMIN_ROUTES, STAFF_ROUTES } from "../routers/routePaths";
 import { ROLES } from "../tools/roles";
 import { adminNavigation } from "./admin/adminNavigation";
@@ -9,6 +9,7 @@ function employeeSpace(routes, title, groupLabel, items) {
     title,
     navigation: [
       { label: groupLabel, items },
+      { label: "Personnel", items: [{ to: routes.PLANNING, label: "Mon planning", icon: CalendarDays, end: true }] },
       {
         label: "Sécurité",
         items: [{ to: routes.SESSIONS, label: "Mes sessions", icon: Laptop, end: true }],

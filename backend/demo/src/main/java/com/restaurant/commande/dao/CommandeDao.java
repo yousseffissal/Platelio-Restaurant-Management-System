@@ -82,6 +82,12 @@ public class CommandeDao extends GenericDao<Commande, Long> {
     public com.restaurant.core.PageResult<Commande> listerVisible(
             StatutCommande statut, ModeConsommation mode, Long clientId,
             com.restaurant.core.Role role, int page, int taille, boolean actives, boolean ancienDabord) {
+        return listerVisible(statut, mode, clientId, role, page, taille, actives, ancienDabord, null);
+    }
+
+    public com.restaurant.core.PageResult<Commande> listerVisible(
+            StatutCommande statut, ModeConsommation mode, Long clientId,
+            com.restaurant.core.Role role, int page, int taille, boolean actives, boolean ancienDabord, String recherche) {
         String scope = switch (role) {
             case CLIENT -> " AND client_id = ?";
             case SERVEUR -> " AND mode_consommation = 'SUR_PLACE'";
@@ -96,8 +102,13 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         if (role == com.restaurant.core.Role.CLIENT) args.add(clientId);
         String filtre = FILTRE + scope + (actives
                 ? " AND statut <> 'TERMINEE'" + (statut == null ? " AND statut <> 'ANNULEE'" : "") : "");
+        if (recherche != null && !recherche.isBlank()) {
+            filtre += " AND LOCATE(?, LOWER(CONCAT_WS(' ', numero_unique, id, DATE_FORMAT(date_creation, '%Y-%m-%d'), DATE_FORMAT(date_creation, '%d/%m/%Y'), REPLACE(statut, '_', ' '), REPLACE(mode_consommation, '_', ' '), CONCAT('table ', table_id), montant_total))) > 0";
+            args.add(recherche.trim().toLowerCase(java.util.Locale.ROOT));
+        }
+        final String filtreFinal = filtre;
         long total = db.withConnection(c -> {
-            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + filtre)) {
+            try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + filtreFinal)) {
                 for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
                 try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
             }
@@ -105,7 +116,7 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         args.add(taille);
         args.add((page - 1) * taille);
         return new com.restaurant.core.PageResult<>(
-                query("SELECT * FROM commande" + filtre + (ancienDabord ? " ORDER BY date_creation ASC, id ASC" : " ORDER BY date_creation DESC, id DESC") + " LIMIT ? OFFSET ?", args.toArray()),
+                query("SELECT * FROM commande" + filtreFinal + (ancienDabord ? " ORDER BY date_creation ASC, id ASC" : " ORDER BY date_creation DESC, id DESC") + " LIMIT ? OFFSET ?", args.toArray()),
                 page, taille, total);
     }
 

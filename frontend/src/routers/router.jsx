@@ -85,6 +85,7 @@ const LivreurDashboard = lazy(
 const StaffOrders = lazy(() => import("../orders/StaffOrders"));
 const RemisesLivreurs = lazy(() => import("../caisse/RemisesLivreurs"));
 const CaisseRecettes = lazy(() => import("../caisse/CaisseRecettes"));
+const MyPlanning = lazy(() => import("../dashboards/shared/pages/MyPlanning"));
 const StaffSessions = lazy(() => import("../dashboards/shared/pages/StaffSessions"));
 const FilePreparation = lazy(() => import("../dashboards/cuisinier/pages/FilePreparation"));
 const Incidents = lazy(() => import("../dashboards/cuisinier/pages/Incidents"));
@@ -176,7 +177,9 @@ const router = createBrowserRouter([
               { path: A.CAISSE, element: <CaisseRecettes /> },
               { path: A.SUPPLIERS, element: <Fournisseurs /> },
               { path: A.REPORTS, element: <Rapports /> },
-              { path: A.STOCK, element: <Stock /> },
+              { path: A.STOCK, element: <Stock key="inventory" section="ingredients" /> },
+              { path: A.STOCK_LOTS, element: <Stock key="lots" section="lots" /> },
+              { path: A.STOCK_MOVEMENTS, element: <Stock key="movements" section="mouvements" /> },
               { path: A.INCIDENTS, element: <IncidentsAdmin /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
@@ -190,6 +193,7 @@ const router = createBrowserRouter([
             ),
             children: [
               { index: true, element: <StaffOrders role={ROLES.SERVEUR} /> },
+              { path: STAFF_ROUTES.SERVEUR.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.SERVEUR.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
@@ -204,6 +208,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <FilePreparation /> },
               { path: STAFF_ROUTES.CUISINIER.INCIDENTS, element: <Incidents /> },
+              { path: STAFF_ROUTES.CUISINIER.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.CUISINIER.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
@@ -221,6 +226,7 @@ const router = createBrowserRouter([
               { path: STAFF_ROUTES.CAISSIER.REMISES, element: <RemisesLivreurs /> },
               { path: STAFF_ROUTES.CAISSIER.ARCHIVES, element: <StaffOrders key="caissier-archives" role={ROLES.CAISSIER} archive /> },
               { path: STAFF_ROUTES.CAISSIER.CAISSE, element: <CaisseRecettes /> },
+              { path: STAFF_ROUTES.CAISSIER.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.CAISSIER.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
@@ -234,6 +240,7 @@ const router = createBrowserRouter([
             ),
             children: [
               { index: true, element: <StaffOrders role={ROLES.LIVREUR} /> },
+              { path: STAFF_ROUTES.LIVREUR.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.LIVREUR.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],

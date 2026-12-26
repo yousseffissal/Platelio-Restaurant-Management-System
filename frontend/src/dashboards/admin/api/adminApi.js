@@ -78,3 +78,9 @@ export async function getJournal(params, signal) {
   const { data } = await api.get(ENDPOINTS.JOURNAL.GET_ALL, { params, signal });
   return pageResult(data);
 }
+
+export async function getMyPlanning(params, signal) {
+  const { data } = await api.get(ENDPOINTS.PLANNING.MY_PLANNING, { params: { debut: params.debut, fin: params.fin }, signal });
+  if (!Array.isArray(data)) throw new Error("Planning indisponible.");
+  return data;
+}

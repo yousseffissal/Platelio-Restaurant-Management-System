@@ -1,5 +1,8 @@
 
-import { useCallback, useEffect, useState } from "react";
+import useRequest from "../hooks/useRequest";
+import DataExplorer from "../../shared/DataExplorer";
+import { useDashboardPreferences } from "../../shared/dashboardPreferences";
+import { useCallback, useState } from "react";
 
 import {
   AlertTriangle,
@@ -63,35 +66,20 @@ function StatCard({ label, value, icon: Icon, color }) {
 }
 
 export default function IncidentsAdmin() {
-  const [rows, setRows] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const showCharts = useDashboardPreferences()?.showCharts !== false;
+  const [mutationError, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const result = await getIncidents();
-
-      setRows(result);
-      setError("");
-    } catch (e) {
-      setError(e.response?.data?.message ?? e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const fetcher = useCallback(signal => getIncidents({}, signal), []);
+  const { data: rows, loading, error: requestError, refresh: load } = useRequest(fetcher);
+  const error = mutationError || requestError;
 
   async function resolve(incident) {
     setBusy(true);
+    setError("");
 
     try {
       await resolveIncident(
@@ -99,7 +87,7 @@ export default function IncidentsAdmin() {
         !incident.resolu,
       );
 
-      await load();
+      load();
     } catch (e) {
       setError(e.response?.data?.message ?? e.message);
     } finally {
@@ -193,7 +181,7 @@ export default function IncidentsAdmin() {
         </button>
       </PageHeading>
 
-      <ErrorNotice message={error} />
+      <ErrorNotice message={error} retry={load} />
 
       {loading && !rows && <Loading />}
 
@@ -233,7 +221,7 @@ export default function IncidentsAdmin() {
             />
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-2">
+          {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
             <ChartPanel
               title="État des incidents"
               description="Incidents ouverts et résolus"
@@ -298,6 +286,7 @@ export default function IncidentsAdmin() {
             </p>
           </div>
 
+          </>}
           <Panel title="Liste des incidents">
             <div className="flex flex-wrap gap-3 border-b p-4">
               <select
@@ -332,8 +321,8 @@ export default function IncidentsAdmin() {
             {!filtered.length ? (
               <Empty />
             ) : (
-              <div className="divide-y">
-                {filtered.map((i) => (
+              <DataExplorer rows={filtered} key={statusFilter+typeFilter} placeholder="Commande, description, date, incident…" searchValue={i=>[i.commandeId,i.description,i.date,typeLabel(i.type),i.resolu?"Résolu":"Ouvert"]} columns={[{label:"Date de signalement",key:"date"},{label:"Commande",key:"commandeId"},{label:"Type d’incident",value:i=>typeLabel(i.type)},{label:"Description",key:"description"},{label:"État",value:i=>i.resolu?"Résolu":"Ouvert"}]} exportName="incidents">{visible => <div className="divide-y">
+                {visible.map((i) => (
                   <div
                     key={i.id}
                     className="flex flex-wrap items-center justify-between gap-4 p-5"
@@ -396,7 +385,7 @@ export default function IncidentsAdmin() {
                     </button>
                   </div>
                 ))}
-              </div>
+              </div>}</DataExplorer>
             )}
           </Panel>
         </>
