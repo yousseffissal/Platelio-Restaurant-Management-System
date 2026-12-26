@@ -10,7 +10,7 @@ import java.util.Optional;
 public class ClientDao extends GenericDao<Client, Long> implements ClientRepository {
     public ClientDao(Database db) {
         super(db, "client", rs -> new Client(rs.getLong("id"), rs.getString("nom"), rs.getString("prenom"),
-                rs.getString("telephone"), rs.getString("email"), rs.getString("adresse")));
+                rs.getString("telephone"), rs.getString("email"), rs.getString("adresse_livraison")));
     }
     public Optional<Client> findByEmail(String email) { return queryOne("SELECT * FROM client WHERE email = ?", email); }
     public List<Client> rechercher(String q) {
@@ -19,11 +19,11 @@ public class ClientDao extends GenericDao<Client, Long> implements ClientReposit
                 like, like, like, like);
     }
     public long creer(ClientRequest r) {
-        return insert("INSERT INTO client (nom, prenom, telephone, email, adresse) VALUES (?,?,?,?,?)",
+        return insert("INSERT INTO client (nom, prenom, telephone, email, adresse_livraison) VALUES (?,?,?,?,?)",
                 r.nom(), r.prenom(), r.telephone(), r.emailOuNull(), r.adresse());
     }
     public void modifier(long id, ClientRequest r) {
-        update("UPDATE client SET nom=?, prenom=?, telephone=?, email=?, adresse=? WHERE id=?",
+        update("UPDATE client SET nom=?, prenom=?, telephone=?, email=?, adresse_livraison=? WHERE id=?",
                 r.nom(), r.prenom(), r.telephone(), r.emailOuNull(), r.adresse(), id);
     }
 }

@@ -30,9 +30,15 @@ public class ReservationService {
     public Reservation creer(ReservationRequest r) {
         if (r.dateHeure().isBefore(LocalDateTime.now())) throw new ValidationException("La date doit être dans le futur");
         return db.inTransaction(() -> {
-            clients.getById(r.clientId());
-            if (r.tableId() != null) verifierTable(r.tableId(), r.nombrePersonnes(), r.dateHeure(), 0);
-            long id = repo.creer(new Reservation(0, r.clientId(), r.tableId(), r.dateHeure(), r.nombrePersonnes(), StatutReservation.EN_ATTENTE, r.notes()));
+            long clientId;
+            if (r.clientId() != null) {
+                clientId = clients.getById(r.clientId()).id();
+                if (r.tableId() != null) verifierTable(r.tableId(), r.nombrePersonnes(), r.dateHeure(), 0);
+            } else {
+                if (r.tableId() != null) verifierTable(r.tableId(), r.nombrePersonnes(), r.dateHeure(), 0);
+                clientId = clients.creer(r.nouveauClient()).id();
+            }
+            long id = repo.creer(new Reservation(0, clientId, r.tableId(), r.dateHeure(), r.nombrePersonnes(), StatutReservation.EN_ATTENTE, r.notes()));
             return getById(id);
         });
     }

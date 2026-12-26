@@ -1,9 +1,6 @@
-import DashboardLayout from "../../../layouts/DashboardLayout";
+import DashboardShell from "../../../components/DashboardShell";
+import { ROLES } from "../../../tools/roles";
 
-export default function ServeurDashboard() {
-
-    return (
-        <DashboardLayout title="Espace admin" />
-    );
-
+export default function AdminDashboard() {
+  return <DashboardShell role={ROLES.ADMIN} />;
 }

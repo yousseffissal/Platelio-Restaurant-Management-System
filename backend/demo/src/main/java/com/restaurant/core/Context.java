@@ -1,18 +1,20 @@
 package com.restaurant.core;
 
 import com.restaurant.core.exception.ValidationException;
+import com.restaurant.core.exception.PayloadTooLargeException;
 import com.sun.net.httpserver.HttpExchange;
 import java.io.*;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-
+//class permet de traiter la requete , extraire les argument depuis url 
 public class Context {
     private final HttpExchange ex;
     private final Map<String, String> pathParams = new HashMap<>();
     private int status = 200;
     private boolean sent;
     private AuthUser user;
+    private String sessionJti;
 
     Context(HttpExchange ex) { this.ex = ex; }
 
@@ -43,14 +45,48 @@ public class Context {
         if (value == null) throw new ValidationException("Corps de requête vide");
         return value;
     }
-    public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
-    public Context status(int code) { status = code; return this; }
+    /** Lecture bornée pour les requêtes binaires/multipart, sans changer body(JSON). */
+    public byte[] rawBody(int maxBytes) throws IOException {
+        if (maxBytes <= 0 || maxBytes == Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Limite de corps invalide");
+        String length = header("Content-Length");
+        if (length != null) {
+            try {
+                long declared = Long.parseLong(length);
+                if (declared < 0) throw new NumberFormatException();
+                if (declared > maxBytes) throw new PayloadTooLargeException("Corps de requête trop volumineux");
+            } catch (NumberFormatException e) {
+                throw new ValidationException("Content-Length invalide");
+            }
+        }
+        byte[] data = ex.getRequestBody().readNBytes(maxBytes + 1);
+        if (data.length > maxBytes)
+            throw new PayloadTooLargeException("Corps de requête trop volumineux");
+        return data;
+    }
 
+    /** Réponse binaire avec un type déterminé par le serveur. */
+    public void binary(byte[] bytes, String contentType) throws IOException {
+        ex.getResponseHeaders().set("Content-Type", contentType);
+        ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+        sent = true;
+        ex.sendResponseHeaders(status, bytes.length);
+        ex.getResponseBody().write(bytes);
+    }
+
+    public String header(String name) { return ex.getRequestHeaders().getFirst(name); }
+    /** Empêche la mise en cache des réponses contenant un jeton ou un profil privé. */
+    public Context noStore() {
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
+        return this;
+    }
+    public Context status(int code) { status = code; return this; }
+    //adapter la format d un objt java to json et renvoi la reponse
     public void json(Object value) throws IOException {
         byte[] bytes = JsonUtil.GSON.toJson(value).getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
         sent = true;
-        ex.sendResponseHeaders(status, bytes.length);
+        ex.sendResponseHeaders(status, bytes.length);   
         ex.getResponseBody().write(bytes);
     }
     public void noContent() throws IOException { sent = true; ex.sendResponseHeaders(204, -1); }
@@ -58,4 +94,7 @@ public class Context {
     void currentUser(AuthUser u) { user = u; }
     /** Null sur une route publique. */
     public AuthUser currentUser() { return user; }
+    void currentSessionJti(String jti) { sessionJti = jti; }
+    /** Identifiant de la session ayant authentifié la requête. */
+    public String currentSessionJti() { return sessionJti; }
 }

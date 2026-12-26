@@ -1,35 +1,20 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { STAFF_LOGIN } from "../routers/router";
 
-import { LoaderCircle } from "lucide-react";
+import { BrandLoader } from "./BrandLogo";
 
 import { useAuth } from "../context/AuthContext";
 
 export default function PrivateRoute() {
+  const { isAuthenticated, loading } = useAuth();
 
-    const { isAuthenticated, loading } = useAuth();
+  if (loading) {
+    return <BrandLoader />;
+  }
 
-    if (loading) {
+  if (!isAuthenticated) {
+    return <Navigate to={STAFF_LOGIN} replace />;
+  }
 
-        return (
-
-            <div className="flex min-h-screen items-center justify-center bg-platelio-background">
-
-                <LoaderCircle
-                    size={35}
-                    className="animate-spin text-platelio-primary"
-                />
-
-            </div>
-
-        );
-    }
-
-    if (!isAuthenticated) {
-
-        return <Navigate to="/" replace />;
-
-    }
-
-    return <Outlet />;
-
+  return <Outlet />;
 }

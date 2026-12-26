@@ -5,18 +5,39 @@ import com.restaurant.core.Module;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.util.List;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executors;   
 
-import com.restaurant.demo.DemoModule;
+import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
+import com.restaurant.reporting.ReportingModule;
+import com.restaurant.facturation.FacturationModule;
+import com.restaurant.salle.SalleModule;
+import com.restaurant.stock.StockModule;
+import com.restaurant.client.ClientModule;
+import com.restaurant.catalogue.CatalogueModule;
+import com.restaurant.commande.CommandeModule;
+import com.restaurant.cuisine.CuisineModule;
+import com.restaurant.caisse.CaisseModule;
+import com.restaurant.livraison.LivraisonModule;
 
 public class Main {
     public static void main(String[] args) throws Exception {
         AppContext ctx = new AppContext(Config.load());
         // Ajouter ici : new PersonnelModule(), new CatalogueModule(), ...
         List<Module> modules = List.of(
-                new DemoModule(),
-                new PersonnelModule());
+                new PersonnelModule(),
+                new ClientModule(),
+                new SalleModule(),
+                new CatalogueModule(),
+                new CommandeModule(),
+                new CuisineModule(),
+                new LivraisonModule(),
+                new CaisseModule(),
+                new StockModule(),
+                new FournisseurModule(),
+                new ReportingModule(),
+                new FacturationModule()
+        );
         modules.forEach(m -> m.createServices(ctx));
         modules.forEach(m -> m.registerRoutes(ctx));
 
