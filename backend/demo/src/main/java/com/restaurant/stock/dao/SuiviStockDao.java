@@ -184,10 +184,10 @@ public final class SuiviStockDao {
                 SELECT mois,SUM(recettes) AS recettes,SUM(consommation) AS consommation,
                 SUM(pertes) AS pertes,SUM(charges) AS charges,SUM(inconnus) AS inconnus
                 FROM (
-                    SELECT DATE_FORMAT(e.date_jour,'%Y-%m') AS mois,SUM(ec.montant) AS recettes,
+                    SELECT DATE_FORMAT(v.date_jour,'%Y-%m') AS mois,SUM(v.montant) AS recettes,
                         0 AS consommation,0 AS pertes,0 AS charges,0 AS inconnus
-                    FROM encaissement e JOIN encaissement_commande ec ON ec.encaissement_id=e.id
-                    WHERE e.date_jour BETWEEN ? AND ? GROUP BY DATE_FORMAT(e.date_jour,'%Y-%m')
+                    FROM v_caisse_recettes v
+                    WHERE v.date_jour BETWEEN ? AND ? GROUP BY DATE_FORMAT(v.date_jour,'%Y-%m')
                     UNION ALL
                     SELECT DATE_FORMAT(m.date_mouvement,'%Y-%m'),0,
                        COALESCE(SUM(CASE WHEN m.type='SORTIE_CONSOMMATION' THEN

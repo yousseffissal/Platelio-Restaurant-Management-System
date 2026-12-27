@@ -13,7 +13,7 @@ import {
   Tags,
   ShoppingBag,
   Truck,
-  BarChart3, Package, AlertTriangle, Archive, Wallet, Boxes, ArrowLeftRight, ClipboardCheck, TrendingDown, Receipt, ChartNoAxesCombined,
+  BarChart3, Package, AlertTriangle, Archive, Wallet, Boxes, ArrowLeftRight, ClipboardCheck, TrendingDown, Receipt, FileText, ChartNoAxesCombined,
 } from "lucide-react";
 
 export const adminNavigation = [
@@ -59,6 +59,7 @@ export const adminNavigation = [
     label: "Gestion financière",
     items: [
       { to: A.CAISSE, label: "Caisse et recettes", icon: Wallet },
+      { to: A.FACTURES, label: "Factures", icon: FileText },
       { to: A.CHARGES, label: "Dépenses et charges", icon: Receipt },
       { to: A.RENTABILITY, label: "Rentabilité", icon: ChartNoAxesCombined },
     ],

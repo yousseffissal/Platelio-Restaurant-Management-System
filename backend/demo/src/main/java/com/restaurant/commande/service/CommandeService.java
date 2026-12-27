@@ -184,9 +184,10 @@ public class CommandeService {
         });
     }
 
-    /** Appelé par le module caisse après insertion du reçu, dans la même transaction. */
+    /** Appelé par les modules caisse/facturation après insertion du reçu, dans la même transaction. */
     public void cloturerEncaissee(long id, long encaissementId, AuthUser auteur) {
-        if (auteur.role() != Role.CAISSIER) throw new ForbiddenException("Clôture réservée au caissier");
+        if (auteur.role() != Role.CAISSIER)
+            throw new ForbiddenException("Clôture réservée au caissier");
         db.runInTransaction(() -> {
             Commande c = commandes.lockById(id).orElseThrow(() -> new NotFoundException("Commande introuvable"));
             boolean eligible = c.modeConsommation() == ModeConsommation.LIVRAISON
@@ -194,12 +195,17 @@ public class CommandeService {
             if (!eligible) throw new BusinessException("Commande non encaissable");
             boolean recu = db.withConnection(conn -> {
                 try (var ps = conn.prepareStatement("""
-                        SELECT 1 FROM encaissement_commande ec JOIN encaissement e ON e.id = ec.encaissement_id
+                        SELECT 1
+                        FROM encaissement_commande ec
+                        JOIN encaissement e ON e.id = ec.encaissement_id
+                        LEFT JOIN facture f ON f.commande_id = ec.commande_id AND f.statut <> 'ANNULEE'
                         WHERE ec.commande_id = ? AND e.id = ? AND e.caissier_id = ?
-                          AND ec.montant = ? AND ec.mode_consommation = ?
+                          AND ec.mode_consommation = ?
+                          AND ec.montant = COALESCE(f.montant_net_a_payer, ?)
+                          AND (f.id IS NULL OR (f.statut = 'PAYEE' AND f.montant_paye = f.montant_net_a_payer))
                         """)) {
                     ps.setLong(1, id); ps.setLong(2, encaissementId); ps.setLong(3, auteur.id());
-                    ps.setBigDecimal(4, c.montantTotal()); ps.setString(5, c.modeConsommation().name());
+                    ps.setString(4, c.modeConsommation().name()); ps.setBigDecimal(5, c.montantTotal());
                     try (var rs = ps.executeQuery()) { return rs.next(); }
                 }
             });

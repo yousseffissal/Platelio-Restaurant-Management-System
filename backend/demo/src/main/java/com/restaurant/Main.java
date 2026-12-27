@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.concurrent.Executors;   
 
 import com.restaurant.fournisseur.FournisseurModule;
-import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
 import com.restaurant.reporting.ReportingModule;
-import com.restaurant.reporting.ReportingModule;
+import com.restaurant.facturation.FacturationModule;
 import com.restaurant.salle.SalleModule;
-import com.restaurant.stock.StockModule;
 import com.restaurant.stock.StockModule;
 import com.restaurant.client.ClientModule;
 import com.restaurant.catalogue.CatalogueModule;
@@ -35,6 +33,7 @@ public class Main {
                 new CommandeModule(),
                 new CuisineModule(),
                 new LivraisonModule(),
+                new FacturationModule(),
                 new CaisseModule(),
                 new FacturationModule(),
                 new StockModule(),

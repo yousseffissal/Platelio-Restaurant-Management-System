@@ -136,6 +136,19 @@ const ENDPOINTS = {
     JOUR: `${API}/caisse/jour`,
   },
 
+  FACTURES: {
+    GET_ALL: `${API}/factures`,
+    GET_ONE: (id) => `${API}/factures/${id}`,
+    BY_COMMANDE: (id) => `${API}/factures/commande/${id}`,
+    PDF: (id) => `${API}/factures/${id}/pdf`,
+    PROMOTION: (id) => `${API}/factures/${id}/promotion`,
+    PAIEMENTS: (id) => `${API}/factures/${id}/paiements`,
+  },
+
+  PAIEMENTS: {
+    REMBOURSEMENT: (id) => `${API}/paiements/${id}/remboursement`,
+  },
+
   STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements`,
     SUIVI_LOTS: `${API}/stock/suivi/lots`, CONTROLE: `${API}/stock/controle`, CONTROLES: `${API}/stock/controles`,
     RETRAIT: id => `${API}/stock/lots/${id}/retrait-peremption`, VALORISATION: id => `${API}/stock/lots/${id}/valorisation`, PERTES: `${API}/stock/pertes` },

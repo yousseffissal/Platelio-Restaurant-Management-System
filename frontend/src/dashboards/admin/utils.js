@@ -69,6 +69,8 @@ const ACTIONS = {
   PRODUIT_DISPONIBLE: "Produit disponible",
   PRODUIT_INDISPONIBLE: "Produit indisponible",
   CAISSE_ENCAISSEMENT: "Encaissement de caisse",
+  PAIEMENT_ENCAISSE: "Paiement enregistré",
+  PAIEMENT_REMBOURSE: "Paiement remboursé",
   STOCK_RETRAIT_PEREMPTION: "Retrait de lot périmé",
   STOCK_PERTE: "Perte déclarée",
   STOCK_CONTROLE_QUOTIDIEN: "Contrôle physique du stock",

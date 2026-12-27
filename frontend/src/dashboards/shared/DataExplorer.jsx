@@ -44,11 +44,11 @@ export default function DataExplorer({ rows = [], searchValue, placeholder, colu
   </div>;
 }
 
-export function DataTable({ rows, columns, placeholder, exportName, searchValue, actions, defaultSize, empty }) {
+export function DataTable({ rows, columns, placeholder, exportName, searchValue, actions, defaultSize, empty, rowKey }) {
   return <DataExplorer rows={rows} columns={exportName ? columns : undefined} exportName={exportName} searchValue={searchValue || (r => columns.map(c => typeof c.value === "function" ? c.value(r) : r[c.key]))} placeholder={placeholder} defaultSize={defaultSize} empty={empty}>
     {visible => <div className="overflow-x-auto"><table className="w-full min-w-[580px] border-collapse text-left text-sm">
       <thead className="bg-platelio-subtle"><tr>{columns.map((c, i) => <th key={c.key || i} scope="col" className="whitespace-nowrap px-4 py-3 text-xs font-bold text-platelio-dark">{c.label}</th>)}{actions && <th scope="col" className="px-4 py-3 text-xs font-bold">Actions</th>}</tr></thead>
-      <tbody className="divide-y divide-platelio-border">{visible.map((r, i) => <tr key={r.id ?? r.date ?? i} className="hover:bg-platelio-subtle/60">{columns.map((c, j) => <td key={c.key || j} className="px-4 py-3 align-top">{c.render ? c.render(r) : (typeof c.value === "function" ? c.value(r) : r[c.key]) ?? "—"}</td>)}{actions && <td className="px-4 py-3">{actions(r)}</td>}</tr>)}</tbody>
+      <tbody className="divide-y divide-platelio-border">{visible.map((r, i) => <tr key={rowKey?.(r) ?? r.id ?? r.date ?? i} className="hover:bg-platelio-subtle/60">{columns.map((c, j) => <td key={c.key || j} className="px-4 py-3 align-top">{c.render ? c.render(r) : (typeof c.value === "function" ? c.value(r) : r[c.key]) ?? "—"}</td>)}{actions && <td className="px-4 py-3">{actions(r)}</td>}</tr>)}</tbody>
     </table></div>}
   </DataExplorer>;
 }
