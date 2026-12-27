@@ -91,7 +91,7 @@ public class LivraisonDao extends GenericDao<Livraison, Long> {
         args.add(taille);
         args.add((page - 1) * taille);
         return new com.restaurant.core.PageResult<>(query("SELECT l.* " + filtre +
-                " ORDER BY c.date_creation ASC, c.id ASC LIMIT ? OFFSET ?", args.toArray()),
+                " ORDER BY c.date_creation DESC, c.id DESC LIMIT ? OFFSET ?", args.toArray()),
                 page, taille, total);
     }
 

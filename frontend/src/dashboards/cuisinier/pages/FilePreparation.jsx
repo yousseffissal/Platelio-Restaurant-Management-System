@@ -15,7 +15,7 @@ import { MODE_LABEL, isLate } from "../cuisineUtils";
 
 const EMPTY_LINES = [];
 const ACTIVES = ["EN_ATTENTE", "EN_PREPARATION"];
-const byAge = (a, b) => (a.commandeAt ?? "").localeCompare(b.commandeAt ?? "") || a.id - b.id;
+const byAge = (a, b) => (b.commandeAt ?? "").localeCompare(a.commandeAt ?? "") || b.id - a.id;
 
 export default function FilePreparation() {
   const file = usePolling(getFile, 5000);

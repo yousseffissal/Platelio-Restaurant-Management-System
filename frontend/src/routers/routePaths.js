@@ -12,6 +12,7 @@ export const ADMIN_ROUTES = {
   ARCHIVES: "/admin/archives-commandes",
   CAISSE: "/admin/caisse",
   FACTURES: "/admin/factures",
+  PROMOTIONS: "/admin/promotions-globales",
   SUPPLIERS: "/admin/fournisseurs",
   STOCK: "/admin/stock",
   STOCK_LOTS: "/admin/stock/lots",

@@ -225,6 +225,7 @@ public class FactureService {
                       AND p.active = TRUE
                       AND p.debut <= CURRENT_TIMESTAMP
                       AND (p.fin IS NULL OR p.fin >= CURRENT_TIMESTAMP)
+                    FOR UPDATE
                     """;
             try (var ps = c.prepareStatement(sql)) {
                 ps.setString(1, code);

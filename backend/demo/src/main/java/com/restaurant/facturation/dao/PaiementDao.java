@@ -35,7 +35,7 @@ public class PaiementDao extends GenericDao<Paiement, Long> {
     }
 
     public List<Paiement> findByFactureId(long factureId) {
-        return query("SELECT * FROM paiement WHERE facture_id = ? ORDER BY date_paiement ASC, id ASC", factureId);
+        return query("SELECT * FROM paiement WHERE facture_id = ? ORDER BY date_paiement DESC, id DESC", factureId);
     }
 
     public long creer(long factureId, Long employeId, PaiementRequest r) {

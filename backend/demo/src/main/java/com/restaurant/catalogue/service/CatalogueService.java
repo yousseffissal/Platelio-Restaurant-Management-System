@@ -75,6 +75,16 @@ public class CatalogueService {
         return produits.rechercher(texte, categorie, categorieId, disponible, special, promotion, page, taille);
     }
 
+    public List<ProduitPublicDto> tendances(int limite) {
+        if (limite < 1 || limite > 20) throw new ValidationException("limite : entre 1 et 20");
+        return enrichir(produits.tendances(limite));
+    }
+
+    public List<ProduitPublicDto> nouveautes(int limite) {
+        if (limite < 1 || limite > 20) throw new ValidationException("limite : entre 1 et 20");
+        return enrichir(produits.nouveautes(limite));
+    }
+
     public ProduitPublicDto getPublic(long id) {
         verifierId(id);
         Produit produit = produits.findById(id)

@@ -11,6 +11,8 @@ import com.restaurant.core.Module;
 import com.restaurant.facturation.dao.FactureDao;
 import com.restaurant.facturation.dao.PaiementDao;
 import com.restaurant.facturation.handler.FactureHandler;
+import com.restaurant.facturation.handler.PromotionGlobaleHandler;
+import com.restaurant.facturation.service.PromotionGlobaleService;
 import com.restaurant.facturation.handler.PaiementHandler;
 import com.restaurant.facturation.service.FactureService;
 import com.restaurant.facturation.service.PaiementService;
@@ -29,6 +31,7 @@ public class FacturationModule implements Module {
         CaisseDao caisse = new CaisseDao(db);
         FactureService factureService = new FactureService(factures, paiements, commandes, db);
 
+        ctx.register(PromotionGlobaleService.class, new PromotionGlobaleService(db, ctx.get(JournalService.class)));
         ctx.register(FactureDao.class, factures);
         ctx.register(PaiementDao.class, paiements);
         ctx.register(FactureService.class, factureService);
@@ -51,6 +54,7 @@ public class FacturationModule implements Module {
         ctx.eventBus().subscribe(CommandeCreeeEvent.class, factureService::genererPourCommande);
         ctx.eventBus().subscribe(CommandeAnnuleeEvent.class, factureService::annulerPourCommande);
         new FactureHandler(ctx.router(), factureService);
+        new PromotionGlobaleHandler(ctx.router(), ctx.get(PromotionGlobaleService.class));
         new PaiementHandler(ctx.router(), ctx.get(PaiementService.class));
     }
 }

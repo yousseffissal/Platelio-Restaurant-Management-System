@@ -81,6 +81,31 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
         });
     }
 
+    @Override public List<Produit> tendances(int limite) {
+        return db.inTransaction(() -> avecRecettes(query(SELECT + """
+                JOIN (
+                    SELECT lc.produit_id, SUM(lc.quantite) AS unites
+                    FROM ligne_commande lc JOIN commande cmd ON cmd.id = lc.commande_id
+                    WHERE cmd.statut = 'TERMINEE' AND cmd.date_creation >= TIMESTAMPADD(DAY, -30, CURRENT_TIMESTAMP)
+                      AND cmd.date_creation <= CURRENT_TIMESTAMP
+                      AND lc.statut_preparation <> 'ANNULEE'
+                    GROUP BY lc.produit_id
+                ) ventes ON ventes.produit_id = p.id
+                WHERE p.disponible_manuellement = TRUE AND c.actif = TRUE
+                ORDER BY ventes.unites DESC, p.id DESC LIMIT ?
+                """, limite)));
+    }
+
+    // Une modification d'un produit ne réinitialise jamais sa date de création.
+    @Override public List<Produit> nouveautes(int limite) {
+        return db.inTransaction(() -> avecRecettes(query(SELECT + """
+                WHERE p.disponible_manuellement = TRUE AND c.actif = TRUE
+                  AND p.date_creation > TIMESTAMPADD(DAY, -7, CURRENT_TIMESTAMP)
+                  AND p.date_creation <= CURRENT_TIMESTAMP
+                ORDER BY p.date_creation DESC, p.id DESC LIMIT ?
+                """, limite)));
+    }
+
     private List<Produit> avecRecettes(List<Produit> liste) {
         var ids = liste.stream().map(Produit::id).toList();
         var lignes = recettes.lire(ids);

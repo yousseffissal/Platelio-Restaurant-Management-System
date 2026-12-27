@@ -22,6 +22,12 @@ public class CatalogueHandler {
         r.get("/api/catalogue/produits/{id}", Role.PUBLIC,
                 c -> c.noStore().json(catalogue.getPublic(c.pathLong("id"))));
 
+        r.get("/api/catalogue/tendances", Role.PUBLIC, c -> c.noStore().json(
+                catalogue.tendances(entier(c.queryParam("limite"), 4, "limite"))));
+
+        r.get("/api/catalogue/nouveautes", Role.PUBLIC, c -> c.noStore().json(
+                catalogue.nouveautes(entier(c.queryParam("limite"), 4, "limite"))));
+
         // Administration : le rôle RESPONSABLE garde l'accès à tous les produits.
         r.get("/api/produits", Role.RESPONSABLE, c -> c.json(catalogue.listerAdministration(
                 c.queryParam("q"), categorie(c.queryParam("categorie")), identifiant(c.queryParam("categorieId")),

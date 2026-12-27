@@ -37,7 +37,7 @@ public class LigneCuisineDao extends GenericDao<LigneCuisine, Long> implements L
         });
     }
     public List<LigneCuisine> file(String poste) {
-        return query(BASE + " WHERE c.statut IN ('CONFIRMEE', 'EN_PREPARATION') AND (? IS NULL OR pc.nom = ?) ORDER BY c.date_creation, lc.id", poste, poste);
+        return query(BASE + " WHERE c.statut IN ('CONFIRMEE', 'EN_PREPARATION') AND (? IS NULL OR pc.nom = ?) ORDER BY c.date_creation DESC, lc.id DESC", poste, poste);
     }
     public List<LigneCuisine> parCommande(long commandeId) { return query(BASE + " WHERE lc.commande_id = ? ORDER BY lc.id FOR UPDATE", commandeId); }
     public Optional<Long> choisirPoste(String categorie) {
@@ -59,5 +59,3 @@ public class LigneCuisineDao extends GenericDao<LigneCuisine, Long> implements L
         update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = ? WHERE id = ?", fin, ligneId);
     }
 }
-
-

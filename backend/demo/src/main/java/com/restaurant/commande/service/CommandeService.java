@@ -80,7 +80,7 @@ public class CommandeService {
 
     public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
             int page, int taille, AuthUser auteur, boolean actives) {
-        return listerVisible(statut, mode, page, taille, auteur, actives, actives);
+        return listerVisible(statut, mode, page, taille, auteur, actives, false);
     }
     public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
             int page, int taille, AuthUser auteur, boolean actives, boolean ancienDabord) {

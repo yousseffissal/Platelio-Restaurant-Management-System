@@ -45,7 +45,7 @@ export default function StaffOrders({ role, archive = false, served = false }) {
     const params = {
       page: p,
       taille,
-      ordre: "asc",
+      ordre: "desc",
       ...(search ? { q: search } : {}),
       ...(!archive ? { actives: true } : {}),
       ...(statut ? { statut } : {}),

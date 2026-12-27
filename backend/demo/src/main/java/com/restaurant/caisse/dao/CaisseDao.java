@@ -72,7 +72,7 @@ public final class CaisseDao {
         return query("SELECT c.id, c.numero_unique, c.date_creation, c.mode_consommation, "
                 + MONTANT_DU + " AS montant_du, l.heure_remise "
                 + DUES + " AND l.employe_id = ? "
-                + (verrouiller ? " ORDER BY c.id FOR UPDATE" : " ORDER BY c.date_creation, c.id"),
+                + (verrouiller ? " ORDER BY c.id FOR UPDATE" : " ORDER BY c.date_creation DESC, c.id DESC"),
                 CaisseDao::due, id);
     }
 

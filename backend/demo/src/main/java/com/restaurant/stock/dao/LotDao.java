@@ -17,7 +17,7 @@ public class LotDao extends GenericDao<LotIngredient, Long> implements LotReposi
     }
     public Optional<LotIngredient> lockById(long id) { return queryOne("SELECT * FROM lot_ingredient WHERE id = ? FOR UPDATE", id); }
     public List<LotIngredient> lister(Long ingredientId) {
-        return query("SELECT * FROM lot_ingredient WHERE (? IS NULL OR ingredient_id = ?) ORDER BY date_peremption IS NULL, date_peremption, id LIMIT 500",
+        return query("SELECT * FROM lot_ingredient WHERE (? IS NULL OR ingredient_id = ?) ORDER BY date_reception DESC, id DESC LIMIT 500",
                 ingredientId, ingredientId);
     }
     public List<LotIngredient> consommables(long ingredientId, boolean inclurePerimes) {

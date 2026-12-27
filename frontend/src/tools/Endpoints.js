@@ -89,7 +89,15 @@ const ENDPOINTS = {
     TABLE: (id) => `${API}/reservations/${id}/table`,
   },
 
+  PROMOTIONS_GLOBALES: {
+    GET_ALL: `${API}/promotions/globales`,
+    CREATE: `${API}/promotions/globales`,
+    UPDATE: (id) => `${API}/promotions/globales/${id}`,
+  },
+
   CATALOGUE: {
+    TENDANCES: `${API}/catalogue/tendances`,
+    NOUVEAUTES: `${API}/catalogue/nouveautes`,
     TYPES: `${API}/catalogue/types`,
     CATEGORIES: `${API}/catalogue/categories`,
     GET_ALL: `${API}/catalogue/produits`,

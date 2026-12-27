@@ -41,6 +41,22 @@ export const clientAuthApi = {
 const withRatingsReadAt = (product, ratingsReadAt) => ({ ...product, ratingsReadAt });
 
 export const clientCatalogueApi = {
+  async trending(signal) {
+    const ratingsReadAt = Date.now();
+    const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.TENDANCES, {
+      params: { limite: 4 }, signal,
+    });
+    if (!Array.isArray(data)) throw new Error("Réponse des tendances invalide.");
+    return { elements: data.map(product => withRatingsReadAt(product, ratingsReadAt)) };
+  },
+  async newProducts(signal) {
+    const ratingsReadAt = Date.now();
+    const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.NOUVEAUTES, {
+      params: { limite: 4 }, signal,
+    });
+    if (!Array.isArray(data)) throw new Error("Réponse des nouveautés invalide.");
+    return { elements: data.map(product => withRatingsReadAt(product, ratingsReadAt)) };
+  },
   async categories(signal) {
     const { data } = await clientHttp.get(ENDPOINTS.CATALOGUE.CATEGORIES, {
       signal,

@@ -85,6 +85,7 @@ const LivreurDashboard = lazy(
 const StaffOrders = lazy(() => import("../orders/StaffOrders"));
 const RemisesLivreurs = lazy(() => import("../caisse/RemisesLivreurs"));
 const CaisseRecettes = lazy(() => import("../caisse/CaisseRecettes"));
+const PromotionsGlobales = lazy(() => import("../dashboards/admin/pages/PromotionsGlobales"));
 const Factures = lazy(() => import("../facturation/Factures"));
 const MyPlanning = lazy(() => import("../dashboards/shared/pages/MyPlanning"));
 const StaffSessions = lazy(() => import("../dashboards/shared/pages/StaffSessions"));
@@ -184,6 +185,7 @@ const router = createBrowserRouter([
               { path: A.ARCHIVES, element: <StaffOrders key="admin-archives" role={ROLES.ADMIN} archive /> },
               { path: A.CAISSE, element: <CaisseRecettes /> },
               { path: A.FACTURES, element: <Factures /> },
+              { path: A.PROMOTIONS, element: <PromotionsGlobales /> },
               { path: A.SUPPLIERS, element: <Fournisseurs /> },
               { path: A.REPORTS, element: <Rapports /> },
               { path: A.STOCK, element: <Stock key="inventory" section="ingredients" /> },

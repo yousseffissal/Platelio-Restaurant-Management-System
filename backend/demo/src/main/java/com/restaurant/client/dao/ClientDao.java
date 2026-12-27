@@ -15,7 +15,7 @@ public class ClientDao extends GenericDao<Client, Long> implements ClientReposit
     public Optional<Client> findByEmail(String email) { return queryOne("SELECT * FROM client WHERE email = ?", email); }
     public List<Client> rechercher(String q) {
         String like = q == null ? null : "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        return query("SELECT * FROM client WHERE (? IS NULL OR nom LIKE ? OR prenom LIKE ? OR telephone LIKE ?) ORDER BY nom, id LIMIT 50",
+        return query("SELECT * FROM client WHERE (? IS NULL OR nom LIKE ? OR prenom LIKE ? OR telephone LIKE ?) ORDER BY id DESC LIMIT 50",
                 like, like, like, like);
     }
     public long creer(ClientRequest r) {

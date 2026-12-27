@@ -11,6 +11,7 @@ import {
   Laptop,
   UtensilsCrossed,
   Tags,
+  BadgePercent,
   ShoppingBag,
   Truck,
   BarChart3, Package, AlertTriangle, Archive, Wallet, Boxes, ArrowLeftRight, ClipboardCheck, TrendingDown, Receipt, FileText, ChartNoAxesCombined,
@@ -60,6 +61,7 @@ export const adminNavigation = [
     items: [
       { to: A.CAISSE, label: "Caisse et recettes", icon: Wallet },
       { to: A.FACTURES, label: "Factures", icon: FileText },
+      { to: A.PROMOTIONS, label: "Codes promotionnels", icon: BadgePercent },
       { to: A.CHARGES, label: "Dépenses et charges", icon: Receipt },
       { to: A.RENTABILITY, label: "Rentabilité", icon: ChartNoAxesCombined },
     ],

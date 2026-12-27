@@ -26,7 +26,7 @@ public class HistoriqueCommandeDao extends GenericDao<HistoriqueCommande, Long> 
 
     public List<HistoriqueCommande> findByCommandeId(long commandeId) {
         return query(
-                "SELECT * FROM historique_commande WHERE commande_id = ? ORDER BY date_heure ASC, id ASC",
+                "SELECT * FROM historique_commande WHERE commande_id = ? ORDER BY date_heure DESC, id DESC",
                 commandeId
         );
     }

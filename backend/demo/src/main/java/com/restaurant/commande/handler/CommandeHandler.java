@@ -29,7 +29,7 @@ public class CommandeHandler {
             String recherche = c.queryParam("q");
             if (recherche != null && recherche.length() > 150) throw new ValidationException("Recherche trop longue");
             c.noStore().json(service.listerVisible(statut, mode, page, taille, c.currentUser(),
-                    actives, actives || "asc".equals(c.queryParam("ordre")), recherche));
+                    actives, "asc".equals(c.queryParam("ordre")), recherche));
         });
 
         r.get("/api/commandes/{id}", lecture, c ->

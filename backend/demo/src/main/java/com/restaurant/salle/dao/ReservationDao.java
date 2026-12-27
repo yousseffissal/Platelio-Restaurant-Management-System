@@ -18,7 +18,7 @@ public class ReservationDao extends GenericDao<Reservation, Long> implements Res
         LocalDateTime debut = date == null ? null : date.atStartOfDay();
         LocalDateTime fin = date == null ? null : date.plusDays(1).atStartOfDay();
         String s = statut == null ? null : statut.name();
-        return query("SELECT * FROM reservation WHERE (? IS NULL OR (date_heure >= ? AND date_heure < ?)) AND (? IS NULL OR statut = ?) ORDER BY date_heure LIMIT 500",
+        return query("SELECT * FROM reservation WHERE (? IS NULL OR (date_heure >= ? AND date_heure < ?)) AND (? IS NULL OR statut = ?) ORDER BY date_heure DESC, id DESC LIMIT 500",
                 debut, debut, fin, s, s);
     }
     public List<Reservation> actives(LocalDateTime debut, LocalDateTime fin) {
