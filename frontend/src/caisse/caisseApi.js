@@ -4,10 +4,19 @@ import E from "../tools/Endpoints";
 export const caisseApi = {
   livreurs: async (signal) => (await http.get(E.CAISSE.LIVREURS, { signal })).data,
   remise: async (id, signal) => (await http.get(E.CAISSE.REMISE(id), { signal })).data,
-  encaisserLivreur: async (id, commandeIds, montantRecu) =>
-    (await http.post(E.CAISSE.ENCAISSER_LIVREUR(id), { commandeIds, montantRecu })).data,
-  encaisserCommande: async (id, montantRecu) =>
-    (await http.post(E.CAISSE.ENCAISSER_COMMANDE(id), { montantRecu })).data,
+  encaisserLivreur: async (id, commandeIds, montantRecu, modePaiement = "ESPECES", referenceTransaction = null) =>
+    (await http.post(E.CAISSE.ENCAISSER_LIVREUR(id), {
+      commandeIds,
+      montantRecu,
+      modePaiement,
+      referenceTransaction: referenceTransaction || null,
+    })).data,
+  encaisserCommande: async (id, montantRecu, modePaiement = "ESPECES", referenceTransaction = null) =>
+    (await http.post(E.CAISSE.ENCAISSER_COMMANDE(id), {
+      montantRecu,
+      modePaiement,
+      referenceTransaction: referenceTransaction || null,
+    })).data,
   jours: async (page, signal, taille = 10) => (await http.get(E.CAISSE.JOURS, { params: { page, taille }, signal })).data,
   jour: async (date, page, signal, taille = 12) => (await http.get(E.CAISSE.JOUR, { params: { date: date || undefined, page, taille }, signal })).data,
 };

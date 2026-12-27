@@ -33,6 +33,7 @@ import {
 import { DataTable } from "../dashboards/shared/DataExplorer";
 import { allPages } from "../dashboards/shared/dataTools";
 import { useDashboardPreferences } from "../dashboards/shared/dashboardPreferences";
+import { useAuth } from "../context/AuthContext";
 import Modal from "../components/Modal";
 
 function dateLabel(value) {
@@ -145,14 +146,15 @@ const orderColumns = [
   { label: "Référence de commande", key: "numero" },
   { label: "Mode de consommation", value: (c) => modes[c.mode] ?? c.mode },
   { label: "Livreur", key: "livreur" },
-  { label: "Caissier", key: "caissier" },
+  { label: "Auteur du mouvement", key: "caissier" },
+  { label: "Mouvement", value: (c) => ({ ENCAISSEMENT: "Encaissement", REMBOURSEMENT: "Remboursement", REENCAISSEMENT: "Réencaissement" }[c.type] ?? c.type) },
   {
-    label: "Date et heure d’encaissement",
+    label: "Date et heure du mouvement",
     value: (c) => dateOrder(c.dateEncaissement),
   },
   { label: "N° de reçu", key: "encaissementId" },
   {
-    label: "Montant encaissé (DH)",
+    label: "Montant net (DH)",
     key: "montant",
     render: (c) => (
       <strong className="whitespace-nowrap text-platelio-primary">
@@ -218,6 +220,7 @@ function amountMatches(value, filters) {
 }
 
 function DailyDialog({ date, onClose }) {
+  const { user } = useAuth() || {};
   const [view, setView] = useState("summary");
   const [selected, setSelected] = useState(null);
   const [filters, setFilters] = useState(emptyDetail);
@@ -310,7 +313,13 @@ function DailyDialog({ date, onClose }) {
             <>
               <ErrorNotice message={detail.error} retry={detail.refresh} />
               {detail.data && (
-                <OrderDetail order={detail.data} appearance="staff" />
+                <OrderDetail
+                  order={detail.data}
+                  appearance="staff"
+                  canViewFacture={["RESPONSABLE", "CAISSIER"].includes(user?.role)}
+                  userRole={user?.role}
+                  onFactureChanged={req.refresh}
+                />
               )}
             </>
           )
@@ -396,12 +405,14 @@ function DailyDialog({ date, onClose }) {
               <Panel title="Commandes encaissées">
                 <DataTable
                   rows={rows}
+                  rowKey={(c) => c.mouvementKey ?? c.id}
                   columns={orderColumns}
                   exportName={"encaissements-" + date}
                   placeholder="Référence, reçu, caissier, livreur, montant…"
                   searchValue={(c) => [
                     c.numero,
                     c.encaissementId,
+                    c.type,
                     c.dateEncaissement,
                     dateOrder(c.dateEncaissement),
                     c.caissier,
