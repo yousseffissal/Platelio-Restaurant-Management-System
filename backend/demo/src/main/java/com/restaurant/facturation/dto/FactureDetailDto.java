@@ -8,9 +8,29 @@ import java.util.List;
 public record FactureDetailDto(
         Facture facture,
         List<Paiement> paiements,
-        BigDecimal resteAPayer
+        BigDecimal resteAPayer,
+        String numeroCommande,
+        String modeConsommation,
+        String statutCommande
 ) {
     public static FactureDetailDto of(Facture f, List<Paiement> paiements) {
-        return new FactureDetailDto(f, paiements, f.getResteAPayer());
+        return new FactureDetailDto(f, paiements, f.getResteAPayer(), null, null, null);
+    }
+
+    public static FactureDetailDto of(
+            Facture f,
+            List<Paiement> paiements,
+            String numeroCommande,
+            String modeConsommation,
+            String statutCommande
+    ) {
+        return new FactureDetailDto(
+                f,
+                paiements,
+                f.getResteAPayer(),
+                numeroCommande,
+                modeConsommation,
+                statutCommande
+        );
     }
 }

@@ -33,36 +33,59 @@ public final class CaisseDao {
     private long count(String sql, Object... args) {
         return query(sql, rs -> rs.getLong(1), args).get(0);
     }
+
+    private static final String MONTANT_DU =
+            "GREATEST(COALESCE(f.montant_net_a_payer - f.montant_paye, c.montant_total), 0)";
     private static final String DUES = """
-            FROM commande c JOIN livraison l ON l.commande_id = c.id
+            FROM commande c
+            JOIN livraison l ON l.commande_id = c.id
+            LEFT JOIN facture f ON f.commande_id = c.id
             WHERE c.statut = 'LIVREE' AND c.mode_consommation = 'LIVRAISON'
               AND l.statut = 'LIVREE' AND l.employe_id IS NOT NULL
+              AND (f.id IS NULL OR f.statut NOT IN ('ANNULEE', 'REMBOURSEE'))
             """;
+
     private static CommandeDue due(ResultSet rs) throws SQLException {
         return new CommandeDue(rs.getLong("id"), rs.getString("numero_unique"),
                 rs.getObject("date_creation", LocalDateTime.class),
                 rs.getObject("heure_remise", LocalDateTime.class), rs.getString("mode_consommation"),
-                rs.getBigDecimal("montant_total"));
+                rs.getBigDecimal("montant_du"));
     }
     public List<LivreurDue> livreurs() {
         // Pas de filtre sur la date ou l'activité de l'employé : toute remise impayée reste visible.
         return query("""
                 SELECT l.employe_id, CONCAT(e.prenom, ' ', e.nom) AS nom,
-                       COUNT(*) AS nombre, SUM(c.montant_total) AS total
-                FROM commande c JOIN livraison l ON l.commande_id = c.id
+                       COUNT(*) AS nombre, SUM(
+                """ + MONTANT_DU + """
+                ) AS total
+                FROM commande c
+                JOIN livraison l ON l.commande_id = c.id
                 JOIN employe e ON e.id = l.employe_id
+                LEFT JOIN facture f ON f.commande_id = c.id
                 WHERE c.statut = 'LIVREE' AND c.mode_consommation = 'LIVRAISON' AND l.statut = 'LIVREE'
+                  AND (f.id IS NULL OR f.statut NOT IN ('ANNULEE', 'REMBOURSEE'))
                 GROUP BY l.employe_id, e.prenom, e.nom ORDER BY e.nom, e.prenom, l.employe_id
                 """, rs -> new LivreurDue(rs.getLong("employe_id"), rs.getString("nom"),
                         rs.getLong("nombre"), rs.getBigDecimal("total")));
     }
     public List<CommandeDue> commandesLivreur(long id, boolean verrouiller) {
-        return query("SELECT c.id, c.numero_unique, c.date_creation, c.mode_consommation, c.montant_total, l.heure_remise "
+        return query("SELECT c.id, c.numero_unique, c.date_creation, c.mode_consommation, "
+                + MONTANT_DU + " AS montant_du, l.heure_remise "
                 + DUES + " AND l.employe_id = ? "
                 + (verrouiller ? " ORDER BY c.id FOR UPDATE" : " ORDER BY c.date_creation, c.id"),
                 CaisseDao::due, id);
     }
+
+    public boolean existePourCommande(long commandeId) {
+        return count("SELECT COUNT(*) FROM encaissement_commande WHERE commande_id = ?", commandeId) > 0;
+    }
+
     public long creerRecu(LocalDate jour, LocalDateTime date, long caissier, Long livreur, BigDecimal montant) {
+        return creerRecu(jour, date, caissier, livreur, montant, null);
+    }
+
+    public long creerRecu(LocalDate jour, LocalDateTime date, long caissier, Long livreur,
+                          BigDecimal montant, String modePaiement) {
         return db.withConnection(c -> {
             try (var ps = c.prepareStatement("""
                     INSERT INTO caisse_journaliere(date_jour) VALUES (?)
@@ -71,10 +94,10 @@ public final class CaisseDao {
                 ps.setObject(1, jour); ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("""
-                    INSERT INTO encaissement(date_jour,date_encaissement,caissier_id,livreur_id,montant_recu)
-                    VALUES (?,?,?,?,?)
+                    INSERT INTO encaissement(date_jour,date_encaissement,caissier_id,livreur_id,montant_recu,mode_paiement)
+                    VALUES (?,?,?,?,?,?)
                     """, Statement.RETURN_GENERATED_KEYS)) {
-                bind(ps, jour, date, caissier, livreur, montant); ps.executeUpdate();
+                bind(ps, jour, date, caissier, livreur, montant, modePaiement); ps.executeUpdate();
                 try (var rs = ps.getGeneratedKeys()) {
                     if (!rs.next()) throw new SQLException("Reçu non créé");
                     return rs.getLong(1);
@@ -94,6 +117,68 @@ public final class CaisseDao {
             return null;
         });
     }
+
+    public void ajusterRemboursement(long commandeId, BigDecimal montantRembourse) {
+        db.withConnection(c -> {
+            Long encaissementId = null;
+            try (var ps = c.prepareStatement(
+                    "SELECT encaissement_id FROM encaissement_commande WHERE commande_id = ? FOR UPDATE")) {
+                ps.setLong(1, commandeId);
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) encaissementId = rs.getLong(1);
+                }
+            }
+            if (encaissementId == null) return null;
+            try (var ps = c.prepareStatement(
+                    "UPDATE encaissement_commande SET montant = GREATEST(0, montant - ?) WHERE commande_id = ?")) {
+                ps.setBigDecimal(1, montantRembourse);
+                ps.setLong(2, commandeId);
+                ps.executeUpdate();
+            }
+            try (var ps = c.prepareStatement(
+                    "UPDATE encaissement SET montant_recu = GREATEST(0, montant_recu - ?) WHERE id = ?")) {
+                ps.setBigDecimal(1, montantRembourse);
+                ps.setLong(2, encaissementId);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    public void ajusterReencaissement(long commandeId, BigDecimal montantAjoute, BigDecimal plafondNet) {
+        db.withConnection(c -> {
+            Long encaissementId = null;
+            BigDecimal actuel = BigDecimal.ZERO;
+            try (var ps = c.prepareStatement(
+                    "SELECT encaissement_id, montant FROM encaissement_commande WHERE commande_id = ? FOR UPDATE")) {
+                ps.setLong(1, commandeId);
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        encaissementId = rs.getLong(1);
+                        actuel = rs.getBigDecimal(2);
+                    }
+                }
+            }
+            if (encaissementId == null) return null;
+            BigDecimal nouveau = actuel.add(montantAjoute).min(plafondNet);
+            BigDecimal delta = nouveau.subtract(actuel);
+            if (delta.signum() <= 0) return null;
+            try (var ps = c.prepareStatement(
+                    "UPDATE encaissement_commande SET montant = ? WHERE commande_id = ?")) {
+                ps.setBigDecimal(1, nouveau);
+                ps.setLong(2, commandeId);
+                ps.executeUpdate();
+            }
+            try (var ps = c.prepareStatement(
+                    "UPDATE encaissement SET montant_recu = montant_recu + ? WHERE id = ?")) {
+                ps.setBigDecimal(1, delta);
+                ps.setLong(2, encaissementId);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
     private static final String AGREGAT = """
             SELECT j.date_jour, COUNT(ec.commande_id) AS nombre,
               COALESCE(SUM(ec.montant),0) AS total,

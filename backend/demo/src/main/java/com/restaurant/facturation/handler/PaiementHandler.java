@@ -14,13 +14,13 @@ public class PaiementHandler {
         r.post("/api/factures/{id}/paiements", caissierOuResp, c -> {
             PaiementRequest req = c.body(PaiementRequest.class);
             req.validate();
-            c.status(201).json(service.encaisser(c.pathLong("id"), req, c.currentUser().id()));
+            c.noStore().status(201).json(service.encaisser(c.pathLong("id"), req, c.currentUser()));
         });
 
         r.post("/api/paiements/{id}/remboursement", Role.RESPONSABLE, c -> {
             RemboursementRequest req = c.body(RemboursementRequest.class);
             req.validate();
-            c.json(service.rembourser(c.pathLong("id"), req, c.currentUser().id()));
+            c.noStore().json(service.rembourser(c.pathLong("id"), req, c.currentUser().id()));
         });
     }
 }

@@ -85,6 +85,7 @@ const LivreurDashboard = lazy(
 const StaffOrders = lazy(() => import("../orders/StaffOrders"));
 const RemisesLivreurs = lazy(() => import("../caisse/RemisesLivreurs"));
 const CaisseRecettes = lazy(() => import("../caisse/CaisseRecettes"));
+const Factures = lazy(() => import("../facturation/Factures"));
 const MyPlanning = lazy(() => import("../dashboards/shared/pages/MyPlanning"));
 const StaffSessions = lazy(() => import("../dashboards/shared/pages/StaffSessions"));
 const FilePreparation = lazy(() => import("../dashboards/cuisinier/pages/FilePreparation"));
@@ -113,6 +114,9 @@ const StockLosses = lazy(() => import("../dashboards/admin/pages/StockLosses"));
 const Charges = lazy(() => import("../dashboards/admin/pages/Charges"));
 const Rentability = lazy(() => import("../dashboards/admin/pages/Rentability"));
 const IncidentsAdmin = lazy(() => import("../dashboards/admin/pages/IncidentsAdmin"));
+const NouvelleCommande = lazy(
+  () => import("../dashboards/serveur/pages/NouvelleCommande"),
+);
 const Rapports = lazy(() => import("../dashboards/admin/pages/Rapports"));
 const C = CLIENT_ROUTES;
 const A = ADMIN_ROUTES;
@@ -179,6 +183,7 @@ const router = createBrowserRouter([
               { path: A.ORDERS, element: <AdminOrders /> },
               { path: A.ARCHIVES, element: <StaffOrders key="admin-archives" role={ROLES.ADMIN} archive /> },
               { path: A.CAISSE, element: <CaisseRecettes /> },
+              { path: A.FACTURES, element: <Factures /> },
               { path: A.SUPPLIERS, element: <Fournisseurs /> },
               { path: A.REPORTS, element: <Rapports /> },
               { path: A.STOCK, element: <Stock key="inventory" section="ingredients" /> },
@@ -202,11 +207,28 @@ const router = createBrowserRouter([
             ),
             children: [
               { index: true, element: <StaffOrders role={ROLES.SERVEUR} /> },
+              { path: STAFF_ROUTES.SERVEUR.NEW_ORDER, element: <NouvelleCommande /> },
+              {
+                path: STAFF_ROUTES.SERVEUR.TABLES,
+                element: (
+                  <Tables
+                    canCreate={false}
+                    showActiveOrders
+                    newOrderPath={STAFF_ROUTES.SERVEUR.NEW_ORDER}
+                    ordersPath={STAFF_ROUTES.SERVEUR.HOME}
+                  />
+                ),
+              },
+              {
+                path: STAFF_ROUTES.SERVEUR.RESERVATIONS,
+                element: <Reservations newOrderPath={STAFF_ROUTES.SERVEUR.NEW_ORDER} />,
+              },
               { path: STAFF_ROUTES.SERVEUR.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.SERVEUR.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },
             ],
           },
+          
           {
             path: DASHBOARDS[ROLES.CUISINIER],
             element: (
@@ -236,6 +258,7 @@ const router = createBrowserRouter([
               { path: STAFF_ROUTES.CAISSIER.REMISES, element: <RemisesLivreurs /> },
               { path: STAFF_ROUTES.CAISSIER.ARCHIVES, element: <StaffOrders key="caissier-archives" role={ROLES.CAISSIER} archive /> },
               { path: STAFF_ROUTES.CAISSIER.CAISSE, element: <CaisseRecettes /> },
+              { path: STAFF_ROUTES.CAISSIER.FACTURES, element: <Factures /> },
               { path: STAFF_ROUTES.CAISSIER.PLANNING, element: <MyPlanning /> },
               { path: STAFF_ROUTES.CAISSIER.SESSIONS, element: <StaffSessions /> },
               { path: "*", element: <ErrorPage status={404} /> },

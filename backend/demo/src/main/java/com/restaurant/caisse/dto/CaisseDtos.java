@@ -1,6 +1,7 @@
 package com.restaurant.caisse.dto;
 
 import com.restaurant.core.PageResult;
+import com.restaurant.facturation.model.ModePaiement;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -8,8 +9,8 @@ import java.util.List;
 
 public final class CaisseDtos {
     private CaisseDtos() {}
-    public record MontantRequest(BigDecimal montantRecu) {}
-    public record RemiseRequest(List<Long> commandeIds, BigDecimal montantRecu) {}
+    public record MontantRequest(BigDecimal montantRecu, ModePaiement modePaiement, String referenceTransaction) {}
+    public record RemiseRequest(List<Long> commandeIds, BigDecimal montantRecu, ModePaiement modePaiement, String referenceTransaction) {}
     public record CommandeDue(long id, String numero, LocalDateTime dateCreation,
                               LocalDateTime heureRemise, String mode, BigDecimal montant) {}
     public record LivreurDue(long livreurId, String nom, long nombre, BigDecimal total) {}

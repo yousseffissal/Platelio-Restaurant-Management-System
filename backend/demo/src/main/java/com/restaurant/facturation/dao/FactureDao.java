@@ -38,6 +38,10 @@ public class FactureDao extends GenericDao<Facture, Long> {
         return queryOne("SELECT * FROM facture WHERE commande_id = ?", commandeId);
     }
 
+    public Optional<Facture> lockByCommandeId(long commandeId) {
+        return queryOne("SELECT * FROM facture WHERE commande_id = ? FOR UPDATE", commandeId);
+    }
+
     public List<Facture> lister(StatutFacture statut, LocalDate debut, LocalDate fin, int limite, int decalage) {
         String s = statut == null ? null : statut.name();
         LocalDateTime d = debut == null ? null : debut.atStartOfDay();
@@ -98,5 +102,9 @@ public class FactureDao extends GenericDao<Facture, Long> {
                 "UPDATE facture SET montant_paye = ?, statut = ? WHERE id = ?",
                 montantPaye, statut.name(), id
         );
+    }
+
+    public void changerStatut(long id, StatutFacture statut) {
+        update("UPDATE facture SET statut = ? WHERE id = ?", statut.name(), id);
     }
 }

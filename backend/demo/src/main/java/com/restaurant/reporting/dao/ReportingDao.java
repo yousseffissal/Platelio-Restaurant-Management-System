@@ -29,7 +29,12 @@ public class ReportingDao {
                 + "AND c.statut <> 'ANNULEE' GROUP BY c.mode_consommation", d, f);
     }
     public List<PointDto> paiementsParMode(LocalDateTime d, LocalDateTime f) {
-        return points("SELECT mode_paiement, SUM(montant) FROM paiement WHERE date_paiement >= ? AND date_paiement < ? GROUP BY mode_paiement ORDER BY 2 DESC", d, f);
+        return points("SELECT mode_paiement, COALESCE(SUM(montant - COALESCE(montant_rembourse, 0)), 0) "
+                + "FROM paiement WHERE date_paiement >= ? AND date_paiement < ? "
+                + "AND statut IN ('VALIDE', 'PARTIELLEMENT_REMBOURSE', 'REMBOURSE') "
+                + "GROUP BY mode_paiement "
+                + "HAVING COALESCE(SUM(montant - COALESCE(montant_rembourse, 0)), 0) > 0 "
+                + "ORDER BY 2 DESC", d, f);
     }
     public List<PointDto> topProduits(LocalDateTime d, LocalDateTime f, int limite) {
         return points("SELECT p.nom, SUM(lc.quantite) " + VENTES + "GROUP BY p.id, p.nom ORDER BY 2 DESC, p.nom LIMIT ?", d, f, limite);
