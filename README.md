@@ -1,437 +1,304 @@
-# Platelio — État d'avancement de ma branche `youssef`
+<div align="center">
 
-**Youssef Fissal — 26 décembre 2026**
+<img src="docs/assets/readme/platelio.png" alt="Identité visuelle Platelio" width="640">
 
-Salut à tous,
+# PLATELIO
 
-Voici un nouveau point sur l'avancement de ma branche `youssef`. Depuis les dernières intégrations, j'ai travaillé principalement sur l'amélioration des interfaces, la communication entre les modules et la gestion complète des opérations du restaurant.
+### Système intégré de gestion de restaurant
 
-L'objectif est désormais de couvrir l'ensemble du fonctionnement quotidien du restaurant, depuis l'ouverture et le contrôle du stock jusqu'à l'encaissement des commandes et au calcul de la rentabilité.
+**Mini-projet académique — Java avancé**  
+Année universitaire 2026–2027
 
-## 1. Amélioration des dashboards
+Java 17+ · React · MySQL / MariaDB · API REST
 
-J'ai amélioré les interfaces du Responsable, du Serveur, du Cuisinier, du Caissier et du Livreur, tout en conservant une identité visuelle commune.
+</div>
 
-Les principales améliorations sont :
+---
 
-- Harmonisation des sidebars, des headers et des composants.
-- Ajout de la recherche textuelle dans les tableaux et les listes de commandes.
-- Amélioration des filtres et de la pagination.
-- Possibilité de sélectionner le nombre d'éléments affichés par page.
-- Export CSV des principales données de gestion.
-- Amélioration de la lisibilité des tableaux et des graphiques.
-- Possibilité de masquer et de réafficher les graphiques.
-- Réorganisation des pages et des sous-menus.
-- Suppression des textes explicatifs inutiles dans les interfaces.
+## 🟧 1. Présentation du projet
 
-### Personnalisation de la page Overview
+**Platelio** est une application web de gestion de restaurant qui centralise les activités du personnel, les commandes, la cuisine, les réservations, les livraisons, la facturation, la caisse et les stocks.
 
-Le responsable peut sélectionner jusqu'à trois raccourcis vers les pages qu'il utilise le plus souvent, en les ajoutant à ses favoris.
+L'objectif est de coordonner les différents acteurs du restaurant à travers un système unique, de garantir la traçabilité des opérations et de fournir au responsable des indicateurs d'aide à la décision.
 
-Les raccourcis sélectionnés sont conservés après le rafraîchissement de la page.
+Le projet repose sur un serveur HTTP développé en **Java, sans framework web**, une interface React et une base de données relationnelle.
 
-Les sections Planning et Journal ont également été harmonisées pour conserver une présentation équilibrée, indépendamment du nombre d'éléments affichés.
+## 🟨 2. Membres du groupe
 
-## 2. Gestion du planning des employés
+| Nom et prénom |
+| :--- |
+| Youssef Fissal |
+| Hamza Rafik |
+| Oussama Ait Mendil |
+| Yassin Makil |
 
-J'ai amélioré la consultation et la présentation du planning.
+<p align="center">
+  <img src="docs/assets/readme/team.png" alt="Illustration de l’équipe Platelio" width="520">
+</p>
 
-Chaque employé dispose désormais d'une page **Mon planning**, permettant de consulter ses affectations sous la forme d'un calendrier mensuel.
+## 🟩 3. Fonctionnalités principales
 
-Le calendrier distingue visuellement :
+| Espace | Principales fonctionnalités |
+| :--- | :--- |
+| **Responsable** | Gestion du personnel, planning, sessions, journal d'activité, catalogue, promotions, tables, stocks, fournisseurs, caisse et rapports financiers. |
+| **Serveur** | Accueil et installation des clients, suivi des tables et des visites, prise de commandes, service et édition de l'addition. |
+| **Cuisinier** | File de préparation par poste et mode de consommation, suivi des statuts, signalement des incidents et consultation du stock. |
+| **Caissier** | Réservations téléphoniques, validation des arrivées, encaissements, factures, remises des livreurs et remboursements autorisés. |
+| **Livreur** | Consultation des commandes à livrer, prise en charge, suivi des livraisons et remise des recettes au caissier. |
+| **Client** | Consultation du catalogue, panier, personnalisation des plats, commandes, suivi, favoris et évaluations. |
 
-- Les journées de travail.
-- Les horaires de début et de fin de service.
-- Les journées de repos (OFF).
-- Les journées sans affectation.
+Le système prend en charge trois modes de consommation : **sur place**, **à emporter** et **livraison**. Les réservations sont gérées par le personnel de caisse.
 
-Dans l'interface Responsable, la sélection des employés affiche leur nom et leur rôle afin de faciliter la gestion des affectations.
+## 🟦 4. Architecture et technologies
 
-## 3. Gestion des commandes et des préparations
-
-Les interfaces de gestion des commandes ont été améliorées avec des filtres, une recherche textuelle et une pagination adaptée aux commandes actives et archivées.
-
-Le cycle de traitement d'une commande est désormais organisé autour des responsabilités de chaque employé.
-
-### Commande sur place ou à emporter
-
-```text
-EN_ATTENTE
-    -> CONFIRMEE
-    -> EN_PREPARATION
-    -> PRETE
-    -> SERVIE
-    -> TERMINEE
-```
-
-### Commande avec livraison
-
-```text
-EN_ATTENTE
-    -> CONFIRMEE
-    -> EN_PREPARATION
-    -> PRETE
-    -> EN_LIVRAISON
-    -> LIVREE
-    -> TERMINEE
-```
-
-La confirmation permet de distribuer les lignes de commande aux postes de cuisine concernés.
-
-Le démarrage de la première préparation fait passer la commande à l'état `EN_PREPARATION`. Lorsque toutes les lignes sont terminées, la commande passe automatiquement à l'état `PRETE`.
-
-La clôture définitive d'une commande est liée à son encaissement par le caissier.
-
-## 4. Gestion du stock et consommation des ingrédients
-
-J'ai relié la préparation des commandes à la gestion du stock.
-
-Lorsqu'un cuisinier démarre une préparation, le système détermine les ingrédients nécessaires à partir de la recette du produit, de la quantité commandée et des personnalisations demandées par le client.
-
-Les ingrédients retirés par le client ne sont pas comptabilisés dans la consommation correspondante.
-
-Le prélèvement des ingrédients respecte la méthode FEFO (*First Expired, First Out*), qui consiste à utiliser en priorité les lots dont la date de péremption est la plus proche.
+<table align="center">
+  <tr>
+    <td align="center" width="120"><img src="docs/assets/readme/java.svg" alt="Java" width="40" height="40"><br><strong>Java</strong><br><sub>Backend</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/maven.svg" alt="Maven" width="40" height="40"><br><strong>Maven</strong><br><sub>Compilation</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/mysql.svg" alt="MySQL" width="40" height="40"><br><strong>MySQL</strong><br><sub>Base de données</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/mariadb.svg" alt="MariaDB" width="40" height="40"><br><strong>MariaDB</strong><br><sub>Base de données</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/nodejs.svg" alt="Node.js" width="40" height="40"><br><strong>Node.js</strong><br><sub>Environnement web</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="120"><img src="docs/assets/readme/react.svg" alt="React" width="40" height="40"><br><strong>React</strong><br><sub>Interface</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/vite.svg" alt="Vite" width="40" height="40"><br><strong>Vite</strong><br><sub>Build</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/tailwind.svg" alt="Tailwind CSS" width="40" height="40"><br><strong>Tailwind CSS</strong><br><sub>Style</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/redux.svg" alt="Redux" width="40" height="40"><br><strong>Redux</strong><br><sub>État global</sub></td>
+    <td align="center" width="120"><img src="docs/assets/readme/axios.svg" alt="Axios" width="40" height="40"><br><strong>Axios</strong><br><sub>Client HTTP</sub></td>
+  </tr>
+</table>
 
 ```text
-Démarrage de la préparation
-    -> Identification des ingrédients nécessaires
-    -> Sélection des lots selon FEFO
-    -> Vérification des quantités disponibles
-    -> Consommation du stock
-    -> Enregistrement des mouvements
+Interface React            Serveur Java                   Base de données
+     :5173             API REST / HTTP :8080            MySQL / MariaDB :3306
+       │                       │                               │
+       └──── HTTP / JSON ──────►│────── JDBC / SQL ─────────────►│
+       ◄───────────────────────┘◄──────────────────────────────┘
 ```
 
-Si la quantité disponible est insuffisante, la transaction est annulée afin d'éviter une consommation partielle ou une incohérence dans le stock.
+| Couche | Technologies et choix techniques |
+| :--- | :--- |
+| **Backend** | Java, JDK HttpServer, API REST, Maven |
+| **Frontend** | React, Vite, Tailwind CSS, Redux Toolkit, React Router, Axios, Recharts |
+| **Persistance** | MySQL / MariaDB, JDBC, HikariCP, transactions SQL |
+| **Sécurité** | JWT, BCrypt, contrôle d'accès par rôle et suivi des sessions |
+| **Services complémentaires** | Gson (JSON), PDFBox (documents PDF), Jakarta Mail (SMTP) |
 
-Le cuisinier peut également consulter les références des lots et les quantités prélevées pour sa préparation.
+### Concepts de Java avancé exploités
 
-### Réorganisation des interfaces du stock
+- **Généricité** : DAO génériques, pagination typée et conversion des résultats SQL.
+- **Interfaces et polymorphisme** : contrats des repositories et services, organisation modulaire.
+- **Programmation fonctionnelle** : expressions lambda, références de méthodes et Stream API.
+- **Concurrence** : pool de threads HTTP, tâches planifiées, collections concurrentes.
+- **Gestion des exceptions et des ressources** : exceptions métier, try-with-resources, transactions et rollback.
+- **Architecture événementielle** : EventBus pour coordonner les opérations métier, par exemple la facturation et le stock.
 
-La gestion du stock est maintenant répartie en plusieurs pages :
+## 🟪 5. Organisation de l'archive
 
-- Inventaire.
-- Lots.
-- Mouvements de stock.
-- Contrôle quotidien.
-- Alertes et péremptions.
-- Pertes de stock.
-
-Cette séparation permet de faciliter la navigation et la consultation des informations.
-
-## 5. Contrôle quotidien du stock
-
-J'ai ajouté une fonctionnalité permettant au responsable de confirmer le contrôle physique du stock lors de l'ouverture du restaurant.
-
-Chaque matin, le responsable peut consulter les lots disponibles, identifier les produits périmés et organiser les produits utilisables selon la méthode FEFO.
-
-Après avoir effectué la vérification physique, il confirme le contrôle dans le système.
-
-Les informations enregistrées comprennent :
-
-- La date du contrôle.
-- L'heure de confirmation.
-- L'identité du responsable connecté.
-- Les observations éventuelles.
-
-Une seule confirmation quotidienne est autorisée afin d'éviter les doublons.
-
-L'opération est également enregistrée dans le journal des actions.
-
-## 6. Gestion des dates de péremption
-
-Le système distingue les lots valides, les lots proches de leur date de péremption et les lots périmés.
-
-| État | Comportement |
-|---|---|
-| Lot valide | Disponible pour la préparation |
-| Péremption proche | Utilisable en priorité selon FEFO |
-| Lot périmé | Exclu du stock disponible |
-| Lot périmé retiré | Retrait physique confirmé et perte enregistrée |
-
-Un lot périmé ne peut plus être utilisé dans une préparation. Cependant, il reste identifiable dans le système tant que son retrait physique n'a pas été confirmé.
-
-Le responsable doit retirer réellement la marchandise concernée avant de confirmer son retrait dans l'interface.
-
-Cette confirmation entraîne :
-
-- La mise à jour de la quantité restante du lot.
-- La création d'un mouvement `SORTIE_PEREMPTION`.
-- L'enregistrement de la valeur financière de la perte.
-- L'identification du responsable ayant effectué l'opération.
-- La conservation de l'historique du lot.
-
-Le système empêche également le double retrait d'une même quantité.
-
-## 7. Gestion des pertes de stock
-
-J'ai ajouté la valorisation financière des pertes de stock.
-
-Une perte peut notamment être liée à la péremption, à la détérioration ou au gaspillage d'un ingrédient.
-
-Le responsable et le cuisinier disposent d'opérations de déclaration adaptées à leurs responsabilités.
-
-La valeur d'une perte est calculée à partir de la quantité perdue et du prix d'achat du lot concerné.
+L'archive de remise est organisée en trois éléments : ce fichier, le code source et la documentation.
 
 ```text
-Valeur de la perte = Quantité perdue × Prix unitaire d'achat
+Platelio/
+├── README.md
+├── code/
+│   ├── backend/
+│   │   ├── demo/
+│   │   │   ├── pom.xml
+│   │   │   └── src/main/
+│   │   │       ├── java/com/restaurant/
+│   │   │       │   ├── Main.java
+│   │   │       │   ├── core/
+│   │   │       │   ├── personnel/
+│   │   │       │   ├── client/
+│   │   │       │   ├── catalogue/
+│   │   │       │   ├── salle/
+│   │   │       │   ├── commande/
+│   │   │       │   ├── cuisine/
+│   │   │       │   ├── livraison/
+│   │   │       │   ├── facturation/
+│   │   │       │   ├── caisse/
+│   │   │       │   ├── stock/
+│   │   │       │   ├── fournisseur/
+│   │   │       │   ├── reporting/
+│   │   │       │   └── events/
+│   │   │       └── resources/
+│   │   │           └── application.example.properties
+│   │   └── uploads/produits/
+│   ├── frontend/
+│   │   ├── public/
+│   │   ├── src/
+│   │   │   ├── api/
+│   │   │   ├── client/
+│   │   │   ├── dashboards/
+│   │   │   ├── components/
+│   │   │   ├── routers/
+│   │   │   ├── store/
+│   │   │   └── tools/
+│   │   └── package.json
+│   └── database/
+│       ├── schema.sql
+│       └── seeds.sql
+└── docs/
+    ├── assets/readme/
+    ├── Rapport du projet (PDF)
+    └── Support de présentation (PDF ou PPTX)
 ```
 
-Par exemple, si 3 kg de poulet achetés à 45 DH/kg sont retirés à cause de leur péremption, le système enregistre une perte de 135 DH.
+| Répertoire | Contenu |
+| :--- | :--- |
+| `code/backend/demo/` | Serveur Java et logique métier, organisés par modules. |
+| `code/backend/uploads/produits/` | Images du catalogue enregistrées par le serveur. |
+| `code/frontend/` | Application web, interfaces par rôle et ressources graphiques. |
+| `code/database/` | Schéma SQL consolidé et données de démonstration. |
+| `docs/` | Rapport détaillé et support de soutenance. |
+| `docs/assets/readme/` | Visuels et icônes utilisés dans ce fichier. |
 
-Les pertes sont conservées dans l'historique des mouvements et prises en compte dans les rapports de rentabilité.
+Chaque module métier du backend distingue, selon ses besoins, les modèles, les DTO, les DAO, les services et les handlers HTTP. Le package `core` rassemble les composants transversaux (configuration, connexion SQL, routage, authentification et événements).
 
-Le prix d'achat utilisé est conservé au moment de l'enregistrement du mouvement afin de préserver la valeur historique de l'opération.
+## 🟧 6. Installation et exécution
 
-## 8. Gestion des fournisseurs et des approvisionnements
+### 6.1. Prérequis
 
-Le processus d'approvisionnement est relié à la gestion du stock.
+| Outil | Version ou configuration |
+| :--- | :--- |
+| JDK | 17 ou supérieur (JDK 21 recommandé) |
+| Maven | 3.9 ou supérieur |
+| Node.js | 22.12 ou supérieur (Node.js 24 LTS recommandé) |
+| npm | Version fournie avec Node.js |
+| MySQL / MariaDB | MySQL 8.0.16+ ou MariaDB 10.4+ |
+| XAMPP | Facultatif, utile pour MariaDB et phpMyAdmin sous Windows |
 
-Le responsable peut créer une commande fournisseur en précisant les ingrédients, les quantités, les prix d'achat et la date de livraison prévue.
-
-Le bon de commande peut être transmis au fournisseur par email grâce à SMTP.
-
-Le fournisseur reçoit un lien sécurisé lui permettant d'accepter ou de refuser la commande.
-
-```text
-Création de la commande fournisseur
-    -> Envoi par email
-    -> Acceptation ou refus
-    -> Livraison des marchandises
-    -> Réception par le responsable
-    -> Création des lots
-    -> Mise à jour du stock
-```
-
-L'acceptation d'une commande fournisseur ne modifie pas directement le stock. Seules les quantités réellement réceptionnées sont ajoutées.
-
-Le système prend également en charge les réceptions partielles et conserve les informations relatives aux lots, aux prix d'achat et aux dates de péremption.
-
-## 9. Gestion de la caisse et des recettes
-
-J'ai amélioré la gestion des encaissements et leur présentation dans les dashboards Responsable et Caissier.
-
-Une commande est considérée comme terminée après la confirmation de son encaissement.
-
-Les recettes sont enregistrées selon la date réelle de perception de l'argent et non simplement selon la date de création de la commande.
-
-### Règlement des livreurs
-
-Pour les commandes livrées, le livreur collecte les montants auprès des clients.
-
-Le caissier peut ensuite effectuer un règlement regroupant plusieurs commandes livrées par le même livreur.
-
-Le système vérifie que le montant remis correspond au montant attendu avant de confirmer le règlement et de clôturer les commandes concernées.
-
-### Consultation des recettes journalières
-
-J'ai réorganisé l'affichage des recettes journalières.
-
-Lorsqu'un utilisateur sélectionne une journée, une fenêtre affiche son récapitulatif financier.
-
-Cette même fenêtre permet ensuite de consulter :
-
-1. Le récapitulatif des recettes du jour.
-2. Le tableau des commandes encaissées.
-3. Le détail d'une commande sélectionnée.
-
-La consultation comprend également la recherche, les filtres et la pagination.
-
-## 10. Gestion des dépenses et des charges
-
-J'ai ajouté une page dédiée à l'enregistrement des charges d'exploitation du restaurant.
-
-Elle permet notamment d'enregistrer :
-
-- Les salaires.
-- Le loyer.
-- L'électricité et l'eau.
-- Les frais de maintenance.
-- Les frais de transport.
-- Les autres charges d'exploitation.
-
-Ces dépenses sont distinguées des achats de marchandises afin d'éviter de comptabiliser plusieurs fois le coût des ingrédients.
-
-Les marchandises achetées mais non consommées restent dans le stock.
-
-## 11. Rapports et calcul de la rentabilité
-
-J'ai ajouté des graphiques et des indicateurs permettant au responsable de mieux analyser l'activité du restaurant.
-
-Les rapports portent notamment sur :
-
-- L'évolution des recettes.
-- Les produits et catégories les plus vendus.
-- Les modes de consommation.
-- Les délais de préparation et de livraison.
-- Les annulations et incidents.
-- Les performances des employés.
-- La consommation des ingrédients.
-- Les approvisionnements.
-- Les pertes de stock.
-- Les charges d'exploitation.
-- La rentabilité.
-
-### Calcul du résultat de gestion
-
-Le résultat est calculé selon le principe suivant :
-
-```text
-Résultat de gestion =
-    Recettes encaissées
-    - Coût des matières consommées
-    - Pertes de stock
-    - Charges d'exploitation
-```
-
-Exemple pour un mois d'activité :
-
-| Indicateur | Montant |
-|---|---:|
-| Recettes encaissées | 85 000 DH |
-| Matières consommées | 28 000 DH |
-| Pertes par péremption | 1 800 DH |
-| Autres pertes de stock | 700 DH |
-| Salaires | 18 000 DH |
-| Autres charges | 6 000 DH |
-| **Résultat de gestion** | **30 500 DH** |
-
-Les coûts de consommation et les pertes sont calculés à partir des mouvements de stock et des prix d'achat des lots.
-
-Lorsqu'un prix d'achat est inconnu, le système signale que le calcul financier est incomplet.
-
-Ce résultat constitue un indicateur de gestion interne. Il ne remplace pas un bilan comptable complet intégrant notamment les impôts, les amortissements et les régularisations comptables.
-
-## 12. Communication entre les modules
-
-Les modules ne fonctionnent plus comme des parties indépendantes de l'application. Ils participent à un processus métier commun.
-
-| Module | Responsabilité |
-|---|---|
-| Personnel | Employés, authentification, planning, sessions et journal |
-| Client | Comptes clients et informations personnelles |
-| Catalogue | Produits, catégories et menu |
-| Salle | Tables et réservations |
-| Commande | Création et suivi des commandes |
-| Cuisine | Préparation et incidents |
-| Stock | Ingrédients, lots, consommation, péremptions et pertes |
-| Fournisseur | Commandes d'approvisionnement et réceptions |
-| Livraison | Affectation et suivi des livraisons |
-| Caisse | Encaissements et règlements |
-| Reporting | Statistiques, coûts, charges et rentabilité |
-
-Le Core commun continue de fournir les services de sécurité, de routage, de gestion des transactions et de communication entre les modules.
-
-L'EventBus permet notamment de relier certaines opérations métier, comme le démarrage d'une préparation et la consommation des ingrédients.
-
-## 13. Exemple de fonctionnement quotidien
-
-Le fonctionnement général du restaurant peut maintenant être représenté par le scénario suivant :
-
-```text
-Ouverture du restaurant
-    -> Contrôle quotidien du stock
-    -> Retrait des lots périmés
-    -> Organisation physique selon FEFO
-    -> Approvisionnement si nécessaire
-    -> Accueil des clients et réservations
-    -> Création et confirmation des commandes
-    -> Distribution aux postes de cuisine
-    -> Préparation et consommation du stock
-    -> Service ou livraison
-    -> Encaissement
-    -> Règlement des livreurs
-    -> Consultation des recettes
-    -> Analyse des coûts et des pertes
-    -> Calcul du résultat de gestion
-    -> Consultation du journal
-```
-
-Chaque acteur intervient dans les opérations correspondant à son rôle, tandis que le système assure la cohérence et la traçabilité des données.
-
-## 14. Mise à jour de la base de données
-
-Les dernières modifications nécessitent l'application des migrations SQL manquantes.
-
-Les migrations récentes comprennent notamment :
-
-| Migration | Fonction |
-|---|---|
-| `012_caisse_recettes.sql` | Gestion des encaissements et des recettes |
-| `013_fournisseur_reponse.sql` | Réponses sécurisées des fournisseurs |
-| `014_controle_stock_finances.sql` | Contrôle quotidien, valorisation des mouvements, pertes et charges |
-
-Les migrations se trouvent dans :
-
-```text
-backend/demo/src/main/resources/migrations/
-```
-
-Pour une base existante, il faut effectuer une sauvegarde et appliquer uniquement les migrations manquantes dans l'ordre.
-
-Il ne faut pas réimporter le fichier `schemas.sql` sur une base contenant des données à conserver.
-
-Pour le frontend, les dépendances doivent être mises à jour, notamment pour les composants graphiques utilisant Recharts.
+Vérifier les installations depuis un terminal :
 
 ```bash
-cd frontend
+java -version
+mvn -version
+node -v
+npm -v
+```
+
+Les commandes suivantes supposent que l'archive a été extraite et que le terminal se trouve initialement dans le dossier `Platelio/`.
+
+### 6.2. 🗄️ Initialiser la base de données
+
+1. Démarrer MySQL/MariaDB (service **MySQL** dans XAMPP ; démarrer aussi Apache pour phpMyAdmin).
+2. Ouvrir [phpMyAdmin](http://localhost/phpmyadmin).
+3. Dans une base neuve, importer `code/database/schema.sql` : le script crée et sélectionne `restaurant_db`.
+4. Importer ensuite `code/database/seeds.sql` dans cette même base.
+
+Le schéma consolidé intègre les migrations 001 à 024 : **ne pas réexécuter les anciennes migrations**. Les seeds doivent être importés une seule fois dans une base vide. Sauvegarder toute base existante avant une nouvelle installation.
+
+### 6.3. ☕ Configurer et lancer le backend
+
+Dans un premier terminal PowerShell, à la racine de l'archive :
+
+```powershell
+cd code/backend/demo
+Copy-Item src/main/resources/application.example.properties src/main/resources/application.properties
+```
+
+Ouvrir `src/main/resources/application.properties` et adapter au minimum les propriétés suivantes (conserver les autres réglages du fichier fourni) :
+
+```properties
+server.port=8080
+server.threads=16
+db.url=jdbc:mysql://localhost:3306/restaurant_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=root
+db.password=
+jwt.secret=REMPLACER_PAR_UN_SECRET_ALEATOIRE_D_AU_MOINS_32_OCTETS
+jwt.duree.minutes=480
+cors.origin=http://localhost:5173
+catalogue.images.dir=../uploads/produits
+fournisseur.envoi.mode=simulation
+fournisseur.frontend.url=http://localhost:5173
+fournisseur.invitation.heures=72
+```
+
+- Adapter les identifiants SQL à l'installation locale ; le mot de passe vide correspond uniquement à une configuration XAMPP locale qui l'autorise.
+- Choisir un secret JWT aléatoire d'au moins 32 octets et ne pas diffuser le fichier de configuration contenant des secrets.
+- Le mode fournisseur `simulation` permet de tester le circuit sans envoyer d'e-mail réel. SMTP peut être configuré séparément si nécessaire.
+- Conserver le répertoire d'images associé au catalogue ; ses fichiers sont nécessaires à l'affichage des photos importées.
+
+Compiler puis exécuter le serveur :
+
+```powershell
+mvn clean compile exec:java
+```
+
+Le lancement est confirmé par le message :
+
+```text
+Serveur démarré sur le port 8080
+```
+
+Pour compiler et empaqueter séparément le backend, utiliser `mvn clean package`. Le point d'entrée est `com.restaurant.Main`, exécuté via Maven.
+
+### 6.4. ⚛️ Installer et lancer le frontend
+
+Ouvrir un **second terminal** à la racine de l'archive, sans arrêter le backend :
+
+```powershell
+cd code/frontend
 npm install
-npm run dev
+npm run dev -- --port 5173 --strictPort
 ```
 
-Pour le backend :
+Si `package-lock.json` est fourni et à jour, `npm ci` peut remplacer `npm install` pour reproduire les dépendances verrouillées.
+
+Le frontend utilise par défaut l'API `http://localhost:8080`. Si le port du backend est modifié, créer un fichier `.env.local` dans `code/frontend/` contenant `VITE_API_URL=http://localhost:NOUVEAU_PORT`, puis redémarrer Vite. Adapter également `cors.origin` si l'adresse du frontend change.
+
+Pour générer la version compilée du frontend :
 
 ```bash
-cd backend/demo
-mvn clean test
-mvn compile exec:java
+npm run build
 ```
 
-## 15. État actuel du projet
+Les fichiers générés se trouvent dans `frontend/dist/`.
 
-| Partie | État |
-|---|---|
-| Core et architecture modulaire | En place |
-| Authentification et sessions | En place |
-| Gestion des employés | En place |
-| Planning mensuel | Implémenté |
-| Portail client et panier | Implémenté |
-| Catalogue et catégories | Implémenté |
-| Tables et réservations | Implémenté |
-| Gestion des commandes | Implémenté |
-| Dashboards des employés | Implémentés |
-| Préparation et consommation du stock | Implémenté |
-| Gestion des lots et FEFO | Implémenté |
-| Contrôle quotidien du stock | Implémenté |
-| Gestion des péremptions | Implémenté |
-| Gestion des pertes | Implémenté |
-| Fournisseurs et approvisionnements | Implémenté |
-| Communication SMTP | Implémentée, configuration nécessaire |
-| Livraisons et règlements | Implémenté |
-| Caisse et recettes | Implémenté |
-| Dépenses et charges | Implémenté |
-| Rapports et rentabilité | Implémenté |
-| Recherche, filtres et pagination | Améliorés |
-| Export CSV | Implémenté |
-| Tests d'intégration complets | À finaliser |
+## 🟦 7. Accès et comptes de démonstration
 
-## 16. Tests et prochaines étapes
+| Interface | Adresse |
+| :--- | :--- |
+| Connexion du personnel | [http://localhost:5173/](http://localhost:5173/) |
+| Espace client | [http://localhost:5173/client](http://localhost:5173/client) |
+| API Java | http://localhost:8080/api |
 
-Les dernières modifications ont fait l'objet de vérifications portant sur :
+La connexion du personnel redirige automatiquement chaque utilisateur vers le tableau de bord correspondant à son rôle.
 
-- La compilation du backend Java.
-- Le build du frontend React.
-- ESLint.
-- La consommation du stock selon FEFO.
-- La prévention des doubles retraits.
-- L'annulation des transactions en cas de stock insuffisant.
-- Le calcul des pertes et des recettes.
-- Les permissions et la traçabilité.
-- Le fonctionnement des nouvelles interfaces.
+| Rôle | Matricule | Mot de passe local |
+| :--- | :--- | :--- |
+| Responsable (administrateur) | `ADMIN` | `123456789` |
+| Responsable | `EMP001` | `PlatelioDemo123!` |
+| Serveur | `EMP002` | `PlatelioDemo123!` |
+| Cuisinier | `EMP007` | `PlatelioDemo123!` |
+| Caissier | `EMP011` | `PlatelioDemo123!` |
+| Livreur | `EMP014` | `PlatelioDemo123!` |
 
-Les tests de transactions ont été effectués sur une base H2 en mode MySQL, et les interfaces ont été vérifiées avec des APIs simulées.
+Compte client de démonstration : `amal.raji01@platelio.example` / `PlatelioClient2026!`.
 
-Il reste donc à valider l'ensemble des opérations sur notre environnement MySQL réel, à tester les échanges SMTP avec un fournisseur et à réaliser un scénario complet impliquant tous les acteurs du restaurant.
+> **Note de sécurité —** Ces identifiants correspondent aux données SQL fournies et sont réservés à la démonstration locale. Modifier les mots de passe avant tout déploiement. Le responsable doit définir le code d'autorisation de remboursement dans les paramètres du restaurant pour tester ce circuit.
 
-La prochaine étape consiste principalement à stabiliser les fonctionnalités existantes, corriger les éventuelles incohérences, finaliser les tests d'intégration et préparer la présentation du projet.
+## 🟩 8. Vérification fonctionnelle
 
-À ce stade, Platelio ne se limite plus à la gestion des commandes. Il couvre la gestion opérationnelle du restaurant, depuis l'approvisionnement et l'organisation du personnel jusqu'au service des clients, à l'encaissement et à l'analyse de la rentabilité.
+Les données initiales simulent plusieurs semaines d'activité déjà clôturée. À l'ouverture, aucun ticket n'est en cours de préparation ou de livraison et les tables sont libres ; les archives, factures, mouvements de stock, réservations futures et plannings sont disponibles.
+
+Pour une démonstration de bout en bout :
+
+1. Se connecter en tant que responsable et consulter les indicateurs, le planning et le stock.
+2. Se connecter en tant que serveur, ouvrir une visite de table et créer une commande sur place.
+3. Se connecter en tant que cuisinier et terminer la préparation.
+4. Revenir dans l'espace serveur pour remettre la commande et présenter l'addition.
+5. Se connecter en tant que caissier, encaisser et générer la facture.
+6. Libérer la table après le départ du client et vérifier la mise à jour des archives, de la caisse et du stock.
+
+Les opérations à emporter, en livraison et les réservations peuvent être démontrées de la même manière à partir des espaces concernés.
+
+---
+
+<div align="center">
+
+**Platelio** · Mini-projet de Java avancé · 2026–2027
+
+<sub>Icônes technologiques : <a href="https://react-icons.github.io/react-icons/">React Icons</a> (Font Awesome et Simple Icons). Les marques appartiennent à leurs propriétaires respectifs.</sub>
+
+</div>
