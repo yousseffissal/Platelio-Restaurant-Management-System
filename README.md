@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="docs/assets/readme/platelio.png" alt="Identité visuelle Platelio" width="640">
-
-# PLATELIO
+<img src="docs/assets/readme/platelio-logo.png" alt="Platelio" width="375">
 
 ### Système intégré de gestion de restaurant
 
-**Mini-projet académique — Java avancé**  
-Année universitaire 2026–2027
+**Université Hassan Ier**  
+**Faculté des Sciences et Techniques de Settat**
 
-Java 17+ · React · MySQL / MariaDB · API REST
+Mini-projet de Java avancé · Année universitaire 2026–2027
+
+[Présentation](#1-présentation-du-projet) · [Équipe](#2-équipe-du-projet) · [Fonctionnalités](#3-fonctionnalités-principales) · [Architecture](#4-architecture-et-technologies) · [Installation](#6-installation-et-exécution)
 
 </div>
 
 ---
 
-## 🟧 1. Présentation du projet
+## 1. Présentation du projet
 
 **Platelio** est une application web de gestion de restaurant qui centralise les activités du personnel, les commandes, la cuisine, les réservations, les livraisons, la facturation, la caisse et les stocks.
 
@@ -23,20 +23,23 @@ L'objectif est de coordonner les différents acteurs du restaurant à travers un
 
 Le projet repose sur un serveur HTTP développé en **Java, sans framework web**, une interface React et une base de données relationnelle.
 
-## 🟨 2. Membres du groupe
+## 2. Équipe du projet
 
-| Nom et prénom |
-| :--- |
-| Youssef Fissal |
-| Hamza Rafik |
-| Oussama Ait Mendil |
-| Yassin Makil |
+<table align="center">
+  <tr>
+    <td align="center" width="62%">
+      <img src="docs/assets/readme/team.png" alt="Illustration des quatre membres de l’équipe Platelio" width="430">
+    </td>
+    <td align="center" width="38%">
+      <strong>Youssef Fissal</strong><br><br>
+      <strong>Hamza Rafik</strong><br><br>
+      <strong>Oussama Ait Mendil</strong><br><br>
+      <strong>Yassin Makil</strong>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="docs/assets/readme/team.png" alt="Illustration de l’équipe Platelio" width="520">
-</p>
-
-## 🟩 3. Fonctionnalités principales
+## 3. Fonctionnalités principales
 
 | Espace | Principales fonctionnalités |
 | :--- | :--- |
@@ -49,42 +52,68 @@ Le projet repose sur un serveur HTTP développé en **Java, sans framework web**
 
 Le système prend en charge trois modes de consommation : **sur place**, **à emporter** et **livraison**. Les réservations sont gérées par le personnel de caisse.
 
-## 🟦 4. Architecture et technologies
+## 4. Architecture et technologies
 
-<table align="center">
+### 4.1. Architecture générale
+
+<p align="center">
+  <img src="docs/assets/readme/architecture.png" alt="React (5173) échange avec Java REST (8080) par HTTP/JSON ; Java accède à MySQL/MariaDB (3306) via JDBC/SQL." width="100%">
+</p>
+
+L'application repose sur une architecture à trois couches : présentation, logique métier et persistance. Le navigateur communique exclusivement avec l'API REST ; le serveur Java applique les règles métier et accède à la base de données par JDBC.
+
+### 4.2. Pile technologique
+
+<table>
   <tr>
-    <td align="center" width="120"><img src="docs/assets/readme/java.svg" alt="Java" width="40" height="40"><br><strong>Java</strong><br><sub>Backend</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/maven.svg" alt="Maven" width="40" height="40"><br><strong>Maven</strong><br><sub>Compilation</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/mysql.svg" alt="MySQL" width="40" height="40"><br><strong>MySQL</strong><br><sub>Base de données</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/mariadb.svg" alt="MariaDB" width="40" height="40"><br><strong>MariaDB</strong><br><sub>Base de données</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/nodejs.svg" alt="Node.js" width="40" height="40"><br><strong>Node.js</strong><br><sub>Environnement web</sub></td>
+    <th align="left" width="130">Couche</th>
+    <th align="left">Technologies</th>
   </tr>
   <tr>
-    <td align="center" width="120"><img src="docs/assets/readme/react.svg" alt="React" width="40" height="40"><br><strong>React</strong><br><sub>Interface</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/vite.svg" alt="Vite" width="40" height="40"><br><strong>Vite</strong><br><sub>Build</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/tailwind.svg" alt="Tailwind CSS" width="40" height="40"><br><strong>Tailwind CSS</strong><br><sub>Style</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/redux.svg" alt="Redux" width="40" height="40"><br><strong>Redux</strong><br><sub>État global</sub></td>
-    <td align="center" width="120"><img src="docs/assets/readme/axios.svg" alt="Axios" width="40" height="40"><br><strong>Axios</strong><br><sub>Client HTTP</sub></td>
+    <td><strong>Backend</strong></td>
+    <td>
+      <img src="docs/assets/readme/java.svg" alt="" width="26" height="26"> <strong>Java</strong> &nbsp; · &nbsp;
+      <img src="docs/assets/readme/maven.svg" alt="" width="26" height="26"> <strong>Maven</strong><br>
+      <sub>JDK HttpServer · API REST · compilation et dépendances</sub>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Frontend</strong></td>
+    <td>
+      <img src="docs/assets/readme/react.svg" alt="" width="26" height="26"> <strong>React</strong> &nbsp; · &nbsp;
+      <img src="docs/assets/readme/tailwind.svg" alt="" width="26" height="26"> <strong>Tailwind CSS</strong><br>
+      <img src="docs/assets/readme/redux.svg" alt="" width="26" height="26"> <strong>Redux Toolkit</strong> &nbsp; · &nbsp;
+      <img src="docs/assets/readme/axios.svg" alt="" width="26" height="26"> <strong>Axios</strong><br>
+      <sub>Interfaces par rôle · état global · requêtes HTTP · React Router · Recharts</sub>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Base de données</strong></td>
+    <td>
+      <img src="docs/assets/readme/mysql.svg" alt="" width="26" height="26"> <strong>MySQL</strong> &nbsp; / &nbsp;
+      <img src="docs/assets/readme/mariadb.svg" alt="" width="26" height="26"> <strong>MariaDB</strong><br>
+      <sub>JDBC · HikariCP · intégrité relationnelle · transactions SQL</sub>
+    </td>
+  </tr>
+  <tr>
+    <td><strong>Outils frontend</strong></td>
+    <td>
+      <img src="docs/assets/readme/nodejs.svg" alt="" width="26" height="26"> <strong>Node.js / npm</strong> &nbsp; · &nbsp;
+      <img src="docs/assets/readme/vite.svg" alt="" width="26" height="26"> <strong>Vite</strong><br>
+      <sub>Installation des dépendances · serveur de développement · build</sub>
+    </td>
   </tr>
 </table>
 
-```text
-Interface React            Serveur Java                   Base de données
-     :5173             API REST / HTTP :8080            MySQL / MariaDB :3306
-       │                       │                               │
-       └──── HTTP / JSON ──────►│────── JDBC / SQL ─────────────►│
-       ◄───────────────────────┘◄──────────────────────────────┘
-```
-
-| Couche | Technologies et choix techniques |
+| Composants complémentaires | Rôle |
 | :--- | :--- |
-| **Backend** | Java, JDK HttpServer, API REST, Maven |
-| **Frontend** | React, Vite, Tailwind CSS, Redux Toolkit, React Router, Axios, Recharts |
-| **Persistance** | MySQL / MariaDB, JDBC, HikariCP, transactions SQL |
-| **Sécurité** | JWT, BCrypt, contrôle d'accès par rôle et suivi des sessions |
-| **Services complémentaires** | Gson (JSON), PDFBox (documents PDF), Jakarta Mail (SMTP) |
+| JWT et BCrypt | Authentification, mots de passe hachés, contrôle d'accès par rôle et sessions. |
+| Gson | Sérialisation et désérialisation JSON. |
+| PDFBox et QR codes | Génération des documents de restauration et identification rapide des opérations. |
+| Jakarta Mail | Envoi des demandes d'approvisionnement par SMTP. |
+| Logback | Journalisation technique du serveur. |
 
-### Concepts de Java avancé exploités
+### 4.3. Concepts de Java avancé exploités
 
 - **Généricité** : DAO génériques, pagination typée et conversion des résultats SQL.
 - **Interfaces et polymorphisme** : contrats des repositories et services, organisation modulaire.
@@ -93,69 +122,135 @@ Interface React            Serveur Java                   Base de données
 - **Gestion des exceptions et des ressources** : exceptions métier, try-with-resources, transactions et rollback.
 - **Architecture événementielle** : EventBus pour coordonner les opérations métier, par exemple la facturation et le stock.
 
-## 🟪 5. Organisation de l'archive
+## 5. Organisation de l'archive
 
-L'archive de remise est organisée en trois éléments : ce fichier, le code source et la documentation.
+L'archive de remise comporte le fichier README, le répertoire du code source et celui de la documentation. L'arborescence ci-dessous reprend les répertoires et fichiers de configuration essentiels de la structure communiquée par l'équipe.
+
+<details open>
+<summary><strong>Arborescence du projet</strong></summary>
 
 ```text
 Platelio/
-├── README.md
 ├── code/
 │   ├── backend/
 │   │   ├── demo/
-│   │   │   ├── pom.xml
-│   │   │   └── src/main/
-│   │   │       ├── java/com/restaurant/
-│   │   │       │   ├── Main.java
-│   │   │       │   ├── core/
-│   │   │       │   ├── personnel/
-│   │   │       │   ├── client/
-│   │   │       │   ├── catalogue/
-│   │   │       │   ├── salle/
-│   │   │       │   ├── commande/
-│   │   │       │   ├── cuisine/
-│   │   │       │   ├── livraison/
-│   │   │       │   ├── facturation/
-│   │   │       │   ├── caisse/
-│   │   │       │   ├── stock/
-│   │   │       │   ├── fournisseur/
-│   │   │       │   ├── reporting/
-│   │   │       │   └── events/
-│   │   │       └── resources/
-│   │   │           └── application.example.properties
-│   │   └── uploads/produits/
-│   ├── frontend/
-│   │   ├── public/
-│   │   ├── src/
-│   │   │   ├── api/
-│   │   │   ├── client/
-│   │   │   ├── dashboards/
-│   │   │   ├── components/
-│   │   │   ├── routers/
-│   │   │   ├── store/
-│   │   │   └── tools/
-│   │   └── package.json
-│   └── database/
-│       ├── schema.sql
-│       └── seeds.sql
-└── docs/
-    ├── assets/readme/
-    ├── Rapport du projet (PDF)
-    └── Support de présentation (PDF ou PPTX)
+│   │   │   ├── src/main/
+│   │   │   │   ├── java/com/restaurant/
+│   │   │   │   │   ├── caisse/
+│   │   │   │   │   ├── catalogue/
+│   │   │   │   │   ├── client/
+│   │   │   │   │   ├── commande/
+│   │   │   │   │   ├── core/
+│   │   │   │   │   │   ├── exception/
+│   │   │   │   │   │   └── pdf/
+│   │   │   │   │   ├── cuisine/
+│   │   │   │   │   ├── events/
+│   │   │   │   │   ├── facturation/
+│   │   │   │   │   ├── fournisseur/
+│   │   │   │   │   ├── livraison/
+│   │   │   │   │   ├── personnel/
+│   │   │   │   │   ├── reporting/
+│   │   │   │   │   ├── salle/
+│   │   │   │   │   ├── stock/
+│   │   │   │   │   └── Main.java
+│   │   │   │   └── resources/
+│   │   │   │       ├── application.example.properties
+│   │   │   │       └── logback.xml
+│   │   │   └── pom.xml
+│   │   ├── uploads/produits/
+│   │   └── .gitignore
+│   ├── database/
+│   │   ├── schema.sql
+│   │   └── seeds.sql *
+│   └── frontend/
+│       ├── public/
+│       │   ├── images/client/
+│       │   ├── Logos/
+│       │   ├── favicon.ico
+│       │   └── site.webmanifest
+│       ├── src/
+│       │   ├── api/
+│       │   ├── assets/
+│       │   ├── caisse/
+│       │   ├── client/
+│       │   │   ├── api/
+│       │   │   ├── components/
+│       │   │   ├── context/
+│       │   │   ├── hooks/
+│       │   │   └── pages/
+│       │   ├── components/
+│       │   ├── context/
+│       │   ├── dashboards/
+│       │   │   ├── admin/
+│       │   │   ├── caissier/
+│       │   │   ├── cuisinier/
+│       │   │   ├── livreur/
+│       │   │   ├── serveur/
+│       │   │   └── shared/
+│       │   ├── facturation/
+│       │   ├── fournisseur/
+│       │   ├── orders/
+│       │   ├── pages/
+│       │   ├── routers/
+│       │   ├── store/
+│       │   ├── tools/
+│       │   ├── App.jsx
+│       │   ├── index.css
+│       │   └── main.jsx
+│       ├── .env.example
+│       ├── .gitignore
+│       ├── eslint.config.js
+│       ├── index.html
+│       ├── package.json
+│       ├── package-lock.json
+│       ├── postcss.config.js
+│       ├── tailwind.config.js
+│       └── vite.config.js
+├── docs/
+│   └── assets/readme/
+└── README.md
 ```
+
+</details>
+
+\* `seeds.sql` est le fichier de données de démonstration fourni séparément (environ 1,8 Mo, donc exclu par le filtre de taille de l'inventaire). Le rapport détaillé et le support de présentation doivent également être placés dans `docs/` ; leurs noms ne sont pas présents dans l'inventaire filtré.
+
+[Consulter l'arborescence détaillée communiquée par l'équipe (fichiers Java, JSX et JavaScript)](docs/assets/readme/project-tree.txt).
+
+### 5.1. Organisation du backend
+
+| Module | Responsabilité |
+| :--- | :--- |
+| `core` | Configuration, accès SQL, routage, sécurité, événements, tâches planifiées et utilitaires PDF/QR. |
+| `personnel` | Employés, rôles, authentification, sessions, planning et journal d'activité. |
+| `client` | Comptes, authentification et notifications des clients. |
+| `catalogue` | Produits, catégories, recettes, promotions, préférences et images. |
+| `salle` | Tables, réservations et visites. |
+| `commande` | Création, suivi et historique des commandes. |
+| `cuisine` | Postes, lignes de préparation et incidents. |
+| `livraison` | Affectations, suivi de livraison et remises. |
+| `caisse` | Encaissements, recettes et opérations de caisse. |
+| `facturation` | Factures, remboursements et édition PDF. |
+| `stock` | Ingrédients, lots et mouvements de stock. |
+| `fournisseur` | Fournisseurs, approvisionnements et envoi de demandes. |
+| `reporting` | Indicateurs et rapports financiers. |
+| `events` | Coordination des événements métier. |
+
+Les modules distinguent, selon leurs besoins, les modèles (`model`), les objets de transfert (`dto`), l'accès aux données (`dao`), les traitements métier (`service`) et les points d'entrée HTTP (`handler`).
+
+### 5.2. Organisation du frontend
 
 | Répertoire | Contenu |
 | :--- | :--- |
-| `code/backend/demo/` | Serveur Java et logique métier, organisés par modules. |
-| `code/backend/uploads/produits/` | Images du catalogue enregistrées par le serveur. |
-| `code/frontend/` | Application web, interfaces par rôle et ressources graphiques. |
-| `code/database/` | Schéma SQL consolidé et données de démonstration. |
-| `docs/` | Rapport détaillé et support de soutenance. |
-| `docs/assets/readme/` | Visuels et icônes utilisés dans ce fichier. |
+| `src/client/` | Site public, compte client, catalogue, panier et suivi des commandes. |
+| `src/dashboards/` | Interfaces responsable, caissier, cuisinier, livreur et serveur ; composants partagés. |
+| `src/caisse/`, `src/facturation/`, `src/fournisseur/`, `src/orders/` | Interfaces métier réutilisables. |
+| `src/api/`, `src/tools/` | Client HTTP, sessions, catalogue des endpoints et rôles. |
+| `src/components/`, `src/context/` | Composants communs et contexte d'authentification. |
+| `src/pages/`, `src/routers/`, `src/store/` | Pages générales, navigation et gestion d'état Redux. |
+| `public/`, `src/assets/` | Logos, images et ressources statiques. |
 
-Chaque module métier du backend distingue, selon ses besoins, les modèles, les DTO, les DAO, les services et les handlers HTTP. Le package `core` rassemble les composants transversaux (configuration, connexion SQL, routage, authentification et événements).
-
-## 🟧 6. Installation et exécution
+## 6. Installation et exécution
 
 ### 6.1. Prérequis
 
@@ -179,16 +274,16 @@ npm -v
 
 Les commandes suivantes supposent que l'archive a été extraite et que le terminal se trouve initialement dans le dossier `Platelio/`.
 
-### 6.2. 🗄️ Initialiser la base de données
+### 6.2. Initialiser la base de données
 
 1. Démarrer MySQL/MariaDB (service **MySQL** dans XAMPP ; démarrer aussi Apache pour phpMyAdmin).
 2. Ouvrir [phpMyAdmin](http://localhost/phpmyadmin).
 3. Dans une base neuve, importer `code/database/schema.sql` : le script crée et sélectionne `restaurant_db`.
-4. Importer ensuite `code/database/seeds.sql` dans cette même base.
+4. Placer le fichier consolidé `seeds.sql` fourni séparément dans `code/database/`, s’il n’y est pas encore, puis l’importer dans cette même base.
 
 Le schéma consolidé intègre les migrations 001 à 024 : **ne pas réexécuter les anciennes migrations**. Les seeds doivent être importés une seule fois dans une base vide. Sauvegarder toute base existante avant une nouvelle installation.
 
-### 6.3. ☕ Configurer et lancer le backend
+### 6.3. Configurer et lancer le backend
 
 Dans un premier terminal PowerShell, à la racine de l'archive :
 
@@ -233,17 +328,17 @@ Serveur démarré sur le port 8080
 
 Pour compiler et empaqueter séparément le backend, utiliser `mvn clean package`. Le point d'entrée est `com.restaurant.Main`, exécuté via Maven.
 
-### 6.4. ⚛️ Installer et lancer le frontend
+### 6.4. Installer et lancer le frontend
 
 Ouvrir un **second terminal** à la racine de l'archive, sans arrêter le backend :
 
 ```powershell
 cd code/frontend
-npm install
+npm ci
 npm run dev -- --port 5173 --strictPort
 ```
 
-Si `package-lock.json` est fourni et à jour, `npm ci` peut remplacer `npm install` pour reproduire les dépendances verrouillées.
+Le fichier `package-lock.json` permet de reproduire les dépendances verrouillées avec `npm ci`. Si le verrou doit être régénéré après une mise à jour volontaire des dépendances, utiliser `npm install`.
 
 Le frontend utilise par défaut l'API `http://localhost:8080`. Si le port du backend est modifié, créer un fichier `.env.local` dans `code/frontend/` contenant `VITE_API_URL=http://localhost:NOUVEAU_PORT`, puis redémarrer Vite. Adapter également `cors.origin` si l'adresse du frontend change.
 
@@ -253,9 +348,9 @@ Pour générer la version compilée du frontend :
 npm run build
 ```
 
-Les fichiers générés se trouvent dans `frontend/dist/`.
+Les fichiers générés se trouvent dans `code/frontend/dist/`.
 
-## 🟦 7. Accès et comptes de démonstration
+## 7. Accès et comptes de démonstration
 
 | Interface | Adresse |
 | :--- | :--- |
@@ -278,7 +373,7 @@ Compte client de démonstration : `amal.raji01@platelio.example` / `PlatelioClie
 
 > **Note de sécurité —** Ces identifiants correspondent aux données SQL fournies et sont réservés à la démonstration locale. Modifier les mots de passe avant tout déploiement. Le responsable doit définir le code d'autorisation de remboursement dans les paramètres du restaurant pour tester ce circuit.
 
-## 🟩 8. Vérification fonctionnelle
+## 8. Vérification fonctionnelle
 
 Les données initiales simulent plusieurs semaines d'activité déjà clôturée. À l'ouverture, aucun ticket n'est en cours de préparation ou de livraison et les tables sont libres ; les archives, factures, mouvements de stock, réservations futures et plannings sont disponibles.
 
@@ -297,7 +392,7 @@ Les opérations à emporter, en livraison et les réservations peuvent être dé
 
 <div align="center">
 
-**Platelio** · Mini-projet de Java avancé · 2026–2027
+**Platelio** · Université Hassan Ier · FST de Settat · 2026–2027
 
 <sub>Icônes technologiques : <a href="https://react-icons.github.io/react-icons/">React Icons</a> (Font Awesome et Simple Icons). Les marques appartiennent à leurs propriétaires respectifs.</sub>
 
