@@ -2,12 +2,37 @@
 
 <img src="docs/assets/readme/platelio-logo.png" alt="Platelio" width="375">
 
-### Système intégré de gestion de restaurant
+<table width="100%">
+  <tr>
+    <td width="20%" align="center" valign="middle">
+      <img src="docs/assets/readme/universite-hassan-1.png" alt="Logo de l’Université Hassan Ier" width="112">
+    </td>
+    <td width="60%" align="center" valign="middle">
+      <h2>Système intégré de gestion de restaurant</h2>
+      <strong>Université Hassan Ier</strong><br>
+      <strong>Faculté des Sciences et Techniques de Settat</strong><br><br>
+      Mini-projet de Java avancé<br>
+      Année universitaire 2026–2027
+    </td>
+    <td width="20%" align="center" valign="middle">
+      <img src="docs/assets/readme/fst-settat.png" alt="Logo de la Faculté des Sciences et Techniques de Settat" width="112">
+    </td>
+  </tr>
+</table>
 
-**Université Hassan Ier**  
-**Faculté des Sciences et Techniques de Settat**
-
-Mini-projet de Java avancé · Année universitaire 2026–2027
+<p align="center">
+<img src="docs/assets/readme/badges/java.svg" alt="Java 17+" height="30">
+<img src="docs/assets/readme/badges/maven.svg" alt="Maven" height="30">
+<img src="docs/assets/readme/badges/react.svg" alt="React" height="30">
+<img src="docs/assets/readme/badges/tailwind.svg" alt="Tailwind CSS" height="30">
+<img src="docs/assets/readme/badges/redux.svg" alt="Redux Toolkit" height="30">
+<br>
+<img src="docs/assets/readme/badges/mysql.svg" alt="MySQL" height="30">
+<img src="docs/assets/readme/badges/mariadb.svg" alt="MariaDB" height="30">
+<img src="docs/assets/readme/badges/nodejs.svg" alt="Node.js" height="30">
+<img src="docs/assets/readme/badges/vite.svg" alt="Vite" height="30">
+<img src="docs/assets/readme/badges/axios.svg" alt="Axios" height="30">
+</p>
 
 [Présentation](#1-présentation-du-projet) · [Équipe](#2-équipe-du-projet) · [Fonctionnalités](#3-fonctionnalités-principales) · [Architecture](#4-architecture-et-technologies) · [Installation](#6-installation-et-exécution)
 
@@ -25,16 +50,16 @@ Le projet repose sur un serveur HTTP développé en **Java, sans framework web**
 
 ## 2. Équipe du projet
 
-<table align="center">
+<table align="center" width="100%">
   <tr>
-    <td align="center" width="62%">
-      <img src="docs/assets/readme/team.png" alt="Illustration des quatre membres de l’équipe Platelio" width="430">
+    <td align="center" valign="middle" width="60%">
+      <img src="docs/assets/readme/team.png" alt="Illustration des quatre membres de l’équipe Platelio" width="440">
     </td>
-    <td align="center" width="38%">
-      <strong>Youssef Fissal</strong><br><br>
-      <strong>Hamza Rafik</strong><br><br>
-      <strong>Oussama Ait Mendil</strong><br><br>
-      <strong>Yassin Makil</strong>
+    <td align="center" valign="middle" width="40%">
+      <h3>Youssef Fissal</h3>
+      <h3>Hamza Rafik</h3>
+      <h3>Oussama Ait Mendil</h3>
+      <h3>Yassin Makil</h3>
     </td>
   </tr>
 </table>
@@ -64,43 +89,36 @@ L'application repose sur une architecture à trois couches : présentation, logi
 
 ### 4.2. Pile technologique
 
-<table>
+<table width="100%">
   <tr>
-    <th align="left" width="130">Couche</th>
-    <th align="left">Technologies</th>
-  </tr>
-  <tr>
-    <td><strong>Backend</strong></td>
-    <td>
-      <img src="docs/assets/readme/java.svg" alt="" width="26" height="26"> <strong>Java</strong> &nbsp; · &nbsp;
-      <img src="docs/assets/readme/maven.svg" alt="" width="26" height="26"> <strong>Maven</strong><br>
-      <sub>JDK HttpServer · API REST · compilation et dépendances</sub>
+    <td width="50%" align="left" valign="top">
+      <h3>Backend</h3>
+      <p><img src="docs/assets/readme/badges/java.svg" alt="Java 17+" height="30">
+<img src="docs/assets/readme/badges/maven.svg" alt="Maven" height="30"></p>
+      <p>API REST · JDK HttpServer · compilation et gestion des dépendances.</p>
+    </td>
+    <td width="50%" align="left" valign="top">
+      <h3>Frontend</h3>
+      <p><img src="docs/assets/readme/badges/react.svg" alt="React" height="30">
+<img src="docs/assets/readme/badges/tailwind.svg" alt="Tailwind CSS" height="30">
+      <br>
+<img src="docs/assets/readme/badges/redux.svg" alt="Redux Toolkit" height="30">
+<img src="docs/assets/readme/badges/axios.svg" alt="Axios" height="30"></p>
+      <p>Interfaces par rôle · état global · requêtes HTTP · React Router · Recharts.</p>
     </td>
   </tr>
   <tr>
-    <td><strong>Frontend</strong></td>
-    <td>
-      <img src="docs/assets/readme/react.svg" alt="" width="26" height="26"> <strong>React</strong> &nbsp; · &nbsp;
-      <img src="docs/assets/readme/tailwind.svg" alt="" width="26" height="26"> <strong>Tailwind CSS</strong><br>
-      <img src="docs/assets/readme/redux.svg" alt="" width="26" height="26"> <strong>Redux Toolkit</strong> &nbsp; · &nbsp;
-      <img src="docs/assets/readme/axios.svg" alt="" width="26" height="26"> <strong>Axios</strong><br>
-      <sub>Interfaces par rôle · état global · requêtes HTTP · React Router · Recharts</sub>
+    <td width="50%" align="left" valign="top">
+      <h3>Base de données</h3>
+      <p><img src="docs/assets/readme/badges/mysql.svg" alt="MySQL" height="30">
+<img src="docs/assets/readme/badges/mariadb.svg" alt="MariaDB" height="30"></p>
+      <p>JDBC · HikariCP · intégrité relationnelle · transactions SQL.</p>
     </td>
-  </tr>
-  <tr>
-    <td><strong>Base de données</strong></td>
-    <td>
-      <img src="docs/assets/readme/mysql.svg" alt="" width="26" height="26"> <strong>MySQL</strong> &nbsp; / &nbsp;
-      <img src="docs/assets/readme/mariadb.svg" alt="" width="26" height="26"> <strong>MariaDB</strong><br>
-      <sub>JDBC · HikariCP · intégrité relationnelle · transactions SQL</sub>
-    </td>
-  </tr>
-  <tr>
-    <td><strong>Outils frontend</strong></td>
-    <td>
-      <img src="docs/assets/readme/nodejs.svg" alt="" width="26" height="26"> <strong>Node.js / npm</strong> &nbsp; · &nbsp;
-      <img src="docs/assets/readme/vite.svg" alt="" width="26" height="26"> <strong>Vite</strong><br>
-      <sub>Installation des dépendances · serveur de développement · build</sub>
+    <td width="50%" align="left" valign="top">
+      <h3>Outils frontend</h3>
+      <p><img src="docs/assets/readme/badges/nodejs.svg" alt="Node.js" height="30">
+<img src="docs/assets/readme/badges/vite.svg" alt="Vite" height="30"></p>
+      <p>Installation des dépendances · serveur de développement · compilation des ressources.</p>
     </td>
   </tr>
 </table>
