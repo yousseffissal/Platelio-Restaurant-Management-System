@@ -56,6 +56,7 @@ Le projet repose sur un serveur HTTP développé en **Java, sans framework web**
        alt="Équipe Platelio"
        width="100%">
 </p>
+
 ## 3. Fonctionnalités principales
 
 | Espace          | Principales fonctionnalités                                                                                                                       |
