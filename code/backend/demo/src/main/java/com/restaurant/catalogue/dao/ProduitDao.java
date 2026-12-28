@@ -64,12 +64,14 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
     }
 
     @Override public PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                                    Long categorieId, Boolean disponible, Boolean special, Boolean promotion,
-                                                    int page, int taille) {
+            Long categorieId, Boolean disponible, Boolean special, Boolean promotion,
+            int page, int taille) {
         String type = categorie == null ? null : categorie.name();
         String like = q == null ? null : "%" + q.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         long offset = ((long) page - 1) * taille;
-        Object[] filtres = {type, type, categorieId, categorieId, disponible, disponible, like, like, like, special, special, promotion, promotion};
+        Object[] filtres = {
+            type, type, categorieId, categorieId, disponible, disponible, like, like, like, special, special, promotion, promotion
+        };
 
         return db.inTransaction(() -> {
             long total = compter(filtres);
@@ -135,7 +137,8 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
                     disponible_manuellement, temps_preparation_estime_min, image_url, est_special)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.estSpecial());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(),
+                p.estSpecial());
     }
 
     @Override public void modifier(Produit p) {
@@ -144,12 +147,14 @@ public class ProduitDao extends GenericDao<Produit, Long> implements ProduitRepo
                     categorie_id = ?, disponible_manuellement = ?, temps_preparation_estime_min = ?, image_url = ?, est_special = ?
                 WHERE id = ?
                 """, p.nom(), p.description(), p.prixUnitaire(), p.categorie().name(),
-                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(), p.estSpecial(), p.id());
+                p.categorieId(), p.disponibleManuellement(), p.tempsPreparationEstimeMin(), p.imageUrl(),
+                p.estSpecial(), p.id());
     }
 
     @Override public void changerDisponibilite(long id, boolean disponible) {
         update("UPDATE produit SET disponible_manuellement = ? WHERE id = ?", disponible, id);
     }
+
     @Override public void changerImage(long id, String imageUrl) {
         update("UPDATE produit SET image_url = ? WHERE id = ?", imageUrl, id);
     }

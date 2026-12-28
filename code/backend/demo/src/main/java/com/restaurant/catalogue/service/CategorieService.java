@@ -11,6 +11,7 @@ import com.restaurant.core.exception.ValidationException;
 import com.restaurant.personnel.service.JournalService;
 import java.util.List;
 
+/** Gère les catégories configurables du catalogue. */
 public class CategorieService {
     private final CategorieRepository categories;
     private final Database db;
@@ -22,9 +23,13 @@ public class CategorieService {
         this.journal = journal;
     }
 
-    public List<CategorieCatalogue> listerPublic() { return categories.lister(true); }
+    public List<CategorieCatalogue> listerPublic() {
+        return categories.lister(true);
+    }
 
-    public List<CategorieCatalogue> listerAdministration() { return categories.lister(false); }
+    public List<CategorieCatalogue> listerAdministration() {
+        return categories.lister(false);
+    }
 
     public CategorieCatalogue get(long id) {
         verifierId(id);
@@ -96,12 +101,16 @@ public class CategorieService {
 
     private void verifierNom(String nom, long id) {
         categories.findByNom(nom).filter(c -> c.id() != id)
-                .ifPresent(c -> { throw new BusinessException("Nom de catégorie déjà utilisé"); });
+                .ifPresent(c -> {
+            throw new BusinessException("Nom de catégorie déjà utilisé");
+        });
     }
 
     private static void verifierId(long id) {
         if (id <= 0) throw new ValidationException("Identifiant catégorie invalide");
     }
 
-    private static String detail(long id, String nom) { return "Catégorie " + id + " — " + nom; }
+    private static String detail(long id, String nom) {
+        return "Catégorie " + id + " — " + nom;
+    }
 }

@@ -151,7 +151,6 @@ export default function Employees() {
 
             Actualiser
           </button>
-
           <button
             type="button"
             className={primaryButton}
@@ -163,15 +162,15 @@ export default function Employees() {
           </button>
         </div>
       </PageHeading>
-
       <SuccessNotice
         message={success}
         onDismiss={() => setSuccess("")}
       />
-
-      {employees && <EmployeeCharts employees={employees}/>}
+      {employees && <EmployeeCharts employees={employees} />}
       <Panel title="Liste des employés">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-platelio-border p-5">
+        <div
+          className="flex flex-wrap items-end justify-between gap-4 border-b border-platelio-border p-5"
+        >
           <div className="w-full sm:max-w-xs">
             <Field label="Filtrer par rôle">
               <select
@@ -184,7 +183,6 @@ export default function Employees() {
                 <option value="">
                   Tous les rôles
                 </option>
-
                 {Object.values(ROLES).map(
                   (value) => (
                     <option
@@ -198,14 +196,12 @@ export default function Employees() {
               </select>
             </Field>
           </div>
-
           {employees && (
             <p className="pb-2 text-sm font-medium text-platelio-muted">
               {rows.length} employé(s)
             </p>
           )}
         </div>
-
         {loading ? (
           <Loading />
         ) : error ? (
@@ -225,7 +221,29 @@ export default function Employees() {
                   description="Modifiez le filtre ou créez un nouveau compte."
                 />
               ) : (
-                <DataExplorer key={role} rows={rows} placeholder="Nom, matricule, e-mail, téléphone…" searchValue={e=>[employeeName(e),e.matricule,e.email,e.telephone,roleLabel(e.role),e.actif?"Actif":"Inactif"]} columns={[{label:"Employé",value:employeeName},{label:"Matricule",key:"matricule"},{label:"Rôle",value:e=>roleLabel(e.role)},{label:"E-mail",key:"email"},{label:"Téléphone",key:"telephone"},{label:"État",value:e=>e.actif?"Actif":"Inactif"}]} exportName="employes">{visible => <div className="overflow-x-auto">
+                <DataExplorer
+                  key={role}
+                  rows={rows}
+                  placeholder="Nom, matricule, e-mail, téléphone…"
+                  searchValue={e=>[
+                  employeeName(e),
+                  e.matricule,
+                  e.email,
+                  e.telephone,
+                  roleLabel(e.role),
+                  e.actif?"Actif":"Inactif"
+                ]}
+                  columns={[
+                  {label:"Employé",value:employeeName},
+                  {label:"Matricule",key:"matricule"},
+                  {label:"Rôle",value:e=>roleLabel(e.role)},
+                  {label:"E-mail",key:"email"},
+                  {label:"Téléphone",key:"telephone"},
+                  {label:"État",value:e=>e.actif?"Actif":"Inactif"}
+                ]}
+                  exportName="employes"
+                >
+                  {visible => <div className="overflow-x-auto">
                   <table className="w-full min-w-[850px] border-collapse text-left">
                     <thead className="bg-platelio-subtle">
                       <tr>
@@ -235,35 +253,30 @@ export default function Employees() {
                         >
                           Employé
                         </th>
-
                         <th
                           scope="col"
                           className={tableHead}
                         >
                           Matricule
                         </th>
-
                         <th
                           scope="col"
                           className={tableHead}
                         >
                           Rôle
                         </th>
-
                         <th
                           scope="col"
                           className={tableHead}
                         >
                           Téléphone
                         </th>
-
                         <th
                           scope="col"
                           className={tableHead}
                         >
                           Statut
                         </th>
-
                         <th
                           scope="col"
                           className={`${tableHead} text-right`}
@@ -272,7 +285,6 @@ export default function Employees() {
                         </th>
                       </tr>
                     </thead>
-
                     <tbody className="divide-y divide-platelio-border">
                       {visible.map(
                         (employee) => {
@@ -287,23 +299,26 @@ export default function Employees() {
                             >
                               <td className={tableCell}>
                                 <div className="flex items-center gap-3">
-                                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/80 text-xs font-bold">
+                                  <span
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/80 text-xs font-bold"
+                                  >
                                     {initials(employee)}
                                   </span>
-
                                   <div>
-                                    <button type="button" className="text-left font-semibold hover:underline" onClick={()=>setEdit(employee)}>
+                                    <button
+                                      type="button"
+                                      className="text-left font-semibold hover:underline"
+                                      onClick={()=>setEdit(employee)}
+                                    >
                                       {employeeName(
                                         employee,
                                       )}
-
                                       {ownAccount && (
                                         <span className="ml-1 text-xs font-normal text-platelio-muted">
                                           (vous)
                                         </span>
                                       )}
                                     </button>
-
                                     <p className="mt-0.5 text-xs text-platelio-muted">
                                       {employee.email ||
                                         "—"}
@@ -311,32 +326,27 @@ export default function Employees() {
                                   </div>
                                 </div>
                               </td>
-
                               <td
                                 className={`${tableCell} text-platelio-muted`}
                               >
                                 {employee.matricule}
                               </td>
-
                               <td className={tableCell}>
                                 {roleLabel(
                                   employee.role,
                                 )}
                               </td>
-
                               <td
                                 className={`${tableCell} whitespace-nowrap`}
                               >
                                 {employee.telephone ||
                                   "—"}
                               </td>
-
                               <td className={tableCell}>
                                 <StatusBadge
                                   active={employee.actif}
                                 />
                               </td>
-
                               <td
                                 className={`${tableCell} text-right`}
                               >
@@ -356,10 +366,12 @@ export default function Employees() {
                                       ? "text-platelio-primary"
                                       : "text-emerald-700"
                                   }`}
-                                  onClick={e=>{e.stopPropagation();openActivation(employee);}}
+                                  onClick={e=>{
+                                    e.stopPropagation();
+                                    openActivation(employee);
+                                  }}
                                 >
                                   <Power size={15} />
-
                                   {employee.actif
                                     ? "Désactiver"
                                     : "Activer"}
@@ -371,22 +383,28 @@ export default function Employees() {
                       )}
                     </tbody>
                   </table>
-                </div>}</DataExplorer>
+                </div>}
+                </DataExplorer>
               )}
-
             </>
           )
         )}
       </Panel>
-
-      {edit&&<EmployeeForm employee={edit} onClose={()=>setEdit(null)} onSaved={()=>{if(edit.id===user?.id)refreshProfile();setEdit(null);refreshAll();}}/>}
+      {edit&&<EmployeeForm
+        employee={edit}
+        onClose={()=>setEdit(null)}
+        onSaved={()=>{
+        if(edit.id===user?.id)refreshProfile();
+        setEdit(null);
+        refreshAll();
+      }}
+      />}
       {createOpen && (
         <EmployeeForm
           onClose={() => setCreateOpen(false)}
           onSaved={created}
         />
       )}
-
       {selected && (
         <ConfirmDialog
           title={

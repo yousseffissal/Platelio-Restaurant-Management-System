@@ -12,6 +12,7 @@ import com.restaurant.core.exception.ValidationException;
 import java.util.List;
 import java.util.Map;
 
+/** Gère les favoris et les évaluations des produits. */
 public class PreferenceProduitService {
     private final PreferenceProduitDao preferences;
     private final ProduitDao produits;
@@ -19,7 +20,7 @@ public class PreferenceProduitService {
     private final Database db;
 
     public PreferenceProduitService(PreferenceProduitDao preferences, ProduitDao produits,
-                                     CatalogueService catalogue, Database db) {
+            CatalogueService catalogue, Database db) {
         this.preferences = preferences;
         this.produits = produits;
         this.catalogue = catalogue;

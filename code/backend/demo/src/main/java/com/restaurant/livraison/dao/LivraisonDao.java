@@ -85,7 +85,10 @@ public class LivraisonDao extends GenericDao<Livraison, Long> {
         long total = db.withConnection(conn -> {
             try (var ps = conn.prepareStatement("SELECT COUNT(*) " + filtre)) {
                 for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
-                try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
             }
         });
         args.add(taille);

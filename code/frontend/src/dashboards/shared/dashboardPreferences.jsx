@@ -7,7 +7,18 @@ import { adminItems } from "../admin/adminNavigation";
 
 const Context = createContext(null);
 const defaults = [A.PRODUCTS, A.TABLES, A.RESERVATIONS];
-const chartPages = new Set([A.HOME, A.EMPLOYEES, A.STOCK, A.INCIDENTS, A.SUPPLIERS, A.REPORTS, A.CAISSE, A.STOCK_LOSSES, A.RENTABILITY, S.CAISSIER.CAISSE]);
+const chartPages = new Set([
+  A.HOME,
+  A.EMPLOYEES,
+  A.STOCK,
+  A.INCIDENTS,
+  A.SUPPLIERS,
+  A.REPORTS,
+  A.CAISSE,
+  A.STOCK_LOSSES,
+  A.RENTABILITY,
+  S.CAISSIER.CAISSE
+]);
 const available = new Set(adminItems.filter(i => i.to !== A.HOME).map(i => i.to));
 
 function read(key, fallback) {
@@ -56,7 +67,17 @@ export function DashboardPreferences({ role, userId, children }) {
     setHidden(next);
     write(key + ':charts', next);
   }
-  const value = { favorites, path, notice, canFavorite, canToggleCharts, showCharts, toggleCharts, toggleFavorite, removeFavorite };
+  const value = {
+    favorites,
+    path,
+    notice,
+    canFavorite,
+    canToggleCharts,
+    showCharts,
+    toggleCharts,
+    toggleFavorite,
+    removeFavorite
+  };
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

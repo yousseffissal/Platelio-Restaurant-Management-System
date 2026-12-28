@@ -13,11 +13,14 @@ public class NotificationDao extends GenericDao<Notification, Long> implements N
                 rs.getObject("livraison_id", Long.class), rs.getObject("date_envoi", LocalDateTime.class),
                 CanalNotification.valueOf(rs.getString("canal")), rs.getString("message")));
     }
+
     public long creer(Notification n) {
         return insert("INSERT INTO notification (client_id, livraison_id, date_envoi, canal, message) VALUES (?,?,?,?,?)",
                 n.clientId(), n.livraisonId(), n.dateEnvoi(), n.canal().name(), n.message());
     }
+
     public List<Notification> parClient(long clientId) {
-        return query("SELECT * FROM notification WHERE client_id = ? ORDER BY date_envoi DESC LIMIT 200", clientId);
+        return query("SELECT * FROM notification WHERE client_id = ? ORDER BY date_envoi DESC LIMIT 200",
+                clientId);
     }
 }

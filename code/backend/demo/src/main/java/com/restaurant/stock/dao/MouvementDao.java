@@ -10,12 +10,17 @@ import java.util.List;
 
 public class MouvementDao extends GenericDao<MouvementStock, Long> implements MouvementRepository {
     public MouvementDao(Database db) {
-        super(db, "mouvement_stock", rs -> new MouvementStock(rs.getLong("id"), rs.getLong("ingredient_id"), rs.getObject("lot_id", Long.class),
+        super(db, "mouvement_stock", rs -> new MouvementStock(rs.getLong("id"), rs.getLong("ingredient_id"),
+                rs.getObject("lot_id", Long.class),
                 TypeMouvementStock.valueOf(rs.getString("type")), rs.getBigDecimal("quantite"), rs.getString("motif"),
                 rs.getObject("date_mouvement", LocalDateTime.class), rs.getObject("employe_id", Long.class),
                 rs.getObject("commande_id", Long.class), rs.getObject("commande_fournisseur_id", Long.class)));
     }
-    public long creer(MouvementStock m) { return creer(m, null, null); }
+
+    public long creer(MouvementStock m) {
+        return creer(m, null, null);
+    }
+
     public long creer(MouvementStock m, Long ligneId, String categoriePerte) {
         return insert("""
                 INSERT INTO mouvement_stock (ingredient_id, lot_id, type, quantite, motif, date_mouvement,
@@ -26,6 +31,7 @@ public class MouvementDao extends GenericDao<MouvementStock, Long> implements Mo
                 """, m.ingredientId(), m.lotId(), m.type().name(), m.quantite(), m.motif(), m.dateMouvement(),
                 m.employeId(), m.commandeId(), m.commandeFournisseurId(), m.lotId(), ligneId, categoriePerte);
     }
+
     public List<MouvementStock> chercher(Long ingredientId, TypeMouvementStock type, LocalDate debut, LocalDate fin) {
         String t = type == null ? null : type.name();
         return query("SELECT * FROM mouvement_stock WHERE (? IS NULL OR ingredient_id = ?) AND (? IS NULL OR type = ?) "

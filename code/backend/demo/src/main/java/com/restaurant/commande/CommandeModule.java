@@ -12,6 +12,7 @@ import com.restaurant.core.AppContext;
 import com.restaurant.core.Database;
 import com.restaurant.core.Module;
 
+/** Assemble les services et les routes du cycle des commandes. */
 public class CommandeModule implements Module {
     @Override
     public void createServices(AppContext ctx) {
@@ -31,8 +32,10 @@ public class CommandeModule implements Module {
     @Override
     public void registerRoutes(AppContext ctx) {
         var service = ctx.get(CommandeService.class);
-        ctx.eventBus().subscribe(com.restaurant.events.PreparationDemarreeEvent.class, e -> service.statutDepuisCuisine(e.commandeId(), com.restaurant.commande.model.StatutCommande.EN_PREPARATION, e.employeId()));
-        ctx.eventBus().subscribe(com.restaurant.events.CommandePreteEvent.class, e -> service.statutDepuisCuisine(e.commandeId(), com.restaurant.commande.model.StatutCommande.PRETE, e.employeId()));
+        ctx.eventBus().subscribe(com.restaurant.events.PreparationDemarreeEvent.class, e -> service.statutDepuisCuisine(e.commandeId(),
+                com.restaurant.commande.model.StatutCommande.EN_PREPARATION, e.employeId()));
+        ctx.eventBus().subscribe(com.restaurant.events.CommandePreteEvent.class, e -> service.statutDepuisCuisine(e.commandeId(),
+                com.restaurant.commande.model.StatutCommande.PRETE, e.employeId()));
         new CommandeHandler(ctx.router(), ctx.get(CommandeService.class));
         new CommandePortailHandler(ctx.router(), ctx.get(CommandeService.class), ctx.get(CommandePortailService.class));
     }

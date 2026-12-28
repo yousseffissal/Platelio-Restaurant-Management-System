@@ -35,7 +35,6 @@ export function BrandLoader() {
       className="flex min-h-screen flex-col items-center justify-center gap-5 bg-platelio-background p-6"
     >
       <BrandLogo variant="icon" className="h-20 w-20" />
-
       <LoaderCircle
         size={26}
         aria-hidden="true"

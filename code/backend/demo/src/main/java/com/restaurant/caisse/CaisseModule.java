@@ -14,6 +14,7 @@ import com.restaurant.personnel.service.JournalService;
 import java.time.Clock;
 import java.time.ZoneId;
 
+/** Assemble les services et les routes d’encaissement. */
 public final class CaisseModule implements Module {
     @Override public void createServices(AppContext ctx) {
         var db = ctx.database();
@@ -30,6 +31,7 @@ public final class CaisseModule implements Module {
                 Clock.system(zone)
         ));
     }
+
     @Override public void registerRoutes(AppContext ctx) {
         new CaisseHandler(ctx.router(), ctx.get(CaisseService.class));
     }

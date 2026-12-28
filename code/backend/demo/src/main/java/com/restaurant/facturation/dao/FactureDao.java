@@ -90,8 +90,14 @@ public class FactureDao extends GenericDao<Facture, Long> {
         );
     }
 
-    public void fraisReservation(long id,BigDecimal frais){update("UPDATE facture SET frais_reservation=? WHERE id=?",frais,id);}
-    public Optional<Facture> findByNumero(String numero){return queryOne("SELECT * FROM facture WHERE numero_facture=?",numero);}
+    public void fraisReservation(long id, BigDecimal frais) {
+        update("UPDATE facture SET frais_reservation=? WHERE id=?", frais, id);
+    }
+
+    public Optional<Facture> findByNumero(String numero) {
+        return queryOne("SELECT * FROM facture WHERE numero_facture=?", numero);
+    }
+
     public void appliquerPromotion(long factureId, Long promotionId, BigDecimal montantRemises, BigDecimal netAPayer) {
         update(
                 "UPDATE facture SET promotion_id = ?, montant_remises = ?, montant_net_a_payer = ? WHERE id = ?",

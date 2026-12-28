@@ -162,145 +162,128 @@ export default function SupplierCharts({
         <h2 className="text-lg font-bold text-platelio-dark">
           Analyse des approvisionnements
         </h2>
-
         <p className="mt-1 text-sm text-platelio-muted">
           Commandes correspondant aux filtres sélectionnés.
         </p>
       </div>
-
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm">
           <p className="text-sm text-platelio-muted">
             Montant des bons transmis
           </p>
-
           <p className="mt-2 text-2xl font-extrabold text-platelio-primary">
             {formatChartMoney(totalAmount)}
           </p>
-
           <p className="mt-1 text-xs text-platelio-muted">
             Hors brouillons, annulations et refus
           </p>
         </div>
-
         <div className="rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm">
           <p className="text-sm text-platelio-muted">
             Commandes reçues
           </p>
-
           <p className="mt-2 text-2xl font-extrabold text-emerald-600">
             {received}
           </p>
-
           <p className="mt-1 text-xs text-platelio-muted">
             Réception complète
           </p>
         </div>
-
         <div className="rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm">
           <p className="text-sm text-platelio-muted">
             Réceptions partielles
           </p>
-
           <p className="mt-2 text-2xl font-extrabold text-amber-600">
             {partial}
           </p>
-
           <p className="mt-1 text-xs text-platelio-muted">
             Livraison à compléter
           </p>
         </div>
-
         <div className="rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm">
           <p className="text-sm text-platelio-muted">
             Taux d’acceptation
           </p>
-
           <p className="mt-2 text-2xl font-extrabold text-platelio-primary">
             {answered > 0
               ? `${acceptanceRate.toFixed(1)} %`
               : "—"}
           </p>
-
           <p className="mt-1 text-xs text-platelio-muted">
             Parmi les réponses reçues
           </p>
         </div>
       </div>
-
-      {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
+      {showCharts && <>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <ChartPanel
+            title="État des commandes"
+            description="Répartition des bons selon leur statut"
+          >
+            <AdminDonutChart data={statusData} />
+          </ChartPanel>
+          <ChartPanel
+            title="Réponses des fournisseurs"
+            description="Décisions enregistrées après transmission des bons"
+          >
+            <AdminDonutChart data={decisionsData} />
+          </ChartPanel>
+        </div>
         <ChartPanel
-          title="État des commandes"
-          description="Répartition des bons selon leur statut"
+          title="Montants par fournisseur"
+          description="Valeur des bons transmis hors annulations et refus (hors paiements)."
         >
-          <AdminDonutChart data={statusData} />
-        </ChartPanel>
-
-        <ChartPanel
-          title="Réponses des fournisseurs"
-          description="Décisions enregistrées après transmission des bons"
-        >
-          <AdminDonutChart data={decisionsData} />
-        </ChartPanel>
-      </div>
-
-      <ChartPanel
-        title="Montants par fournisseur"
-        description="Valeur des bons transmis hors annulations et refus (hors paiements)."
-      >
-        <AdminBarChart
-          data={supplierAmounts}
-          xKey="name"
-          height={320}
-          formatter={formatChartMoney}
-          series={[
+          <AdminBarChart
+            data={supplierAmounts}
+            xKey="name"
+            height={320}
+            formatter={formatChartMoney}
+            series={[
             {
               key: "montant",
               label: "Montant des bons",
               color: "#FF6B26",
             },
           ]}
-        />
-      </ChartPanel>
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        <ChartPanel
-          title="Commandes par fournisseur"
-          description="Nombre de bons transmis par fournisseur"
-        >
-          <AdminBarChart
-            data={supplierAmounts}
-            xKey="name"
-            series={[
+          />
+        </ChartPanel>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <ChartPanel
+            title="Commandes par fournisseur"
+            description="Nombre de bons transmis par fournisseur"
+          >
+            <AdminBarChart
+              data={supplierAmounts}
+              xKey="name"
+              series={[
               {
                 key: "commandes",
                 label: "Commandes",
                 color: "#FF6B26",
               },
             ]}
-          />
-        </ChartPanel>
-
-        <ChartPanel
-          title="Délais de livraison prévus"
-          description="Délais prévus par fournisseur"
-        >
-          <AdminBarChart
-            data={deliveryData}
-            xKey="name"
-            formatter={(value) =>
+            />
+          </ChartPanel>
+          <ChartPanel
+            title="Délais de livraison prévus"
+            description="Délais prévus par fournisseur"
+          >
+            <AdminBarChart
+              data={deliveryData}
+              xKey="name"
+              formatter={(value) =>
               `${value} jour(s)`
             }
-            series={[
+              series={[
               {
                 key: "delai",
                 label: "Délai prévu",
                 color: "#F4B942",
               },
             ]}
-          />
-        </ChartPanel>
-      </div>
+            />
+          </ChartPanel>
+        </div>
       </>}
     </section>
   );

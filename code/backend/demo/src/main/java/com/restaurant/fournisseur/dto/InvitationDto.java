@@ -8,6 +8,7 @@ public record InvitationDto(String destinataire, LocalDateTime creeLe, LocalDate
         InvitationFournisseur.EtatEnvoi etatEnvoi, InvitationFournisseur.Decision decision,
         LocalDateTime reponduLe) {
     public static InvitationDto from(InvitationFournisseur i) {
-        return new InvitationDto(i.destinataire(), i.creeLe(), i.expireLe(), i.etatEnvoi(), i.decision(), i.reponduLe());
+        return new InvitationDto(i.destinataire(), i.creeLe(), i.expireLe(), i.etatEnvoi(), i.decision(),
+                i.reponduLe());
     }
 }

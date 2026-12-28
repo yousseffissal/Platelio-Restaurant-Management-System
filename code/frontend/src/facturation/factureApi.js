@@ -59,7 +59,15 @@ export const STATUT_PAIEMENT_BADGES = {
 
 export const factureApi = {
   byReference: async (ref) => (await http.get("/api/factures/reference",{params:{ref:ref.replace(/^FAC:/,"")}})).data,
-  downloadAddition: async (id,numero) => {const res=await http.get(`/api/factures/commande/${id}/addition`,{responseType:"blob"});const url=URL.createObjectURL(res.data);const a=document.createElement("a");a.href=url;a.download=`addition-${numero}.pdf`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},
+  downloadAddition: async (id,numero) => {
+    const res=await http.get(`/api/factures/commande/${id}/addition`,{responseType:"blob"});
+    const url=URL.createObjectURL(res.data);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=`addition-${numero}.pdf`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },
   list: async (params, signal) =>
     (await http.get(E.FACTURES.GET_ALL, { params, signal })).data,
 

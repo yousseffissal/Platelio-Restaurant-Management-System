@@ -18,7 +18,9 @@ export function CountCard({ label, value, icon: Icon, tone }) {
 export function StatusPill({ status, map }) {
   const item = map[status] ?? { label: status, tone: "border-stone-200 bg-stone-100 text-stone-600" };
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${item.tone}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${item.tone}`}
+    >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {item.label}
     </span>

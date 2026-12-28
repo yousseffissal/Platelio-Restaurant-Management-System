@@ -28,4 +28,9 @@ export function isLate(ligne, now) {
   return now - new Date(ligne.commandeAt).getTime() > ligne.tempsEstimeMin * 60000;
 }
 export const formatDateTime = (iso) =>
-  iso ? new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+  iso ? new Date(iso).toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  }) : "—";

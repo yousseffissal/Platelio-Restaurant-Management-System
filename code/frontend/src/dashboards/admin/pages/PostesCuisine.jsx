@@ -46,10 +46,23 @@ function PosteForm({ poste, onClose, onSaved }) {
     <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
       <ErrorNotice message={error} />
       <Field label="Nom du poste">
-        <input className={inputStyle} required maxLength={60} value={nom} onChange={e => setNom(e.target.value)} placeholder="Ex. Cuisine chaude" disabled={busy} />
+        <input
+          className={inputStyle}
+          required
+          maxLength={60}
+          value={nom}
+          onChange={e => setNom(e.target.value)}
+          placeholder="Ex. Cuisine chaude"
+          disabled={busy}
+        />
       </Field>
       <Field label="Catégorie associée">
-        <select className={inputStyle} value={categorie} onChange={e => setCategorie(e.target.value)} disabled={busy || occupied}>
+        <select
+          className={inputStyle}
+          value={categorie}
+          onChange={e => setCategorie(e.target.value)}
+          disabled={busy || occupied}
+        >
           {TYPES.map(t => <option key={t} value={t}>{typeLabel(t)}</option>)}
         </select>
       </Field>
@@ -108,7 +121,10 @@ export default function PostesCuisine() {
   ];
 
   return <div className="space-y-5">
-    <PageHeading title="Postes de cuisine" description="Affectation des préparations par catégorie et suivi des lignes en attente ou en cours.">
+    <PageHeading
+      title="Postes de cuisine"
+      description="Affectation des préparations par catégorie et suivi des lignes en attente ou en cours."
+    >
       <Link to={ADMIN_ROUTES.INCIDENTS} className={secondaryButton}>Incidents</Link>
       <button type="button" className={primaryButton} onClick={() => setForm({ poste: null })}><Plus size={19} /> Nouveau poste</button>
     </PageHeading>
@@ -116,48 +132,141 @@ export default function PostesCuisine() {
     <ErrorNotice message={error} retry={refresh} />
     {data && <>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <CountCard label="Postes de cuisine" value={postes.length} icon={ChefHat} tone="bg-platelio-cream text-platelio-primary" />
-        <CountCard label="Postes en activité" value={active} icon={Activity} tone="bg-amber-50 text-amber-700" />
-        <CountCard label="Postes disponibles" value={postes.length - active} icon={CheckCircle2} tone="bg-emerald-50 text-emerald-700" />
-        <CountCard label="Lignes à préparer" value={total} icon={ChefHat} tone="bg-sky-50 text-sky-700" />
+        <CountCard
+          label="Postes de cuisine"
+          value={postes.length}
+          icon={ChefHat}
+          tone="bg-platelio-cream text-platelio-primary"
+        />
+        <CountCard
+          label="Postes en activité"
+          value={active}
+          icon={Activity}
+          tone="bg-amber-50 text-amber-700"
+        />
+        <CountCard
+          label="Postes disponibles"
+          value={postes.length - active}
+          icon={CheckCircle2}
+          tone="bg-emerald-50 text-emerald-700"
+        />
+        <CountCard
+          label="Lignes à préparer"
+          value={total}
+          icon={ChefHat}
+          tone="bg-sky-50 text-sky-700"
+        />
       </div>
-      {missing.length > 0 && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      {missing.length > 0 && <p
+        role="status"
+        className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+      >
         Catégories sans poste : {missing.map(typeLabel).join(", ")}. Leurs nouvelles préparations seront affichées sous « Sans poste ».
       </p>}
     </>}
-    <Panel title="Répartition des postes" action={<button type="button" className={secondaryButton} onClick={refresh}><RefreshCw size={17} className={refreshing ? "animate-spin" : ""} /> Actualiser</button>}>
+    <Panel
+      title="Répartition des postes"
+      action={<button type="button" className={secondaryButton} onClick={refresh}><RefreshCw size={17} className={refreshing ? "animate-spin" : ""} /> Actualiser</button>}
+    >
       <div className="grid gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5">
         <Field label="Catégorie de produit">
           <select className={inputStyle} value={type} onChange={e => setType(e.target.value)}>
-            <option value="">Toutes les catégories</option>{TYPES.map(t => <option key={t} value={t}>{typeLabel(t)}</option>)}
+            <option value="">Toutes les catégories</option>
+            {TYPES.map(t => <option key={t} value={t}>
+              {typeLabel(t)}
+            </option>)}
           </select>
         </Field>
         <Field label="Activité">
           <select className={inputStyle} value={state} onChange={e => setState(e.target.value)}>
-            <option value="">Tous les postes</option><option value="busy">En activité</option><option value="free">Disponibles</option>
+            <option value="">Tous les postes</option>
+            <option value="busy">En activité</option>
+            <option value="free">Disponibles</option>
           </select>
         </Field>
       </div>
       {loading ? <Loading /> : data ? (
-        postes.length === 0 ? <Empty icon={ChefHat} title="Aucun poste configuré" description="Créez un poste pour affecter les nouvelles préparations." /> :
-          <DataExplorer rows={rows} key={type + state} placeholder="Nom du poste, catégorie…" columns={cols} exportName="postes-cuisine" searchValue={p => [p.nom, typeLabel(p.categorieAssociee), p.categorieAssociee]}>
-            {visible => <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left">
-              <thead className="bg-platelio-subtle"><tr>{cols.map(c => <th key={c.label} scope="col" className={tableHead}>{c.label}</th>)}<th scope="col" className={tableHead}>Actions</th></tr></thead>
-              <tbody className="divide-y divide-platelio-border">{visible.map(p => <tr key={p.id} className="hover:bg-platelio-subtle/60">
-                <td className={tableCell}><span className="flex items-center gap-2 font-bold"><ChefHat size={19} className="text-platelio-primary" />{p.nom}</span></td>
+        postes.length === 0 ? <Empty
+          icon={ChefHat}
+          title="Aucun poste configuré"
+          description="Créez un poste pour affecter les nouvelles préparations."
+        /> :
+          <DataExplorer
+            rows={rows}
+            key={type + state}
+            placeholder="Nom du poste, catégorie…"
+            columns={cols}
+            exportName="postes-cuisine"
+            searchValue={p => [
+            p.nom,
+            typeLabel(p.categorieAssociee),
+            p.categorieAssociee
+          ]}
+          >
+            {visible => <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left">
+                <thead className="bg-platelio-subtle">
+                  <tr>
+                    {cols.map(c => <th key={c.label} scope="col" className={tableHead}>
+                {c.label}
+              </th>)}
+                    <th scope="col" className={tableHead}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-platelio-border">
+                  {visible.map(p => <tr key={p.id} className="hover:bg-platelio-subtle/60">
+                <td className={tableCell}>
+                  <span className="flex items-center gap-2 font-bold">
+                    <ChefHat size={19} className="text-platelio-primary" />
+                    {p.nom}
+                  </span>
+                </td>
                 <td className={tableCell}>{typeLabel(p.categorieAssociee)}</td>
                 <td className={tableCell}><strong className="tabular-nums">{charge(p)}</strong></td>
-                <td className={tableCell}><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${charge(p) > 0 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`}>{charge(p) > 0 ? "En activité" : "Disponible"}</span></td>
-                <td className={tableCell}><div className="flex flex-wrap gap-2">
-                  <button className={secondaryButton + " !px-3"} type="button" aria-label={`Modifier ${p.nom}`} onClick={() => setForm({ poste: p })}><Pencil size={16} /> Modifier</button>
-                  <button className={secondaryButton + " !px-3 text-red-700"} type="button" aria-label={`Supprimer ${p.nom}`} title={charge(p) > 0 ? "Préparations actives" : "Supprimer"} disabled={charge(p) > 0} onClick={() => { setDeleteError(""); setSelected(p); }}><Trash2 size={16} /> Supprimer</button>
-                </div></td>
-              </tr>)}</tbody>
-            </table></div>}
+                <td className={tableCell}>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${charge(p) > 0 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}`}
+                  >
+                    {charge(p) > 0 ? "En activité" : "Disponible"}
+                  </span>
+                </td>
+                <td className={tableCell}>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      className={secondaryButton + " !px-3"}
+                      type="button"
+                      aria-label={`Modifier ${p.nom}`}
+                      onClick={() => setForm({ poste: p })}
+                    ><Pencil size={16} /> Modifier</button>
+                    <button
+                      className={secondaryButton + " !px-3 text-red-700"}
+                      type="button"
+                      aria-label={`Supprimer ${p.nom}`}
+                      title={charge(p) > 0 ? "Préparations actives" : "Supprimer"}
+                      disabled={charge(p) > 0}
+                      onClick={() => {
+                    setDeleteError("");
+                    setSelected(p);
+                  }}
+                    ><Trash2 size={16} /> Supprimer</button>
+                  </div>
+                </td>
+              </tr>)}
+                </tbody>
+              </table>
+            </div>}
           </DataExplorer>
       ) : <Empty icon={ChefHat} title="Postes indisponibles" description="Réessayez l’actualisation." />}
     </Panel>
     {form && <PosteForm poste={form.poste} onClose={() => setForm(null)} onSaved={saved} />}
-    {selected && <ConfirmDialog title="Supprimer le poste" description={`Supprimer « ${selected.nom} » ? Un poste lié à une commande ne peut pas être supprimé, même si la préparation est terminée.${postes.filter(p => p.categorieAssociee === selected.categorieAssociee).length === 1 ? " C’est le dernier poste de cette catégorie." : ""}`} label="Supprimer" error={deleteError} busy={busy} onClose={() => setSelected(null)} onConfirm={remove} />}
+    {selected && <ConfirmDialog
+      title="Supprimer le poste"
+      description={`Supprimer « ${selected.nom} » ? Un poste lié à une commande ne peut pas être supprimé, même si la préparation est terminée.${postes.filter(p => p.categorieAssociee === selected.categorieAssociee).length === 1 ? " C’est le dernier poste de cette catégorie." : ""}`}
+      label="Supprimer"
+      error={deleteError}
+      busy={busy}
+      onClose={() => setSelected(null)}
+      onConfirm={remove}
+    />}
   </div>;
 }

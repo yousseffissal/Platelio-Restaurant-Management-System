@@ -1,3 +1,4 @@
+// Présente et organise les affectations du personnel.
 import { useCallback, useState } from "react";
 import { Filter, Plus } from "lucide-react";
 import { deletePlanning, getAllEmployees, getPlanning } from "../api/adminApi";
@@ -106,7 +107,7 @@ export default function Planning() {
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
       <ErrorNotice message={employees.error} retry={employees.refresh} />
-      <WeekCalendar employees={employees.data} version={version} onEdit={item=>setForm({item})}/>
+      <WeekCalendar employees={employees.data} version={version} onEdit={item=>setForm({item})} />
       <Panel>
         <form
           onSubmit={search}
@@ -154,7 +155,9 @@ export default function Planning() {
             </div>
           )}
         </form>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-platelio-border px-5 py-4">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-platelio-border px-5 py-4"
+        >
           <p className="font-semibold">
             {formatDate(applied.debut)} – {formatDate(applied.fin)}
           </p>

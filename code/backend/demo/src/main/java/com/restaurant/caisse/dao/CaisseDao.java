@@ -13,7 +13,10 @@ import java.util.List;
 
 public final class CaisseDao {
     private final Database db;
-    public CaisseDao(Database db) { this.db = db; }
+
+    public CaisseDao(Database db) {
+        this.db = db;
+    }
 
     private <T> List<T> query(String sql, RowMapper<T> mapper, Object... args) {
         return db.withConnection(c -> {
@@ -27,9 +30,11 @@ public final class CaisseDao {
             }
         });
     }
+
     private static void bind(PreparedStatement ps, Object... args) throws SQLException {
         for (int i = 0; i < args.length; i++) ps.setObject(i + 1, args[i]);
     }
+
     private long count(String sql, Object... args) {
         return query(sql, rs -> rs.getLong(1), args).get(0);
     }
@@ -51,6 +56,7 @@ public final class CaisseDao {
                 rs.getObject("heure_remise", LocalDateTime.class), rs.getString("mode_consommation"),
                 rs.getBigDecimal("montant_du"));
     }
+
     public List<LivreurDue> livreurs() {
         // Pas de filtre sur la date ou l'activité de l'employé : toute remise impayée reste visible.
         return query("""
@@ -68,6 +74,7 @@ public final class CaisseDao {
                 """, rs -> new LivreurDue(rs.getLong("employe_id"), rs.getString("nom"),
                         rs.getLong("nombre"), rs.getBigDecimal("total")));
     }
+
     public List<CommandeDue> commandesLivreur(long id, boolean verrouiller) {
         return query("SELECT c.id, c.numero_unique, c.date_creation, c.mode_consommation, "
                 + MONTANT_DU + " AS montant_du, l.heure_remise "
@@ -77,7 +84,8 @@ public final class CaisseDao {
     }
 
     public boolean existePourCommande(long commandeId) {
-        return !query("SELECT commande_id FROM encaissement_commande WHERE commande_id = ? FOR UPDATE", rs -> rs.getLong(1), commandeId).isEmpty();
+        return !query("SELECT commande_id FROM encaissement_commande WHERE commande_id = ? FOR UPDATE", rs -> rs.getLong(1),
+                commandeId).isEmpty();
     }
 
     public long creerRecu(LocalDate jour, LocalDateTime date, long caissier, Long livreur, BigDecimal montant) {
@@ -85,19 +93,21 @@ public final class CaisseDao {
     }
 
     public long creerRecu(LocalDate jour, LocalDateTime date, long caissier, Long livreur,
-                          BigDecimal montant, String modePaiement) {
+            BigDecimal montant, String modePaiement) {
         return db.withConnection(c -> {
             try (var ps = c.prepareStatement("""
                     INSERT INTO caisse_journaliere(date_jour) VALUES (?)
                     ON DUPLICATE KEY UPDATE date_jour = date_jour
                     """)) {
-                ps.setObject(1, jour); ps.executeUpdate();
+                ps.setObject(1, jour);
+                ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("""
                     INSERT INTO encaissement(date_jour,date_encaissement,caissier_id,livreur_id,montant_recu,mode_paiement)
                     VALUES (?,?,?,?,?,?)
                     """, Statement.RETURN_GENERATED_KEYS)) {
-                bind(ps, jour, date, caissier, livreur, montant, modePaiement); ps.executeUpdate();
+                bind(ps, jour, date, caissier, livreur, montant, modePaiement);
+                ps.executeUpdate();
                 try (var rs = ps.getGeneratedKeys()) {
                     if (!rs.next()) throw new SQLException("Reçu non créé");
                     return rs.getLong(1);
@@ -105,6 +115,7 @@ public final class CaisseDao {
             }
         });
     }
+
     public void ajouterCommande(long recu, CommandeDue commande) {
         db.withConnection(c -> {
             try (var ps = c.prepareStatement("""
@@ -119,16 +130,17 @@ public final class CaisseDao {
     }
 
     public void ajouterAjustement(long commandeId, long paiementId, long auteurId,
-                                  LocalDateTime date, BigDecimal montant, String mode, String type) {
+            LocalDateTime date, BigDecimal montant, String mode, String type) {
         db.withConnection(c -> {
             try (var ps = c.prepareStatement("INSERT INTO caisse_journaliere(date_jour) VALUES (?) ON DUPLICATE KEY UPDATE date_jour = date_jour")) {
-                ps.setObject(1, date.toLocalDate()); ps.executeUpdate();
+                ps.setObject(1, date.toLocalDate());
+                ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("""
                     INSERT INTO caisse_ajustement(commande_id,paiement_id,auteur_id,date_jour,date_mouvement,montant,mode_paiement,type)
                     VALUES (?,?,?,?,?,?,?,?)
                     """)) {
-                bind(ps, commandeId,paiementId,auteurId,date.toLocalDate(),date,montant,mode,type);
+                bind(ps, commandeId, paiementId, auteurId, date.toLocalDate(), date, montant, mode, type);
                 ps.executeUpdate();
             }
             return null;
@@ -144,20 +156,24 @@ public final class CaisseDao {
             FROM caisse_journaliere j
             LEFT JOIN v_caisse_recettes v ON v.date_jour = j.date_jour
             """;
+
     private static Jour jour(ResultSet rs) throws SQLException {
         return new Jour(rs.getObject("date_jour", LocalDate.class), rs.getLong("nombre"),
                 rs.getBigDecimal("total"), rs.getBigDecimal("sur_place"),
                 rs.getBigDecimal("a_emporter"), rs.getBigDecimal("livraison"));
     }
+
     public PageResult<Jour> jours(int page, int taille) {
         long total = count("SELECT COUNT(*) FROM caisse_journaliere");
         return new PageResult<>(query(AGREGAT + " GROUP BY j.date_jour ORDER BY j.date_jour DESC LIMIT ? OFFSET ?",
                 CaisseDao::jour, taille, (page-1)*taille), page, taille, total);
     }
+
     public Jour jour(LocalDate date) {
         var result = query(AGREGAT + " WHERE j.date_jour = ? GROUP BY j.date_jour", CaisseDao::jour, date);
         return result.isEmpty() ? new Jour(date, 0, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO) : result.get(0);
     }
+
     public PageResult<CommandeEncaissee> detailJour(LocalDate date, int page, int taille) {
         String from = """
                 FROM v_caisse_recettes v
@@ -175,7 +191,8 @@ public final class CaisseDao {
                 rs -> new CommandeEncaissee(rs.getLong("id"), rs.getString("numero_unique"),
                         rs.getString("mode_consommation"), rs.getBigDecimal("montant"), rs.getLong("recu"),
                         rs.getObject("date_encaissement", LocalDateTime.class), rs.getLong("caissier_id"),
-                        rs.getString("caissier"), rs.getObject("livreur_id", Long.class), rs.getString("livreur"),rs.getString("type"),rs.getString("type")+":"+rs.getLong("mouvement_id")+":"+rs.getLong("id")),
+                        rs.getString("caissier"), rs.getObject("livreur_id", Long.class), rs.getString("livreur"),
+                rs.getString("type"), rs.getString("type")+":"+rs.getLong("mouvement_id")+":"+rs.getLong("id")),
                 date, taille, (page-1)*taille), page, taille, total);
     }
 }

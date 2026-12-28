@@ -36,7 +36,12 @@ export default function usePolling(fetcher, interval = 5000) {
     const timer = setInterval(() => {
       if (!document.hidden && !pending.current) load();
     }, interval);
-    return () => { active.current = false; ++generation.current; pending.current = false; clearInterval(timer); };
+    return () => {
+      active.current = false;
+      ++generation.current;
+      pending.current = false;
+      clearInterval(timer);
+    };
   }, [load, interval]);
 
   return { ...state, refresh: load, updatedAt };

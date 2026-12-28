@@ -29,12 +29,17 @@ public final class PlatelioPrint implements AutoCloseable {
     private PDPage page;
     private PDPageContentStream cs;
     private float y;
+
     private int pageNumber;
 
     public PlatelioPrint(PDDocument doc, PDRectangle size, String title, String reference,
-                         String qr, String instruction) throws IOException {
-        this.doc = doc; this.size = size; this.title = title; this.reference = reference;
-        this.qr = qr; this.instruction = instruction;
+            String qr, String instruction) throws IOException {
+        this.doc = doc;
+        this.size = size;
+        this.title = title;
+        this.reference = reference;
+        this.qr = qr;
+        this.instruction = instruction;
         ticket = size.getWidth() < 300;
         margin = ticket ? 13 : 42;
         width = size.getWidth() - 2 * margin;
@@ -51,75 +56,113 @@ public final class PlatelioPrint implements AutoCloseable {
     public static String money(BigDecimal value) {
         return (value == null ? BigDecimal.ZERO : value).setScale(2, RoundingMode.HALF_UP).toPlainString() + " MAD";
     }
+
     public static String date(TemporalAccessor value, boolean time) {
         return value == null ? "-" : DateTimeFormatter.ofPattern(time ? "dd/MM/yyyy  HH:mm" : "dd/MM/yyyy").format(value);
     }
-    public static String value(Object v) { return v == null ? "-" : v.toString(); }
+
+    public static String value(Object v) {
+        return v == null ? "-" : v.toString();
+    }
 
     private String clean(String raw, PDType1Font font) {
         if (raw == null) return "-";
         StringBuilder b = new StringBuilder();
         raw.codePoints().forEach(cp -> {
             String s = Character.isISOControl(cp) ? " " : new String(Character.toChars(cp));
-            try { font.encode(s); b.append(s); }
-            catch (IllegalArgumentException | IOException e) { b.append('?'); }
+            try {
+                font.encode(s);
+                b.append(s);
+            }
+            catch (IllegalArgumentException | IOException e) {
+                b.append('?');
+            }
         });
         return b.toString();
     }
+
     private float measure(String s, PDType1Font f, float pt) throws IOException {
         return f.getStringWidth(s) * pt / 1000;
     }
+
     private List<String> wrap(String raw, PDType1Font f, float pt, float max) throws IOException {
         String text = clean(raw, f);
         List<String> lines = new ArrayList<>();
         String line = "";
         for (String word : text.split(" ", -1)) {
             if (measure(word, f, pt) > max) {
-                if (!line.isEmpty()) { lines.add(line); line = ""; }
+                if (!line.isEmpty()) {
+                    lines.add(line);
+                    line = "";
+                }
                 for (int cp : word.codePoints().toArray()) {
                     String c = new String(Character.toChars(cp));
-                    if (!line.isEmpty() && measure(line + c, f, pt) > max) { lines.add(line); line = ""; }
+                    if (!line.isEmpty() && measure(line + c, f, pt) > max) {
+                        lines.add(line);
+                        line = "";
+                    }
                     line += c;
                 }
             } else {
                 String next = line.isEmpty() ? word : line + " " + word;
-                if (!line.isEmpty() && measure(next, f, pt) > max) { lines.add(line); line = word; }
+                if (!line.isEmpty() && measure(next, f, pt) > max) {
+                    lines.add(line);
+                    line = word;
+                }
                 else line = next;
             }
         }
         lines.add(line);
         return lines;
     }
+
     private void text(float x, float baseline, String s, PDType1Font f, float pt) throws IOException {
         cs.setNonStrokingColor(0f);
-        cs.beginText(); cs.setFont(f, pt); cs.newLineAtOffset(x, baseline);
-        cs.showText(clean(s, f)); cs.endText();
+        cs.beginText();
+        cs.setFont(f, pt);
+        cs.newLineAtOffset(x, baseline);
+        cs.showText(clean(s, f));
+        cs.endText();
     }
+
     private void right(float x, float baseline, String s, PDType1Font f, float pt) throws IOException {
         String safe = clean(s, f);
         text(x - measure(safe, f, pt), baseline, safe, f, pt);
     }
+
     private void center(float baseline, String s, PDType1Font f, float pt) throws IOException {
         String safe = clean(s, f);
         text((size.getWidth() - measure(safe, f, pt)) / 2, baseline, safe, f, pt);
     }
+
     private void rule(float baseline, float thickness, boolean dashed) throws IOException {
-        cs.setStrokingColor(0f); cs.setLineWidth(thickness);
-        cs.setLineDashPattern(dashed ? new float[]{2.5f, 2.5f} : new float[]{}, 0);
-        cs.moveTo(margin, baseline); cs.lineTo(size.getWidth() - margin, baseline); cs.stroke();
-        cs.setLineDashPattern(new float[]{}, 0);
+        cs.setStrokingColor(0f);
+        cs.setLineWidth(thickness);
+        cs.setLineDashPattern(dashed ? new float[] {
+            2.5f, 2.5f
+        } : new float[] {}, 0);
+        cs.moveTo(margin, baseline);
+        cs.lineTo(size.getWidth() - margin, baseline);
+        cs.stroke();
+        cs.setLineDashPattern(new float[] {}, 0);
     }
+
     private void newPage() throws IOException {
         if (cs != null) finishPage();
         // Copie de la taille : ne jamais modifier le rectangle statique A4/RECEIPT.
         page = new PDPage(new PDRectangle(size.getWidth(), size.getHeight()));
-        doc.addPage(page); cs = new PDPageContentStream(doc, page); pageNumber++;
+        doc.addPage(page);
+        cs = new PDPageContentStream(doc, page);
+        pageNumber++;
         y = size.getHeight() - margin - 4;
         if (logo != null) {
-            float w = Math.min(width * .9f, ticket ? 148 : 176);
+            float w = Math.min(width *.9f, ticket ? 148 : 176);
             float h = w * logo.getHeight() / logo.getWidth();
             float maxHeight = ticket ? 50 : 60;
-            if (h > maxHeight) { w *= maxHeight / h; h = maxHeight; }
+            if (h > maxHeight) {
+                w *= maxHeight / h;
+                h = maxHeight;
+            }
             cs.drawImage(logo, (size.getWidth() - w) / 2, y - h, w, h);
             y -= h + 9;
         } else {
@@ -128,30 +171,40 @@ public final class PlatelioPrint implements AutoCloseable {
         }
         center(y - 7, "R E S T A U R A N T", regular, 8);
         y -= 20;
-        rule(y, .8f, false); y -= 19;
+        rule(y,.8f, false);
+        y -= 19;
         for (String line : wrap(title, bold, ticket ? 13 : 20, width)) {
-            center(y, line, bold, ticket ? 13 : 20); y -= ticket ? 16 : 24;
+            center(y, line, bold, ticket ? 13 : 20);
+            y -= ticket ? 16 : 24;
         }
         for (String line : wrap(reference, mono, ticket ? 8 : 10, width)) {
-            center(y, line, mono, ticket ? 8 : 10); y -= 12;
+            center(y, line, mono, ticket ? 8 : 10);
+            y -= 12;
         }
-        if (pageNumber > 1) { center(y, "Suite - page " + pageNumber, regular, 8); y -= 12; }
+        if (pageNumber > 1) {
+            center(y, "Suite - page " + pageNumber, regular, 8);
+            y -= 12;
+        }
         y -= 4;
     }
+
     private void finishPage() throws IOException {
         // Le QR suit le contenu sur le ticket ; sur A4 il reste au pied de page.
         float foot = ticket ? y - 10 : margin + qrSize + 46;
-        rule(foot, .65f, true);
+        rule(foot,.65f, true);
         float yy = foot - 15;
         String message = ticket ? "Merci de votre visite !" : "PLATELIO - RESTAURANT";
-        center(yy, message, bold, ticket ? 10 : 11); yy -= 13;
+        center(yy, message, bold, ticket ? 10 : 11);
+        yy -= 13;
         for (String line : wrap(instruction, regular, 8, width)) {
-            center(yy, line, regular, 8); yy -= 11;
+            center(yy, line, regular, 8);
+            yy -= 11;
         }
         float qrY = yy - qrSize + 2;
         QrCode.draw(cs, qr, (size.getWidth() - qrSize) / 2, qrY, qrSize);
         center(qrY - 9, "Page " + pageNumber, regular, 7.5f);
-        cs.close(); cs = null;
+        cs.close();
+        cs = null;
         if (ticket) {
             float bottom = Math.max(0, qrY - 9 - margin);
             // Origine de page standard (0,0) et hauteur exacte du contenu.
@@ -162,6 +215,7 @@ public final class PlatelioPrint implements AutoCloseable {
             page.setMediaBox(new PDRectangle(size.getWidth(), size.getHeight() - bottom));
         }
     }
+
     private void ensure(float h) throws IOException {
         if (y - h < contentBottom) newPage();
     }
@@ -169,18 +223,24 @@ public final class PlatelioPrint implements AutoCloseable {
     public void section(String name) throws IOException {
         ensure(leading * 4 + 9);
         y -= 7;
-        rule(y, .65f, true); y -= leading;
+        rule(y,.65f, true);
+        y -= leading;
         for (String line : wrap(name, bold, body, width)) {
-            text(margin, y, line, bold, body); y -= leading;
+            text(margin, y, line, bold, body);
+            y -= leading;
         }
-        rule(y + 4, .4f, false);
+        rule(y + 4,.4f, false);
     }
-    public void row(String label, String value) throws IOException { row(label, value, false); }
+
+    public void row(String label, String value) throws IOException {
+        row(label, value, false);
+    }
+
     public void row(String label, String value, boolean emphasis) throws IOException {
         float numericFont = body;
         String cleaned = value == null ? "" : clean(value, monoBold);
         // Colonnes souples selon la longueur du montant ; jamais de chevauchement.
-        float rightWidth = Math.min(width * .51f, Math.max(width * .37f, measure(cleaned, monoBold, numericFont)));
+        float rightWidth = Math.min(width *.51f, Math.max(width *.37f, measure(cleaned, monoBold, numericFont)));
         float leftWidth = value == null ? width : width - rightWidth - 7;
         PDType1Font lf = emphasis ? bold : regular;
         PDType1Font rf = emphasis ? monoBold : mono;
@@ -197,20 +257,30 @@ public final class PlatelioPrint implements AutoCloseable {
         }
         y -= 3;
     }
+
     public void total(String label, BigDecimal value) throws IOException {
         float big = ticket ? 15 : 22;
         String amount = money(value);
         while (measure(amount, monoBold, big) > width && big > 8) big--;
         ensure(leading * 3 + big + 12);
-        y -= 4; rule(y, 1.2f, false); y -= leading + 1;
+        y -= 4;
+        rule(y, 1.2f, false);
+        y -= leading + 1;
         for (String line : wrap(label, bold, body + 1, width)) {
-            center(y, line, bold, body + 1); y -= leading;
+            center(y, line, bold, body + 1);
+            y -= leading;
         }
         y -= big - 5;
         center(y, amount, monoBold, big);
-        y -= 9; rule(y, 1.2f, false); y -= 3;
+        y -= 9;
+        rule(y, 1.2f, false);
+        y -= 3;
     }
-    public void gap() { y -= 4; }
+
+    public void gap() {
+        y -= 4;
+    }
+
     @Override public void close() throws IOException {
         if (cs != null) finishPage();
     }

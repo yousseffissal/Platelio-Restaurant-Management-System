@@ -43,7 +43,9 @@ export default function ActivityTable({ actions, names = {} }) {
                 {names[action.employeId] || `Employé #${action.employeId}`}
               </td>
               <td className={tableCell}>
-                <span className="inline-block rounded-lg bg-platelio-cream/70 px-2.5 py-1 text-xs font-semibold text-platelio-dark">
+                <span
+                  className="inline-block rounded-lg bg-platelio-cream/70 px-2.5 py-1 text-xs font-semibold text-platelio-dark"
+                >
                   {actionLabel(action.typeAction)}
                 </span>
               </td>

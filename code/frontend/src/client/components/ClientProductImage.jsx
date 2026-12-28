@@ -105,7 +105,9 @@ function ProductImageLightbox({ src, name, onClose }) {
         </button>
       </div>
       {failed ? (
-        <div className="grid min-h-40 min-w-0 place-items-center gap-2 rounded-xl bg-client-soft p-5 text-center text-sm text-client-muted">
+        <div
+          className="grid min-h-40 min-w-0 place-items-center gap-2 rounded-xl bg-client-soft p-5 text-center text-sm text-client-muted"
+        >
           <ImageOff size={30} />
           Impossible de charger la photo.
         </div>

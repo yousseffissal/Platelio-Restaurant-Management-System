@@ -63,7 +63,11 @@ export const getIncidents = async ({ resolu } = {}, signal) => {
   let page = 1;
   const taille = 100;
   while (true) {
-    const res = await data(api.get(ENDPOINTS.CUISINE.INCIDENTS.GET_ALL, { params: { page, taille, resolu }, signal }));
+    const res = await data(api.get(ENDPOINTS.CUISINE.INCIDENTS.GET_ALL, { params: {
+      page,
+      taille,
+      resolu
+    }, signal }));
     const batch = toList(res);
     rows.push(...batch.map(normalizeIncident));
     if (batch.length < taille || rows.length >= (res.total ?? Infinity)) return rows;

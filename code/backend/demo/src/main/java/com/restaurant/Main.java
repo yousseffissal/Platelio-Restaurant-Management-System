@@ -5,7 +5,7 @@ import com.restaurant.core.Module;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.util.List;
-import java.util.concurrent.Executors;   
+import java.util.concurrent.Executors;
 
 import com.restaurant.fournisseur.FournisseurModule;
 import com.restaurant.personnel.PersonnelModule;
@@ -20,10 +20,11 @@ import com.restaurant.cuisine.CuisineModule;
 import com.restaurant.caisse.CaisseModule;
 import com.restaurant.livraison.LivraisonModule;
 
+/** Point d’entrée : initialise les modules, le serveur HTTP et l’arrêt propre des ressources. */
 public class Main {
     public static void main(String[] args) throws Exception {
         AppContext ctx = new AppContext(Config.load());
-        // Ajouter ici : new PersonnelModule(), new CatalogueModule(), ...
+        // Construire tous les services avant d’enregistrer les routes.
         List<Module> modules = List.of(
                 new PersonnelModule(),
                 new ClientModule(),

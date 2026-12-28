@@ -93,7 +93,8 @@ export default function CategoryForm({ category, types, onClose, onSaved }) {
               <Loader2 size={17} className="animate-spin" />
             ) : (
               <Save size={17} />
-            )}{" "}
+            )}
+            {" "}
             {category ? "Enregistrer" : "Créer la catégorie"}
           </button>
         </div>

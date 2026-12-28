@@ -12,7 +12,8 @@ public record ReceptionRequest(List<ReceptionLigne> lignes) {
         Set<Long> vues = new HashSet<>();
         boolean quelqueChose = false;
         for (ReceptionLigne l : lignes) {
-            if (l == null || l.quantiteRecue() == null || l.quantiteRecue().signum() < 0 || l.quantiteRecue().stripTrailingZeros().scale() > 3 || !vues.add(l.ligneId()))
+            if (l == null || l.quantiteRecue() == null || l.quantiteRecue().signum() < 0 || l.quantiteRecue().stripTrailingZeros()
+                    .scale() > 3 || !vues.add(l.ligneId()))
                 throw new ValidationException("Quantités invalides ou ligne en double");
             if (l.quantiteRecue().signum() > 0) {
                 quelqueChose = true;

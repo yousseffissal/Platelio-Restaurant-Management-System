@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Set;
 
+/** Expose les routes de consultation et d’édition des factures. */
 public class FactureHandler {
     public FactureHandler(Router r, FactureService service) {
         Set<Role> caissierOuResp = Set.of(Role.RESPONSABLE, Role.CAISSIER);
@@ -25,12 +26,13 @@ public class FactureHandler {
             c.noStore().json(service.lister(statut, debut, fin, page, taille));
         });
 
-        r.get("/api/factures/reference", caissierOuResp,c->c.noStore().json(service.parReference(c.queryParam("ref"))));
-        r.get("/api/factures/commande/{id}/addition", consultationCommande,c->c.noStore().binary(service.addition(c.pathLong("id"),c.currentUser()),"application/pdf"));
+        r.get("/api/factures/reference", caissierOuResp, c -> c.noStore().json(service.parReference(c.queryParam("ref"))));
+        r.get("/api/factures/commande/{id}/addition", consultationCommande, c -> c.noStore().binary(service.addition(c.pathLong("id"),
+                c.currentUser()), "application/pdf"));
         r.get("/api/factures/{id}", caissierOuResp, c ->
                 c.noStore().json(service.getById(c.pathLong("id"))));
 
-        r.get("/api/factures/{id}/remboursements",caissierOuResp,c->c.noStore().json(service.remboursements(c.pathLong("id"))));
+        r.get("/api/factures/{id}/remboursements", caissierOuResp, c -> c.noStore().json(service.remboursements(c.pathLong("id"))));
         r.get("/api/factures/{id}/pdf", caissierOuResp, c -> {
             byte[] pdf = service.exporterPdf(c.pathLong("id"));
             c.noStore().binary(pdf, "application/pdf");
@@ -39,7 +41,8 @@ public class FactureHandler {
         r.get("/api/factures/commande/{id}", consultationCommande, c ->
                 c.noStore().json(service.getByCommandeId(c.pathLong("id"), c.currentUser())));
 
-        r.delete("/api/factures/{id}/promotion", caissierOuResp,c->c.noStore().json(service.appliquerPromotion(c.pathLong("id"),null,c.currentUser())));
+        r.delete("/api/factures/{id}/promotion", caissierOuResp, c -> c.noStore().json(service.appliquerPromotion(c.pathLong("id"),
+                null, c.currentUser())));
         r.post("/api/factures/{id}/promotion", caissierOuResp, c -> {
             PromotionRequest req = c.body(PromotionRequest.class);
             req.validate();

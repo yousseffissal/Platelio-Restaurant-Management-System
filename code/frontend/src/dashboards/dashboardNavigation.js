@@ -25,7 +25,12 @@ function employeeSpace(routes, title, groupLabel, items) {
     title,
     navigation: [
       { label: groupLabel, items },
-      { label: "Personnel", items: [{to:routes.HOME+"/compte",label:"Mon compte",icon:Laptop,end:true},{ to: routes.PLANNING, label: "Mon planning", icon: CalendarDays, end: true }] },
+      { label: "Personnel", items: [{to:routes.HOME+"/compte",label:"Mon compte",icon:Laptop,end:true},{
+        to: routes.PLANNING,
+        label: "Mon planning",
+        icon: CalendarDays,
+        end: true
+      }] },
       {
         label: "Sécurité",
         items: [{ to: routes.SESSIONS, label: "Mes sessions", icon: Laptop, end: true }],

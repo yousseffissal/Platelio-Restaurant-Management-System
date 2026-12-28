@@ -206,13 +206,19 @@ export default function NouvelleCommande() {
       try {
         if (!document.hidden) {
           const [nextTables,nextReservations] = await Promise.all([getTables(),getReservations({statut:"HONOREE"})]);
-          if (!cancelled) {setTables(nextTables);setReservations(nextReservations);}
+          if (!cancelled) {
+            setTables(nextTables);
+            setReservations(nextReservations);
+          }
         }
       } catch (_) { /* Le serveur revérifie la disponibilité au moment de créer. */ }
       finally {if (!cancelled) timer=setTimeout(tick,5000);}
     }
     timer=setTimeout(tick,5000);
-    return ()=>{cancelled=true;clearTimeout(timer);};
+    return ()=>{
+      cancelled=true;
+      clearTimeout(timer);
+    };
   }, []);
   const selectableReservations = useMemo(
     () =>
@@ -281,7 +287,11 @@ export default function NouvelleCommande() {
       const existing = prev.find((l) => l.key === key);
       if (existing) {
         return prev.map((l) =>
-          l.key === key ? { ...l, quantite: Math.min(99, l.quantite + 1), prixUnitaire: extractProductPrice(product, Math.min(99, l.quantite + 1)) } : l,
+          l.key === key ? {
+            ...l,
+            quantite: Math.min(99, l.quantite + 1),
+            prixUnitaire: extractProductPrice(product, Math.min(99, l.quantite + 1))
+          } : l,
         );
       }
       return [
@@ -314,7 +324,12 @@ export default function NouvelleCommande() {
       if (existing) {
         const mergedQty = Math.min(99, existing.quantite + line.quantite);
         return base.map((item) =>
-          item.key === newKey ? { ...line, key: newKey, quantite: mergedQty, prixUnitaire: extractProductPrice(products.find((p) => p.id === line.produitId) ?? modalState.product, mergedQty) } : item,
+          item.key === newKey ? {
+            ...line,
+            key: newKey,
+            quantite: mergedQty,
+            prixUnitaire: extractProductPrice(products.find((p) => p.id === line.produitId) ?? modalState.product, mergedQty)
+          } : item,
         );
       }
       return [...base, { ...line, key: newKey }];
@@ -327,7 +342,11 @@ export default function NouvelleCommande() {
       prev
         .map((item) =>
           item.key === key
-            ? { ...item, quantite: Math.min(99, item.quantite + delta), prixUnitaire: extractProductPrice(products.find((p) => p.id === item.produitId) ?? { prixUnitaire: item.prixUnitaire }, Math.min(99, item.quantite + delta)) }
+            ? {
+              ...item,
+              quantite: Math.min(99, item.quantite + delta),
+              prixUnitaire: extractProductPrice(products.find((p) => p.id === item.produitId) ?? { prixUnitaire: item.prixUnitaire }, Math.min(99, item.quantite + delta))
+            }
             : item,
         )
         .filter((item) => item.quantite > 0),
@@ -417,7 +436,6 @@ export default function NouvelleCommande() {
           </button>
         </div>
       </PageHeading>
-
       {createdOrder && (
         <div className="space-y-3">
           <SuccessNotice
@@ -447,9 +465,7 @@ export default function NouvelleCommande() {
           </div>
         </div>
       )}
-
       <ErrorNotice message={loadError} retry={loadData} />
-
       {loading && !products.length ? (
         <Loading />
       ) : (
@@ -473,11 +489,12 @@ export default function NouvelleCommande() {
                       maxLength={80}
                     />
                   </div>
-                  <span className="rounded-xl bg-platelio-accent-soft px-3.5 py-2.5 text-xs font-bold text-platelio-primary">
+                  <span
+                    className="rounded-xl bg-platelio-accent-soft px-3.5 py-2.5 text-xs font-bold text-platelio-primary"
+                  >
                     {filteredProducts.length} article(s)
                   </span>
                 </div>
-
                 {categoryOptions.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -509,7 +526,6 @@ export default function NouvelleCommande() {
                 )}
               </div>
             </Panel>
-
             {!filteredProducts.length ? (
               <Panel>
                 <Empty
@@ -542,12 +558,16 @@ export default function NouvelleCommande() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <div className="grid h-full w-full place-items-center text-platelio-muted-light">
+                          <div
+                            className="grid h-full w-full place-items-center text-platelio-muted-light"
+                          >
                             <UtensilsCrossed size={28} />
                           </div>
                         )}
                         {original && (
-                          <span className="absolute left-3 top-3 rounded-full bg-platelio-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
+                          <span
+                            className="absolute left-3 top-3 rounded-full bg-platelio-primary px-2.5 py-1 text-[11px] font-bold text-white shadow-sm"
+                          >
                             Promo
                           </span>
                         )}
@@ -600,29 +620,37 @@ export default function NouvelleCommande() {
               </div>
             )}
           </div>
-
           {/* Colonne droite : table, réservation, client et panier */}
           <form
             onSubmit={submitOrder}
             className={`${panelStyle} space-y-4 p-4 sm:p-5 xl:sticky xl:top-5`}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-platelio-border pb-3">
+            <div
+              className="flex items-center justify-between gap-2 border-b border-platelio-border pb-3"
+            >
               <h2 className="flex items-center gap-2 text-base font-extrabold text-platelio-dark">
                 <ShoppingBag size={18} className="text-platelio-primary" /> Ticket sur place
               </h2>
-              <span className="rounded-full bg-platelio-accent-soft px-2.5 py-1 text-xs font-bold text-platelio-primary">
+              <span
+                className="rounded-full bg-platelio-accent-soft px-2.5 py-1 text-xs font-bold text-platelio-primary"
+              >
                 {itemCount} article(s)
               </span>
             </div>
-
             <ErrorNotice message={submitError} />
-
             <Field label="Table *">
               <select
                 className={inputStyle}
                 required
                 value={tableId}
-                onChange={(e) => {const id=e.target.value;setTableId(id);setClient(null);setClientQuery("");const visite=reservations.find(r=>r.statut==="HONOREE"&&String(r.tableId)===id);handleSelectReservation(visite?String(visite.id):"");}}
+                onChange={(e) => {
+                  const id=e.target.value;
+                  setTableId(id);
+                  setClient(null);
+                  setClientQuery("");
+                  const visite=reservations.find(r=>r.statut==="HONOREE"&&String(r.tableId)===id);
+                  handleSelectReservation(visite?String(visite.id):"");
+                }}
               >
                 <option value="">Sélectionnez une table…</option>
                 {tables.map((t) => (
@@ -636,9 +664,10 @@ export default function NouvelleCommande() {
                 ))}
               </select>
             </Field>
-
             {selectedTable && (
-              <div className="flex items-center justify-between rounded-xl bg-platelio-subtle px-3 py-2 text-xs">
+              <div
+                className="flex items-center justify-between rounded-xl bg-platelio-subtle px-3 py-2 text-xs"
+              >
                 <span className="flex items-center gap-1.5 font-semibold text-platelio-dark">
                   <LayoutGrid size={14} className="text-platelio-primary" />
                   Table {selectedTable.numero}
@@ -647,8 +676,9 @@ export default function NouvelleCommande() {
                 <StatusPill status={selectedTable.statut} map={TABLE_STATUS} />
               </div>
             )}
-
-            {selectedTable && !tableAllowed && <ErrorNotice message="Table indisponible : choisissez une table libre ou une réservation installée sans commande." />}
+            {selectedTable && !tableAllowed && <ErrorNotice
+              message="Table indisponible : choisissez une table libre ou une réservation installée sans commande."
+            />}
             <Field label="Réservation liée">
               <select
                 className={inputStyle}
@@ -669,17 +699,17 @@ export default function NouvelleCommande() {
                 })}
               </select>
             </Field>
-
             {selectedReservation?.statut === "CONFIRMEE" && (
               <p className="flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-800">
                 <CalendarCheck size={15} className="shrink-0" />
                 Enregistrez d’abord l’arrivée depuis la page Réservations.
               </p>
             )}
-
             <Field label="Client (optionnel)">
               {client ? (
-                <div className="flex items-center justify-between rounded-xl border border-platelio-panel bg-platelio-background/60 px-3 py-2 text-sm">
+                <div
+                  className="flex items-center justify-between rounded-xl border border-platelio-panel bg-platelio-background/60 px-3 py-2 text-sm"
+                >
                   <span className="flex min-w-0 items-center gap-2 font-semibold">
                     <UserRound size={15} className="shrink-0 text-platelio-primary" />
                     <span className="truncate">
@@ -709,7 +739,9 @@ export default function NouvelleCommande() {
                     maxLength={80}
                   />
                   {visibleClientResults.length > 0 && (
-                    <ul className="absolute z-10 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-platelio-panel bg-white shadow-lg">
+                    <ul
+                      className="absolute z-10 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-platelio-panel bg-white shadow-lg"
+                    >
                       {visibleClientResults.map((c) => (
                         <li key={c.id}>
                           <button
@@ -733,7 +765,6 @@ export default function NouvelleCommande() {
                 </div>
               )}
             </Field>
-
             <div className="space-y-2 border-t border-platelio-border pt-3">
               {!cart.length ? (
                 <p className="px-3 py-6 text-center text-xs text-platelio-muted">
@@ -814,12 +845,18 @@ export default function NouvelleCommande() {
                 </ul>
               )}
             </div>
-
             <div className="space-y-3 border-t border-platelio-border pt-3">
-              {Number(selectedReservation?.fraisReservation)>0&&<div className="flex justify-between text-sm"><span>Frais de réservation</span><strong>{formatPrice(selectedReservation.fraisReservation)}</strong></div>}
+              {Number(selectedReservation?.fraisReservation)>0&&<div className="flex justify-between text-sm">
+                <span>Frais de réservation</span>
+                <strong>
+                  {formatPrice(selectedReservation.fraisReservation)}
+                </strong>
+              </div>}
               <div className="flex items-center justify-between text-base font-extrabold">
                 <span>Total estimé</span>
-                <span className="text-platelio-primary">{formatPrice(total+Number(selectedReservation?.fraisReservation||0))}</span>
+                <span className="text-platelio-primary">
+                  {formatPrice(total+Number(selectedReservation?.fraisReservation||0))}
+                </span>
               </div>
               <button
                 type="submit"
@@ -832,7 +869,6 @@ export default function NouvelleCommande() {
           </form>
         </div>
       )}
-
       {modalState && (
         <PersonnaliserPlatModal
           key={modalState.editKey ?? `new-${modalState.product.id}`}

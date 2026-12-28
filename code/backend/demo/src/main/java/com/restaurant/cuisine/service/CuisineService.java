@@ -10,6 +10,7 @@ import com.restaurant.cuisine.model.IncidentCuisine;
 import com.restaurant.cuisine.model.PosteCuisine;
 import java.util.List;
 
+/** Gère les postes et les incidents de préparation. */
 public class CuisineService {
     private final PosteCuisineDao postes;
     private final IncidentCuisineDao incidents;

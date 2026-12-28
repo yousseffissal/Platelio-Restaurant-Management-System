@@ -24,18 +24,87 @@ export default function StockLosses(){
     {label:"Date de sortie",value:r=>formatDate(r.date,true)},{label:"Ingrédient",key:"ingredient"},{label:"Lot",key:"numeroLot"},
     {label:"Cause",value:r=>lossLabels[r.categorie]??r.categorie},{label:"Quantité perdue",value:r=>quantity(r.quantite,r.unite)},
     {label:"Prix d’achat / unité",value:r=>r.prixUnitaire??"",render:r=>unitMoney(r.prixUnitaire)},
-    {label:"Perte (DH)",value:r=>r.montant??"",render:r=><strong className="text-red-700">{money(r.montant)}</strong>},
+    {
+      label:"Perte (DH)",
+      value:r=>r.montant??"",
+      render:r=><strong className="text-red-700">
+      {money(r.montant)}
+    </strong>
+    },
     {label:"Motif",key:"motif"},{label:"Enregistré par",key:"responsable"}
   ];
   return <div className="min-w-0 space-y-5">
-    <PageHeading title="Pertes de stock" description="Valeur d’achat des matières retirées, enregistrée à la date du mouvement de stock."><button className={secondaryButton} onClick={req.refresh}><RefreshCw size={17}/> Actualiser</button></PageHeading>
-    <Panel><div className="flex flex-wrap items-end gap-4 p-4"><PeriodFilter value={period} onChange={setPeriod}/><Field label="Type de perte"><select className={inputStyle} value={type} onChange={e=>setType(e.target.value)}><option value="">Tous</option>{Object.entries(lossLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></Field></div></Panel>
-    <ErrorNotice message={req.error} retry={req.refresh}/>
+    <PageHeading
+      title="Pertes de stock"
+      description="Valeur d’achat des matières retirées, enregistrée à la date du mouvement de stock."
+    >
+      <button className={secondaryButton} onClick={req.refresh}><RefreshCw size={17} /> Actualiser</button>
+    </PageHeading>
+    <Panel>
+      <div className="flex flex-wrap items-end gap-4 p-4">
+        <PeriodFilter value={period} onChange={setPeriod} />
+        <Field label="Type de perte">
+          <select className={inputStyle} value={type} onChange={e=>setType(e.target.value)}>
+            <option value="">Tous</option>
+            {Object.entries(lossLabels).map(([key,label])=><option key={key} value={key}>
+      {label}
+    </option>)}
+          </select>
+        </Field>
+      </div>
+    </Panel>
+    <ErrorNotice message={req.error} retry={req.refresh} />
     {req.loading?<Loading/>:req.data&&<>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{[["Sorties pour perte",rows.length],["Pertes valorisées",money(total)],["Dont péremption",money(expired)],["Sans prix d’achat",unknown]].map(([label,val])=><div className={panelStyle+" p-4"} key={label}><p className="text-xs font-semibold text-platelio-muted">{label}</p><strong className="mt-2 block text-xl">{val}</strong></div>)}</div>
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {[
+        ["Sorties pour perte",rows.length],
+        ["Pertes valorisées",money(total)],
+        ["Dont péremption",money(expired)],
+        ["Sans prix d’achat",unknown]
+      ].map(([label,val])=><div className={panelStyle+" p-4"} key={label}>
+        <p className="text-xs font-semibold text-platelio-muted">
+          {label}
+        </p>
+        <strong className="mt-2 block text-xl">
+          {val}
+        </strong>
+      </div>)}
+      </div>
       {unknown>0&&<p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{unknown} mouvement(s) sans prix d’achat connu. Les montants affichés correspondent uniquement aux pertes valorisées.</p>}
-      <div className="grid gap-4 xl:grid-cols-2"><ChartPanel title="Pertes valorisées par cause"><AdminBarChart data={byType} xKey="name" series={[{key:"value",label:"Montant",color:"#C03221"}]} formatter={formatChartMoney}/></ChartPanel><ChartPanel title="Pertes valorisées par ingrédient"><AdminBarChart data={byIngredient} xKey="name" series={[{key:"value",label:"Montant",color:"#C03221"}]} formatter={formatChartMoney}/></ChartPanel></div>
-      <Panel title="Journal des pertes"><DataTable rows={rows} columns={columns} exportName="pertes-stock" placeholder="Ingrédient, lot, cause, responsable…"/></Panel>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <ChartPanel title="Pertes valorisées par cause">
+          <AdminBarChart
+            data={byType}
+            xKey="name"
+            series={[{
+        key:"value",
+        label:"Montant",
+        color:"#C03221"
+      }]}
+            formatter={formatChartMoney}
+          />
+        </ChartPanel>
+        <ChartPanel title="Pertes valorisées par ingrédient">
+          <AdminBarChart
+            data={byIngredient}
+            xKey="name"
+            series={[{
+        key:"value",
+        label:"Montant",
+        color:"#C03221"
+      }]}
+            formatter={formatChartMoney}
+          />
+        </ChartPanel>
+      </div>
+      <Panel title="Journal des pertes">
+        <DataTable
+          rows={rows}
+          columns={columns}
+          exportName="pertes-stock"
+          placeholder="Ingrédient, lot, cause, responsable…"
+        />
+      </Panel>
     </>}
   </div>;
 }

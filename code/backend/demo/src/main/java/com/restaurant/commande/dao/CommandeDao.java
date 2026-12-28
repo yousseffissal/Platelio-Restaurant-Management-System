@@ -110,13 +110,17 @@ public class CommandeDao extends GenericDao<Commande, Long> {
         long total = db.withConnection(c -> {
             try (var ps = c.prepareStatement("SELECT COUNT(*) FROM commande" + filtreFinal)) {
                 for (int i = 0; i < args.size(); i++) ps.setObject(i + 1, args.get(i));
-                try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
             }
         });
         args.add(taille);
         args.add((page - 1) * taille);
         return new com.restaurant.core.PageResult<>(
-                query("SELECT * FROM commande" + filtreFinal + (ancienDabord ? " ORDER BY date_creation ASC, id ASC" : " ORDER BY date_creation DESC, id DESC") + " LIMIT ? OFFSET ?", args.toArray()),
+                query("SELECT * FROM commande" + filtreFinal + (ancienDabord ? " ORDER BY date_creation ASC, id ASC" : " ORDER BY date_creation DESC, id DESC") + " LIMIT ? OFFSET ?",
+                args.toArray()),
                 page, taille, total);
     }
 

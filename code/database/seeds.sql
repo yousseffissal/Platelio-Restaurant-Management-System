@@ -1,12 +1,5 @@
--- PLATELIO | Données de simulation cohérentes - installation neuve seule.
--- Importer schema.sql AVANT ce fichier, dans une base vide.
--- Aucune suppression, aucun UPDATE sur données existantes, aucun envoi de mails.
--- Les dates opérationnelles sont relatives à la date SQL d'import (jour 0).
--- Comptes clients fictifs : mot de passe PlatelioClient2026! (à changer avant tout usage réel).
--- Employés et produits : identifiants, attributs et hashes d'origine conservés, TEST exclus.
--- Quantités de recettes reconstituées d'après les seeds catalogue disponibles.
 SET NAMES utf8mb4;
-USE restaurant_db3;
+USE restaurant_db;
 SET @jour0 = CURDATE();
 START TRANSACTION;
 

@@ -5,6 +5,7 @@ import com.restaurant.core.exception.UnauthorizedException;
 import java.util.Set;
 import java.util.function.Supplier;
 
+/** Vérifie les jetons, les sessions et les rôles avant l’exécution d’une route. */
 public class AuthFilter {
     private final JwtService jwt;
     private final AuthUserResolver resolver;
@@ -18,7 +19,7 @@ public class AuthFilter {
     }
 
     public AuthFilter(JwtService jwt, AuthUserResolver resolver, AuthSessionValidator sessions,
-                      Supplier<ClientAuthResolver> clientAuth) {
+            Supplier<ClientAuthResolver> clientAuth) {
         this.jwt = jwt;
         this.resolver = resolver;
         this.sessions = sessions;

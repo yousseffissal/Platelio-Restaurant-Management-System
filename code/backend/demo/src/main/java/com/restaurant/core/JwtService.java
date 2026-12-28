@@ -13,6 +13,7 @@ import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+/** Génère et vérifie les jetons d’authentification. */
 public class JwtService {
     private static final Base64.Encoder ENC = Base64.getUrlEncoder().withoutPadding();
     private static final String HEADER = encode("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
@@ -21,6 +22,7 @@ public class JwtService {
     private final long minutes;
 
     public record Claims(AuthUser user, String jti, long issuedAt, long expiresAt) {}
+
     public record IssuedToken(String token, Claims claims) {}
 
     public JwtService(String secret, long minutes) {

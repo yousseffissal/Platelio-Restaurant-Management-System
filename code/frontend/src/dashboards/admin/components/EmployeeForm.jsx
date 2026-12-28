@@ -18,7 +18,12 @@ const INITIAL = {
 };
 
 export default function EmployeeForm({ onClose, onSaved,employee }) {
-  const [form, setForm] = useState(()=>employee?{...INITIAL,...employee,telephone:employee.telephone||"",motDePasse:""}:INITIAL);
+  const [form, setForm] = useState(()=>employee?{
+    ...INITIAL,
+    ...employee,
+    telephone:employee.telephone||"",
+    motDePasse:""
+  }:INITIAL);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,7 +63,12 @@ export default function EmployeeForm({ onClose, onSaved,employee }) {
   }
 
   return (
-    <Modal title={employee?"Compte de "+employee.prenom+" "+employee.nom:"Nouvel employé"} onClose={onClose} busy={busy} wide>
+    <Modal
+      title={employee?"Compte de "+employee.prenom+" "+employee.nom:"Nouvel employé"}
+      onClose={onClose}
+      busy={busy}
+      wide
+    >
       <form onSubmit={submit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
         <ErrorNotice message={error} />
         <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">

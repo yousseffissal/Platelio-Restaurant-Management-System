@@ -1,3 +1,4 @@
+// Centralise la navigation publique et les accès du client.
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
@@ -86,12 +87,18 @@ export default function ClientHeader() {
           <NavLink to={R.MENU} className={navClass}>
             Notre menu
           </NavLink>
-          <NavLink to={R.SPECIAL} className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}>
+          <NavLink
+            to={R.SPECIAL}
+            className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}
+          >
             Spécial
           </NavLink>
-          <NavLink to={R.PROMOTIONS} className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}>Promotions</NavLink>
+          <NavLink
+            to={R.PROMOTIONS}
+            className={({ isActive }) => `hidden items-center rounded-full px-3 py-3 text-sm font-bold xl:flex ${isActive ? "bg-client-soft text-client-primary" : "text-client-muted hover:text-client-primary"}`}
+          >Promotions</NavLink>
           {profile && <NavLink to={R.ORDERS} className={navClass}>Commandes</NavLink>}
-           <NavLink to={R.TEAM} className={navClass}>Notre équipe</NavLink>
+          <NavLink to={R.TEAM} className={navClass}>Notre équipe</NavLink>
         </nav>
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <NavLink
@@ -101,7 +108,9 @@ export default function ClientHeader() {
           >
             <Heart size={21} />
             {favorites > 0 && (
-              <span className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-client-primary px-1 text-[10px] font-bold text-white">
+              <span
+                className="absolute -right-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-client-primary px-1 text-[10px] font-bold text-white"
+              >
                 {favorites > 99 ? "99+" : favorites}
               </span>
             )}
@@ -111,7 +120,9 @@ export default function ClientHeader() {
             className="flex min-w-0 items-center gap-1.5 rounded-full border border-client-line p-1 transition hover:border-client-line-hover sm:gap-2 tablet:pr-3"
             aria-label={accountLabel}
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-client-soft text-sm font-extrabold text-client-primary ring-1 ring-client-line">
+            <span
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-client-soft text-sm font-extrabold text-client-primary ring-1 ring-client-line"
+            >
               {profile && initials ? initials : <UserRound size={20} />}
             </span>
             <span className="hidden max-w-[100px] truncate text-sm font-bold tablet:block">
@@ -125,7 +136,9 @@ export default function ClientHeader() {
           >
             <ShoppingBag size={20} />
             <span className="hidden sm:inline">Panier</span>
-            <b className="grid min-h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[10px] text-client-primary">
+            <b
+              className="grid min-h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[10px] text-client-primary"
+            >
               {count > 99 ? "99+" : count}
             </b>
           </Link>
@@ -177,13 +190,13 @@ export default function ClientHeader() {
               <ChevronRight className="ml-auto" size={17} />
             </NavLink>
             <NavLink to={R.TEAM} className={drawerClass} onClick={closeMenu}>
-              <UsersRound size={21}/> Notre équipe <ChevronRight className="ml-auto" size={17}/>
+              <UsersRound size={21} /> Notre équipe <ChevronRight className="ml-auto" size={17} />
             </NavLink>
             <NavLink to={R.SPECIAL} className={drawerClass} onClick={closeMenu}>
-              <Sparkles size={21}/> Menu spécial <ChevronRight className="ml-auto" size={17}/>
+              <Sparkles size={21} /> Menu spécial <ChevronRight className="ml-auto" size={17} />
             </NavLink>
             <NavLink to={R.PROMOTIONS} className={drawerClass} onClick={closeMenu}>
-              <BadgePercent size={21}/> Promotions <ChevronRight className="ml-auto" size={17}/>
+              <BadgePercent size={21} /> Promotions <ChevronRight className="ml-auto" size={17} />
             </NavLink>
             <NavLink
               to={R.FAVORITES}

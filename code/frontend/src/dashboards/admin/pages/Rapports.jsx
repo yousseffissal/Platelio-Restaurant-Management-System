@@ -220,9 +220,43 @@ function formatNumber(value) {
 }
 
 function reportColumnLabel(key, report) {
-  const fields = {chiffreAffaires:"Chiffre d’affaires (DH)",cout:"Coût estimé (DH)",marge:"Marge estimée (DH)",tauxMarge:"Taux de marge (%)",montant:"Montant (DH)",nombreCommandes:"Nombre de commandes",commandes:"Nombre de commandes",produit:"Produit",quantite:"Quantité",employe:"Employé",employeId:"Identifiant employé",libelle:"Libellé",valeur:"Valeur",dureeMoyenne:"Durée moyenne",nombre:"Nombre"};
-  if (key==="libelle") return ({ventesProduits:"Produit",ventesCategories:"Catégorie",topProduits:"Produit",flopProduits:"Produit",consommationIngredients:"Ingrédient",commandesModes:"Mode de consommation",paiementsModes:"Mode de paiement",activitePeriodes:"Heure de création",depensesApprovisionnement:"Fournisseur"})[report] || "Indicateur";
-  if (key==="valeur") return MONEY_REPORTS.has(report) ? "Montant (DH)" : ({topProduits:"Quantité commandée",flopProduits:"Quantité commandée",consommationIngredients:"Quantité consommée",delaiPreparation:"Durée moyenne (min)",delaiLivraison:"Durée moyenne (min)",commandesModes:"Nombre de commandes",activitePeriodes:"Nombre de commandes"})[report] || "Valeur";
+  const fields = {
+    chiffreAffaires:"Chiffre d’affaires (DH)",
+    cout:"Coût estimé (DH)",
+    marge:"Marge estimée (DH)",
+    tauxMarge:"Taux de marge (%)",
+    montant:"Montant (DH)",
+    nombreCommandes:"Nombre de commandes",
+    commandes:"Nombre de commandes",
+    produit:"Produit",
+    quantite:"Quantité",
+    employe:"Employé",
+    employeId:"Identifiant employé",
+    libelle:"Libellé",
+    valeur:"Valeur",
+    dureeMoyenne:"Durée moyenne",
+    nombre:"Nombre"
+  };
+  if (key==="libelle") return ({
+    ventesProduits:"Produit",
+    ventesCategories:"Catégorie",
+    topProduits:"Produit",
+    flopProduits:"Produit",
+    consommationIngredients:"Ingrédient",
+    commandesModes:"Mode de consommation",
+    paiementsModes:"Mode de paiement",
+    activitePeriodes:"Heure de création",
+    depensesApprovisionnement:"Fournisseur"
+  })[report] || "Indicateur";
+  if (key==="valeur") return MONEY_REPORTS.has(report) ? "Montant (DH)" : ({
+    topProduits:"Quantité commandée",
+    flopProduits:"Quantité commandée",
+    consommationIngredients:"Quantité consommée",
+    delaiPreparation:"Durée moyenne (min)",
+    delaiLivraison:"Durée moyenne (min)",
+    commandesModes:"Nombre de commandes",
+    activitePeriodes:"Nombre de commandes"
+  })[report] || "Valeur";
   return fields[key] || formatLabel(key);
 }
 
@@ -292,18 +326,18 @@ function CountCard({
   tone,
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5">
+    <div
+      className="flex min-w-0 items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5"
+    >
       <span
         className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}
       >
         <Icon size={23} />
       </span>
-
       <div className="min-w-0">
         <p className="text-xs font-medium text-platelio-muted">
           {label}
         </p>
-
         <p className="mt-1 break-words text-lg font-bold sm:text-xl">
           {value}
         </p>
@@ -314,7 +348,9 @@ function CountCard({
 
 function ReportNotice({ children }) {
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800">
+    <div
+      className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-800"
+    >
       {children}
     </div>
   );
@@ -371,7 +407,6 @@ function ReportCharts({ reportKey, data }) {
               formatter={formatChartMoney}
             />
           </ChartPanel>
-
           <ChartPanel
             title="Comparaison des catégories"
             description="Valeur des commandes non annulées"
@@ -432,7 +467,6 @@ function ReportCharts({ reportKey, data }) {
           >
             <AdminDonutChart data={points} />
           </ChartPanel>
-
           <ChartPanel
             title="Volume des commandes"
             description="Comparaison des modes de consommation"
@@ -458,7 +492,6 @@ function ReportCharts({ reportKey, data }) {
           <ReportNotice>
             Paiements enregistrés. Les recettes encaissées sont consultables dans Caisse et recettes.
           </ReportNotice>
-
           <ChartPanel
             title="Répartition des paiements"
             description="Montants enregistrés par mode de paiement"
@@ -520,7 +553,6 @@ function ReportCharts({ reportKey, data }) {
               ]}
             />
           </ChartPanel>
-
           <ChartPanel
             title="Taux d'annulation"
             description="Indicateur sur la période sélectionnée"
@@ -531,7 +563,6 @@ function ReportCharts({ reportKey, data }) {
                   ? `${rate.toFixed(1)} %`
                   : "—"}
               </p>
-
               <div className="h-4 overflow-hidden rounded-full bg-gray-100">
                 <div
                   className="h-full rounded-full bg-red-500 transition-all duration-500"
@@ -540,7 +571,6 @@ function ReportCharts({ reportKey, data }) {
                   }}
                 />
               </div>
-
               <p className="text-sm text-platelio-muted">
                 {cancelled} commande(s)
                 annulée(s) sur {total}.
@@ -640,7 +670,6 @@ function ReportCharts({ reportKey, data }) {
               ]}
             />
           </ChartPanel>
-
           <ChartPanel
             title="Montant des commandes"
             description="Valeur des commandes associées aux employés, hors annulations"
@@ -708,7 +737,6 @@ function ReportCharts({ reportKey, data }) {
           <ReportNotice>
             Marges estimées hors charges d’exploitation.
           </ReportNotice>
-
           <ChartPanel
             title="Ventes, coûts et marges"
             description="Comparaison économique par produit"
@@ -737,7 +765,6 @@ function ReportCharts({ reportKey, data }) {
               ]}
             />
           </ChartPanel>
-
           <ChartPanel
             title="Taux de marge"
             description="Marge estimée rapportée à la valeur des ventes"
@@ -871,7 +898,6 @@ export default function Rapports() {
           Actualiser
         </button>
       </PageHeading>
-
       <div className="grid gap-3 sm:grid-cols-3">
         <CountCard
           label="Rapport actif"
@@ -879,14 +905,12 @@ export default function Rapports() {
           icon={ActiveIcon}
           tone="bg-platelio-cream text-platelio-primary"
         />
-
         <CountCard
           label="Période"
           value={`${debut} → ${fin}`}
           icon={Clock}
           tone="bg-emerald-50 text-emerald-700"
         />
-
         <CountCard
           label="Résultats"
           value={
@@ -900,9 +924,10 @@ export default function Rapports() {
           tone="bg-stone-100 text-stone-600"
         />
       </div>
-
       <Panel title="Paramètres du rapport">
-        <div className="grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(220px,1.4fr)_1fr_1fr_120px_auto]">
+        <div
+          className="grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(220px,1.4fr)_1fr_1fr_120px_auto]"
+        >
           <Field label="Type de rapport">
             <select
               className={inputStyle}
@@ -935,7 +960,6 @@ export default function Rapports() {
               ))}
             </select>
           </Field>
-
           <Field label="Date début">
             <input
               type="date"
@@ -952,7 +976,6 @@ export default function Rapports() {
               }}
             />
           </Field>
-
           <Field label="Date fin">
             <input
               type="date"
@@ -969,7 +992,6 @@ export default function Rapports() {
               }}
             />
           </Field>
-
           <Field label="Limite">
             <input
               type="number"
@@ -991,7 +1013,6 @@ export default function Rapports() {
               }
             />
           </Field>
-
           <button
             type="button"
             className={secondaryButton}
@@ -1007,7 +1028,6 @@ export default function Rapports() {
           </button>
         </div>
       </Panel>
-
       {loading ? (
         <Panel>
           <Loading />
@@ -1026,7 +1046,6 @@ export default function Rapports() {
                 data={data}
               />
             )}
-
           <Panel
             title="Données détaillées"
             action={
@@ -1054,7 +1073,15 @@ export default function Rapports() {
                         description="Modifiez les dates ou sélectionnez un autre rapport."
                       />
                     ) : (
-                      <DataExplorer rows={rows} key={rapportKey+debut+fin} placeholder="Rechercher dans les données du rapport…" searchValue={r=>columns.map(c=>formatValue(r[c],c,rapportKey))} columns={columns.map(c=>({label:reportColumnLabel(c,rapportKey),value:r=>r[c]}))} exportName={"rapport-"+rapportKey}>{visible => <div className="overflow-x-auto">
+                      <DataExplorer
+                        rows={rows}
+                        key={rapportKey+debut+fin}
+                        placeholder="Rechercher dans les données du rapport…"
+                        searchValue={r=>columns.map(c=>formatValue(r[c],c,rapportKey))}
+                        columns={columns.map(c=>({label:reportColumnLabel(c,rapportKey),value:r=>r[c]}))}
+                        exportName={"rapport-"+rapportKey}
+                      >
+                        {visible => <div className="overflow-x-auto">
                         <table className="w-full min-w-[680px] border-collapse text-left">
                           <thead className="bg-platelio-subtle">
                             <tr>
@@ -1069,7 +1096,6 @@ export default function Rapports() {
                               ))}
                             </tr>
                           </thead>
-
                           <tbody className="divide-y divide-platelio-border">
                             {visible.map((row, index) => (
                               <tr
@@ -1092,16 +1118,38 @@ export default function Rapports() {
                             ))}
                           </tbody>
                         </table>
-                      </div>}</DataExplorer>
+                      </div>}
+                      </DataExplorer>
                     )}
-
-                    <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">
+                    <div
+                      className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted"
+                    >
                       {rows.length} ligne(s) —{" "}
                       {activeRapport.label}
                     </div>
                   </>
                 ) : objectEntries.length ? (
-                  <DataExplorer rows={objectEntries.map(([key,value])=>({key,value}))} placeholder="Indicateur, valeur…" searchValue={r=>[formatLabel(r.key),formatValue(r.value,r.key,rapportKey)]} columns={[{label:"Indicateur",value:r=>formatLabel(r.key)},{label:"Valeur",key:"value"}]} exportName={"rapport-"+rapportKey}>{visible=><div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">{visible.map(({key,value})=><div key={key} className="rounded-xl border border-platelio-border bg-platelio-subtle/50 p-4"><p className="text-xs font-medium text-platelio-muted">{formatLabel(key)}</p><p className="mt-1 text-xl font-bold">{formatValue(value,key,rapportKey)}</p></div>)}</div>}</DataExplorer>
+                  <DataExplorer
+                    rows={objectEntries.map(([key,value])=>({key,value}))}
+                    placeholder="Indicateur, valeur…"
+                    searchValue={r=>[formatLabel(r.key),formatValue(r.value,r.key,rapportKey)]}
+                    columns={[{label:"Indicateur",value:r=>formatLabel(r.key)},{label:"Valeur",key:"value"}]}
+                    exportName={"rapport-"+rapportKey}
+                  >
+                    {visible=><div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {visible.map(({key,value})=><div
+                    key={key}
+                    className="rounded-xl border border-platelio-border bg-platelio-subtle/50 p-4"
+                  >
+                    <p className="text-xs font-medium text-platelio-muted">
+                      {formatLabel(key)}
+                    </p>
+                    <p className="mt-1 text-xl font-bold">
+                      {formatValue(value,key,rapportKey)}
+                    </p>
+                  </div>)}
+                  </div>}
+                  </DataExplorer>
                 ) : (
                   <Empty
                     icon={ActiveIcon}

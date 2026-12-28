@@ -27,7 +27,10 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
   const mounted = useRef(true);
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   async function submit(event) {
     event.preventDefault();
@@ -54,7 +57,11 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
       if (!order?.id) throw new Error("Réponse de commande invalide");
       if (sessionStorage.getItem(CLIENT_TOKEN_KEY) !== token) return;
       dispatch(removePurchasedItems(articles));
-      notify({ kind: "success", title: "Commande envoyée", message: "Suivez sa préparation dans Mes commandes." });
+      notify({
+        kind: "success",
+        title: "Commande envoyée",
+        message: "Suivez sa préparation dans Mes commandes."
+      });
       if (mounted.current) navigate(`${R.ORDERS}?id=${order.id}`);
     } catch (err) {
       if (!mounted.current) return;
@@ -71,21 +78,76 @@ export default function ClientCheckout({ items, productFor, disabled, total }) {
     <h3 className="font-extrabold">Mode de réception</h3>
     <fieldset disabled={busy || uncertain} className="grid grid-cols-2 gap-2">
       {[["LIVRAISON", "Livraison", Truck], ["A_EMPORTER", "À emporter", ShoppingBag]].map(([value, title, Icon]) =>
-        <label key={value} className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-3 text-center text-xs font-bold ${mode === value ? "border-client-primary bg-client-soft text-client-primary" : "border-client-line"}`}>
-          <input type="radio" name="mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="sr-only"/>
-          <Icon size={22}/>{title}
+        <label
+          key={value}
+          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-3 text-center text-xs font-bold ${mode === value ? "border-client-primary bg-client-soft text-client-primary" : "border-client-line"}`}
+        >
+          <input
+            type="radio"
+            name="mode"
+            value={value}
+            checked={mode === value}
+            onChange={() => setMode(value)}
+            className="sr-only"
+          />
+          <Icon size={22} />
+          {title}
         </label>)}
     </fieldset>
     {mode === "LIVRAISON" && <fieldset disabled={busy || uncertain} className="grid gap-3">
-      <label className={label}>Adresse de livraison<input className={field} required maxLength={255} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rue, quartier, ville"/></label>
-      <label className={label}>Téléphone de contact<input className={field} type="tel" required maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="06…"/></label>
-      <label className={label}>Précisions (facultatif)<textarea className={field} rows={2} maxLength={255} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Étage, indications…"/></label>
+      <label className={label}>Adresse de livraison<input
+        className={field}
+        required
+        maxLength={255}
+        value={address}
+        onChange={(e) => setAddress(e.target.value)}
+        placeholder="Rue, quartier, ville"
+      /></label>
+      <label className={label}>Téléphone de contact<input
+        className={field}
+        type="tel"
+        required
+        maxLength={20}
+        value={phone}
+        onChange={(e) => setPhone(e.target.value)}
+        placeholder="06…"
+      /></label>
+      <label className={label}>Précisions (facultatif)<textarea
+        className={field}
+        rows={2}
+        maxLength={255}
+        value={instructions}
+        onChange={(e) => setInstructions(e.target.value)}
+        placeholder="Étage, indications…"
+      /></label>
     </fieldset>}
-    <div className="flex justify-between text-sm text-client-muted"><span>Frais de livraison</span><span>{settings?formatPrice(frais):"—"}</span></div>
-    <div className="flex justify-between font-extrabold"><span>Total</span><span className="text-client-primary">{formatPrice(Number(total)+frais)}</span></div>
+    <div className="flex justify-between text-sm text-client-muted">
+      <span>Frais de livraison</span>
+      <span>
+        {settings?formatPrice(frais):"—"}
+      </span>
+    </div>
+    <div className="flex justify-between font-extrabold">
+      <span>Total</span>
+      <span className="text-client-primary">
+        {formatPrice(Number(total)+frais)}
+      </span>
+    </div>
     <p className="text-xs text-client-muted">Règlement à la réception ou au retrait. La commande reste en attente de confirmation.</p>
-    {error && <div role="alert" className="grid gap-2 rounded-xl bg-client-error-soft p-3 text-xs text-client-error"><p>{error}</p><Link className="font-bold underline" to={R.ORDERS}>Consulter mes commandes</Link></div>}
+    {error && <div
+      role="alert"
+      className="grid gap-2 rounded-xl bg-client-error-soft p-3 text-xs text-client-error"
+    >
+      <p>
+        {error}
+      </p>
+      <Link className="font-bold underline" to={R.ORDERS}>Consulter mes commandes</Link>
+    </div>}
     {settings&&!settings.ouvert&&!uncertain&&<p className="text-sm text-red-700">Restaurant fermé · 08:00 – 00:00</p>}
-    <button disabled={disabled || busy || (!uncertain&&(!settings||!settings.ouvert))} className={primary} type="submit">{busy ? <LoaderCircle size={18} className="animate-spin"/> : <ArrowRight size={18}/>} {busy ? "Envoi…" : uncertain ? "Réessayer l’envoi" : "Envoyer ma commande"}</button>
+    <button
+      disabled={disabled || busy || (!uncertain&&(!settings||!settings.ouvert))}
+      className={primary}
+      type="submit"
+    >{busy ? <LoaderCircle size={18} className="animate-spin" /> : <ArrowRight size={18} />} {busy ? "Envoi…" : uncertain ? "Réessayer l’envoi" : "Envoyer ma commande"}</button>
   </form>;
 }

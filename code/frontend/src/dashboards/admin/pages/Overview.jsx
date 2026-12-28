@@ -1,3 +1,4 @@
+// Présente les indicateurs et les accès rapides du responsable.
 import { useCallback } from "react";
 import { Link } from "react-router-dom";
 
@@ -85,7 +86,6 @@ function Stat({
         >
           <Icon size={22} strokeWidth={2} />
         </span>
-
         {to && (
           <ArrowUpRight
             size={17}
@@ -93,15 +93,12 @@ function Stat({
           />
         )}
       </div>
-
       <p className="mt-4 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
         {value}
       </p>
-
       <p className="mt-2 text-sm font-semibold text-platelio-muted">
         {label}
       </p>
-
       {detail && (
         <p className="mt-1 text-xs text-platelio-muted">
           {detail}
@@ -160,22 +157,23 @@ function TodaySchedule({ assignments, names }) {
           key={item.id}
           className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-platelio-subtle text-platelio-primary">
+          <span
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-platelio-subtle text-platelio-primary"
+          >
             <Clock3 size={18} />
           </span>
-
           <div className="min-w-0 flex-1">
             <p className="break-words text-sm font-bold">
               {names[item.employeId] ||
                 `Employé #${item.employeId}`}
             </p>
-
             <p className="mt-0.5 text-xs text-platelio-muted">
               {item.poste || "—"}
             </p>
           </div>
-
-          <span className="whitespace-nowrap rounded-lg bg-platelio-accent-soft px-2.5 py-1.5 text-xs font-bold text-platelio-accent-text tabular-nums">
+          <span
+            className="whitespace-nowrap rounded-lg bg-platelio-accent-soft px-2.5 py-1.5 text-xs font-bold text-platelio-accent-text tabular-nums"
+          >
             {formatTime(item.heureDebut)}
             {" – "}
             {formatTime(item.heureFin)}
@@ -204,23 +202,21 @@ function RecentActivity({ actions, names }) {
           key={action.id}
           className="flex items-start gap-3 px-4 py-4 sm:px-5"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-platelio-gold-soft text-amber-800">
+          <span
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-platelio-gold-soft text-amber-800"
+          >
             <ClipboardList size={18} />
           </span>
-
           <div className="min-w-0 flex-1">
             <p className="break-words text-sm font-bold capitalize">
               {actionLabel(action.typeAction)}
             </p>
-
             <p className="mt-0.5 break-words text-xs leading-relaxed text-platelio-muted">
               {names[action.employeId] ||
                 `Employé #${action.employeId}`}
-
               {action.details &&
                 ` · ${action.details}`}
             </p>
-
             <p className="mt-1 text-[11px] text-platelio-muted">
               {formatDate(action.dateAction, true)}
             </p>
@@ -363,15 +359,15 @@ export default function Overview() {
     <div className="min-w-0 space-y-6">
       <PageHeading title="Vue d’ensemble">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-platelio-panel bg-white px-3.5 py-2 text-xs font-semibold capitalize text-platelio-muted sm:text-sm">
+          <span
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-platelio-panel bg-white px-3.5 py-2 text-xs font-semibold capitalize text-platelio-muted sm:text-sm"
+          >
             <CalendarDays
               size={17}
               className="text-platelio-primary"
             />
-
             {dateLabel}
           </span>
-
           <button
             type="button"
             className={secondaryButton}
@@ -392,19 +388,18 @@ export default function Overview() {
           </button>
         </div>
       </PageHeading>
-
-     <section className="relative isolate flex min-h-[212px] flex-col justify-center overflow-hidden rounded-[28px] border border-platelio-panel bg-white px-6 py-8 shadow-admin sm:px-9 sm:py-10">
-  <img
-    src={heroImage}
-    alt=""
-    className="pointer-events-none absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-right opacity-70 sm:w-[65%] sm:opacity-100"
-  />
-
+      <section
+        className="relative isolate flex min-h-[212px] flex-col justify-center overflow-hidden rounded-[28px] border border-platelio-panel bg-white px-6 py-8 shadow-admin sm:px-9 sm:py-10"
+      >
+        <img
+          src={heroImage}
+          alt=""
+          className="pointer-events-none absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-right opacity-70 sm:w-[65%] sm:opacity-100"
+        />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-white via-white/95 to-white/20 sm:via-white sm:to-transparent"
         />
-
         <div className="max-w-[510px]">
           <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-[38px]">
             Bonjour,{" "}
@@ -415,12 +410,10 @@ export default function Overview() {
               .
             </span>
           </h2>
-
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-platelio-muted">
             Pilotez votre restaurant, analysez vos
             recettes et organisez votre équipe.
           </p>
-
           <Link
             to={A.EMPLOYEES}
             className={`${primaryButton} mt-5 !rounded-full`}
@@ -430,7 +423,6 @@ export default function Overview() {
           </Link>
         </div>
       </section>
-
       <section aria-labelledby="admin-quick-links">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 id="admin-quick-links" className="text-lg font-bold tracking-tight">Accès rapides</h2>
@@ -438,64 +430,83 @@ export default function Overview() {
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {quickLinks.map(({ to, label, icon: Icon }) => <div key={to} className={panelStyle + " flex items-center gap-2 p-3"}>
-            <Link to={to} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:text-platelio-primary">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-platelio-accent-soft text-platelio-primary"><Icon size={23}/></span>
-              <strong className="flex-1 text-sm">{label}</strong><ArrowUpRight size={17}/>
+            <Link
+              to={to}
+              className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:text-platelio-primary"
+            >
+              <span
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-platelio-accent-soft text-platelio-primary"
+              >
+                <Icon size={23} />
+              </span>
+              <strong className="flex-1 text-sm">{label}</strong>
+              <ArrowUpRight size={17} />
             </Link>
-            <button type="button" title="Retirer des accès rapides" aria-label={`Retirer ${label}`} onClick={() => prefs.removeFavorite(to)} className="rounded-lg p-2 hover:bg-amber-50"><Star size={19} className="fill-amber-400 text-amber-600"/></button>
+            <button
+              type="button"
+              title="Retirer des accès rapides"
+              aria-label={`Retirer ${label}`}
+              onClick={() => prefs.removeFavorite(to)}
+              className="rounded-lg p-2 hover:bg-amber-50"
+            >
+              <Star size={19} className="fill-amber-400 text-amber-600" />
+            </button>
           </div>)}
-          {Array.from({ length: 3 - quickLinks.length }, (_, i) => <div key={i} className="flex min-h-[78px] items-center gap-3 rounded-2xl border-2 border-dashed border-platelio-border p-4 text-sm text-platelio-muted"><Star size={19}/> Épinglez une page avec son étoile</div>)}
+          {Array.from({ length: 3 - quickLinks.length }, (_, i) => <div
+            key={i}
+            className="flex min-h-[78px] items-center gap-3 rounded-2xl border-2 border-dashed border-platelio-border p-4 text-sm text-platelio-muted"
+          ><Star size={19} /> Épinglez une page avec son étoile</div>)}
         </div>
       </section>
-
       {ready && (
         <div className="grid items-stretch gap-4 xl:grid-cols-2">
           <Panel
-            title="Planning du jour" className="flex h-[380px] flex-col"
+            title="Planning du jour"
+            className="flex h-[380px] flex-col"
             action={
               <SeeAll to={A.PLANNING}>
                 Planning
               </SeeAll>
             }
           >
-            <div className="min-h-0 flex-1 overflow-y-auto"><TodaySchedule
-              assignments={data.planning.slice(0, 5)}
-              names={names}
-            /></div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <TodaySchedule
+                assignments={data.planning.slice(0, 5)}
+                names={names}
+              />
+            </div>
           </Panel>
-
           <Panel
-            title="Dernières opérations" className="flex h-[380px] flex-col"
+            title="Dernières opérations"
+            className="flex h-[380px] flex-col"
             action={
               <SeeAll to={A.JOURNAL}>
                 Journal
               </SeeAll>
             }
           >
-            <div className="min-h-0 flex-1 overflow-y-auto"><RecentActivity
-              actions={data.journal.elements}
-              names={names}
-            /></div>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <RecentActivity
+                actions={data.journal.elements}
+                names={names}
+              />
+            </div>
           </Panel>
         </div>
       )}
-
       <section className="space-y-4">
         <h2 className="text-lg font-bold">
           Activité financière
         </h2>
-
         <ErrorNotice
           message={finance.error}
           retry={finance.refresh}
         />
-
         {finance.loading && !finance.data && (
           <Panel>
             <Loading />
           </Panel>
         )}
-
         {current && (
           <>
             <div className="grid gap-3 sm:grid-cols-3">
@@ -506,14 +517,12 @@ export default function Overview() {
                 tone="bg-platelio-accent-soft text-platelio-primary"
                 detail="Montants réellement encaissés"
               />
-
               <Stat
                 label="Commandes encaissées"
                 value={orderCount}
                 icon={ShoppingBag}
                 tone="bg-emerald-50 text-emerald-700"
               />
-
               <Stat
                 label="Panier moyen"
                 value={formatChartMoney(average)}
@@ -521,42 +530,38 @@ export default function Overview() {
                 tone="bg-platelio-gold-soft text-amber-800"
               />
             </div>
-
-            {prefs?.showCharts !== false && <><ChartPanel
-              title="Évolution des recettes"
-              description="Les 10 dernières journées d’encaissement enregistrées"
-            >
-              <AdminAreaChart
-                data={historyChart}
-                xKey="date"
-                yKey="recettes"
-                label="Recettes"
-                height={300}
-                formatter={formatChartMoney}
-              />
-            </ChartPanel>
-
-            <RevenueDayCharts jour={current} /></>}
+            {prefs?.showCharts !== false && <>
+              <ChartPanel
+                title="Évolution des recettes"
+                description="Les 10 dernières journées d’encaissement enregistrées"
+              >
+                <AdminAreaChart
+                  data={historyChart}
+                  xKey="date"
+                  yKey="recettes"
+                  label="Recettes"
+                  height={300}
+                  formatter={formatChartMoney}
+                />
+              </ChartPanel>
+              <RevenueDayCharts jour={current} />
+            </>}
           </>
         )}
       </section>
-
       <section className="space-y-4">
         <h2 className="text-lg font-bold">
           Gestion du personnel
         </h2>
-
         {loading && (
           <Panel>
             <Loading />
           </Panel>
         )}
-
         <ErrorNotice
           message={error}
           retry={refresh}
         />
-
         {ready && (
           <>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -567,7 +572,6 @@ export default function Overview() {
                 tone="bg-platelio-accent-soft text-platelio-primary"
                 to={A.EMPLOYEES}
               />
-
               <Stat
                 label="Comptes actifs"
                 value={activeCount}
@@ -575,7 +579,6 @@ export default function Overview() {
                 tone="bg-emerald-50 text-emerald-700"
                 to={A.EMPLOYEES}
               />
-
               <Stat
                 label="Affectations du jour"
                 value={data.planning.length}
@@ -583,7 +586,6 @@ export default function Overview() {
                 tone="bg-platelio-gold-soft text-amber-800"
                 to={A.PLANNING}
               />
-
               <Stat
                 label="Opérations journalisées"
                 value={data.journal.total}
@@ -592,7 +594,6 @@ export default function Overview() {
                 to={A.JOURNAL}
               />
             </div>
-
             {prefs?.showCharts !== false && <div className="grid gap-5 xl:grid-cols-2">
               <ChartPanel
                 title="Répartition du personnel"
@@ -602,7 +603,6 @@ export default function Overview() {
                   data={rolesChart}
                 />
               </ChartPanel>
-
               <ChartPanel
                 title="État des comptes"
                 description="Comptes actifs et désactivés"

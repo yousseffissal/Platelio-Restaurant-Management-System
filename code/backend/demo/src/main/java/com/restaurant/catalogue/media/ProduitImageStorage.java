@@ -30,6 +30,7 @@ public final class ProduitImageStorage {
     private final Path dossier;
 
     public record Image(String contentType, byte[] bytes) {}
+
     private record Encodage(String extension, byte[] bytes) {}
 
     public ProduitImageStorage(Path dossier) {
@@ -61,7 +62,9 @@ public final class ProduitImageStorage {
             return URL_PREFIX + nom;
         } catch (IOException e) {
             if (temporaire != null) {
-                try { Files.deleteIfExists(temporaire); } catch (IOException ignored) {}
+                try {
+                    Files.deleteIfExists(temporaire);
+                } catch (IOException ignored) {}
             }
             throw new IllegalStateException("Impossible d'enregistrer l'image", e);
         }

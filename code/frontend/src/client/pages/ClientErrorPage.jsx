@@ -32,15 +32,21 @@ export default function ClientErrorPage({ status = 404, standalone = false }) {
     <section
       className={`${page} flex flex-col items-center justify-center text-center ${standalone ? "min-h-screen text-client-ink" : ""}`}
     >
-      <div className="flex w-full max-w-lg flex-col items-center rounded-[32px] border border-client-line bg-client-surface px-6 py-10 shadow-client sm:py-14">
-        <span className="mb-3 grid h-24 w-24 place-items-center rounded-3xl bg-client-gold-soft text-client-primary">
+      <div
+        className="flex w-full max-w-lg flex-col items-center rounded-[32px] border border-client-line bg-client-surface px-6 py-10 shadow-client sm:py-14"
+      >
+        <span
+          className="mb-3 grid h-24 w-24 place-items-center rounded-3xl bg-client-gold-soft text-client-primary"
+        >
           <Icon size={45} />
         </span>
         <BrandLogo
           variant="wordmark-dark"
           className="my-4 h-8 w-auto max-w-full"
         />
-        <h1 className="text-7xl font-black leading-none tracking-tighter text-client-primary sm:text-8xl">
+        <h1
+          className="text-7xl font-black leading-none tracking-tighter text-client-primary sm:text-8xl"
+        >
           {status}
         </h1>
         <h2 className="mt-4 text-2xl font-extrabold sm:text-3xl">{title}</h2>

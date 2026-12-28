@@ -1,3 +1,4 @@
+// Partage la session et les actions d’authentification du client.
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ClientAuthToast,

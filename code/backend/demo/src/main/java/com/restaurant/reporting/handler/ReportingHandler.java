@@ -8,9 +8,12 @@ import java.time.LocalDate;
 
 public class ReportingHandler {
     @FunctionalInterface
-    private interface Rapport { Object produire(LocalDate debut, LocalDate fin, Context c) throws Exception; }
+    private interface Rapport {
+        Object produire(LocalDate debut, LocalDate fin, Context c) throws Exception;
+    }
 
     private final Router router;
+
     public ReportingHandler(Router router, ServiceReporting s) {
         this.router = router;
         rapport("/api/reporting/ventes/produits", (d, f, c) -> s.ventesParProduit(d, f));
@@ -28,6 +31,7 @@ public class ReportingHandler {
         rapport("/api/reporting/approvisionnement/depenses", (d, f, c) -> s.depensesApprovisionnement(d, f));
         rapport("/api/reporting/marges", (d, f, c) -> s.marges(d, f));
     }
+
     /** Chaque rapport reçoit la période (?debut=&fin=, 30 derniers jours par défaut). */
     private void rapport(String chemin, Rapport rapport) {
         router.get(chemin, Role.RESPONSABLE, c -> {

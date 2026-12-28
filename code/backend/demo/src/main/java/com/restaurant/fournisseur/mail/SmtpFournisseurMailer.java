@@ -13,7 +13,10 @@ import java.util.Date;
 
 public final class SmtpFournisseurMailer implements FournisseurMailer {
     private final Config config;
-    public SmtpFournisseurMailer(Config config) { this.config = config; }
+
+    public SmtpFournisseurMailer(Config config) {
+        this.config = config;
+    }
 
     public boolean simulation() {
         String mode = config.getOrDefault("fournisseur.envoi.mode", "simulation");
@@ -21,6 +24,7 @@ public final class SmtpFournisseurMailer implements FournisseurMailer {
             throw new IllegalStateException("fournisseur.envoi.mode doit être simulation ou smtp");
         return mode.equals("simulation");
     }
+
     @Override public void envoyer(String destinataire, BonCommandeDto bon, String lien)
             throws MessagingException, IOException {
         if (simulation()) throw new IllegalStateException("Pas de SMTP en simulation");

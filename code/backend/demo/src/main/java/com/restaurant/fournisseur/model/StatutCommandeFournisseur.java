@@ -1,7 +1,5 @@
 package com.restaurant.fournisseur.model;
 
-
-
 public enum StatutCommandeFournisseur {
     BROUILLON, ENVOYEE, PARTIELLEMENT_RECUE, RECUE, ANNULEE;
 
@@ -13,5 +11,8 @@ public enum StatutCommandeFournisseur {
             default -> false;
         };
     }
-    public boolean peutRecevoir() { return this == ENVOYEE || this == PARTIELLEMENT_RECUE; }
+
+    public boolean peutRecevoir() {
+        return this == ENVOYEE || this == PARTIELLEMENT_RECUE;
+    }
 }

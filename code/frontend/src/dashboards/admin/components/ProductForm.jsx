@@ -170,14 +170,29 @@ export default function ProductForm({ product, template, special = false, catego
           </Field>
         </div>
         <div className="grid gap-3 rounded-2xl border border-platelio-panel p-4">
-          <div className="flex items-center gap-2 font-bold"><BadgePercent size={21} className="text-platelio-primary"/> Remise sur ce produit</div>
+          <div className="flex items-center gap-2 font-bold"><BadgePercent size={21} className="text-platelio-primary" /> Remise sur ce produit</div>
           <div className="grid items-end gap-3 sm:grid-cols-2">
             <Field label="Pourcentage (%)">
-              <input type="number" className={inputStyle} min="0" max="100" step="1" required value={form.remisePourcentage} onChange={e => change("remisePourcentage", e.target.value)} disabled={busy}/>
+              <input
+                type="number"
+                className={inputStyle}
+                min="0"
+                max="100"
+                step="1"
+                required
+                value={form.remisePourcentage}
+                onChange={e => change("remisePourcentage", e.target.value)}
+                disabled={busy}
+              />
             </Field>
             <Field label="Quantité minimale">
               <input
-                type="number" className={inputStyle} min="1" max="99" step="1" required
+                type="number"
+                className={inputStyle}
+                min="1"
+                max="99"
+                step="1"
+                required
                 value={form.quantiteMinPromotion}
                 onChange={e => change("quantiteMinPromotion", e.target.value)}
                 disabled={busy || Number(form.remisePourcentage) === 0}
@@ -191,15 +206,26 @@ export default function ProductForm({ product, template, special = false, catego
             </div>
             <div>
               <p className="text-xs font-semibold text-platelio-muted">Prix / unité dès {Number(form.remisePourcentage) > 0 ? form.quantiteMinPromotion || "…" : 1} unité(s)</p>
-              <p className="mt-1 font-bold text-platelio-primary">{formatPrice(Math.max(0, Math.round(Math.round(Number(form.prixUnitaire || 0) * 100) * (100 - Number(form.remisePourcentage || 0)) / 100) / 100))}</p>
+              <p className="mt-1 font-bold text-platelio-primary">
+                {formatPrice(Math.max(0, Math.round(Math.round(Number(form.prixUnitaire || 0) * 100) * (100 - Number(form.remisePourcentage || 0)) / 100) / 100))}
+              </p>
             </div>
           </div>
           <p className="text-xs text-platelio-muted">1 = remise dès le premier article. À partir du seuil, toutes les unités du même produit bénéficient de la remise. 0 % désactive la promotion.</p>
           {product && product.promotions?.length > 1 && <p className="text-xs font-semibold text-platelio-primary">Plusieurs offres peuvent être actives : le client bénéficie de la meilleure remise éligible à sa quantité, sans cumul.</p>}
         </div>
         <label className="flex items-start gap-3 rounded-xl border border-platelio-panel p-4">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-platelio-primary" checked={form.estSpecial} onChange={e => change("estSpecial", e.target.checked)} disabled={busy}/>
-          <span><span className="flex items-center gap-2 text-sm font-bold"><Sparkles size={17} className="text-platelio-primary"/> Menu spécial</span><span className="text-xs text-platelio-muted">Afficher ce plat dans la carte spéciale, en plus du menu normal.</span></span>
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 accent-platelio-primary"
+            checked={form.estSpecial}
+            onChange={e => change("estSpecial", e.target.checked)}
+            disabled={busy}
+          />
+          <span>
+            <span className="flex items-center gap-2 text-sm font-bold"><Sparkles size={17} className="text-platelio-primary" /> Menu spécial</span>
+            <span className="text-xs text-platelio-muted">Afficher ce plat dans la carte spéciale, en plus du menu normal.</span>
+          </span>
         </label>
         <Field label="Description">
           <textarea
@@ -211,7 +237,7 @@ export default function ProductForm({ product, template, special = false, catego
             placeholder="Ingrédients, accompagnements…"
           />
         </Field>
-        <RecipeEditor rows={form.recette} onChange={rows => change("recette", rows)} disabled={busy}/>
+        <RecipeEditor rows={form.recette} onChange={rows => change("recette", rows)} disabled={busy} />
         <label className="flex items-start gap-3 rounded-xl border border-platelio-panel p-4">
           <input
             type="checkbox"

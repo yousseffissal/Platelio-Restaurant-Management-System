@@ -1,3 +1,4 @@
+// Centralise les appels HTTP du portail client.
 import axios from "axios";
 import ENDPOINTS from "../../tools/Endpoints";
 

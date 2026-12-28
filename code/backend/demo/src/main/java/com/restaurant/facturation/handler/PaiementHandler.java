@@ -6,6 +6,7 @@ import com.restaurant.facturation.dto.PaiementRequest;
 import com.restaurant.facturation.dto.RemboursementRequest;
 import com.restaurant.facturation.service.PaiementService;
 
+/** Expose les opérations de paiement et de remboursement. */
 public class PaiementHandler {
     public PaiementHandler(Router r, PaiementService service) {
         r.post("/api/factures/{id}/paiements", Role.CAISSIER, c -> {

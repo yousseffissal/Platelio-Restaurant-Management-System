@@ -9,6 +9,7 @@ import com.restaurant.livraison.dao.LivraisonDao;
 import com.restaurant.livraison.handler.LivraisonHandler;
 import com.restaurant.livraison.service.LivraisonService;
 
+/** Assemble les services et les routes du suivi des livraisons. */
 public class LivraisonModule implements Module {
     @Override
     public void createServices(AppContext ctx) {

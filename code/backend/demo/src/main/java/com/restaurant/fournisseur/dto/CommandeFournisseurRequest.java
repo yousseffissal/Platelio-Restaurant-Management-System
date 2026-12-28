@@ -18,7 +18,8 @@ public record CommandeFournisseurRequest(long fournisseurId, LocalDate dateLivra
                     || l.quantite() == null || l.quantite().signum() <= 0
                     || l.quantite().compareTo(new BigDecimal("1000000000")) > 0 || l.quantite().stripTrailingZeros().scale() > 3
                     || l.prixUnitaire() == null || l.prixUnitaire().signum() < 0
-                    || l.prixUnitaire().compareTo(new BigDecimal("99999999.99")) > 0 || l.prixUnitaire().stripTrailingZeros().scale() > 6)
+                    || l.prixUnitaire().compareTo(new BigDecimal("99999999.99")) > 0 || l.prixUnitaire().stripTrailingZeros()
+                    .scale() > 6)
                 throw new ValidationException("Ingrédients uniques, quantités positives (3 décimales max) et prix valides par unité de stock (6 décimales max) obligatoires");
         }
     }

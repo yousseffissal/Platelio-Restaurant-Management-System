@@ -99,7 +99,9 @@ export default function ClientAuthPage({ register = false }) {
       <div
         className={`${panel} mx-auto grid max-w-[1060px] overflow-hidden tablet:grid-cols-[minmax(0,.92fr)_minmax(0,1fr)]`}
       >
-        <div className="relative isolate min-h-[155px] overflow-hidden bg-client-surface tablet:min-h-full">
+        <div
+          className="relative isolate min-h-[155px] overflow-hidden bg-client-surface tablet:min-h-full"
+        >
           <img
             src={`${import.meta.env.BASE_URL}images/client/restaurant-hero.webp`}
             alt=""
@@ -284,7 +286,8 @@ export default function ClientAuthPage({ register = false }) {
             </button>
           </form>
           <p className="text-center text-sm text-client-muted">
-            {register ? "Déjà un compte ?" : "Pas encore de compte ?"}{" "}
+            {register ? "Déjà un compte ?" : "Pas encore de compte ?"}
+            {" "}
             <Link
               className={textLink}
               to={register ? R.LOGIN : R.REGISTER}

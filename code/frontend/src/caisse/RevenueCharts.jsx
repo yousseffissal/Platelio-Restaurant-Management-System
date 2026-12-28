@@ -49,7 +49,6 @@ export function RevenueHistoryCharts({ days = [] }) {
             color="#FF6B26"
           />
         </ChartPanel>
-
         <ChartPanel
           title="Commandes encaissées"
           description="Nombre de commandes clôturées par journée"
@@ -67,7 +66,6 @@ export function RevenueHistoryCharts({ days = [] }) {
           />
         </ChartPanel>
       </div>
-
       <ChartPanel
         title="Recettes par mode de consommation"
         description="Comparaison des recettes pour chaque journée affichée"
@@ -137,7 +135,6 @@ export function RevenueDayCharts({ jour }) {
           formatter={formatChartMoney}
         />
       </ChartPanel>
-
       <ChartPanel
         title="Analyse de la journée"
         description="Contribution de chaque mode aux recettes"
@@ -147,16 +144,13 @@ export function RevenueDayCharts({ jour }) {
             <p className="text-sm text-platelio-muted">
               Panier moyen encaissé
             </p>
-
             <p className="mt-2 text-3xl font-extrabold text-platelio-primary">
               {formatChartMoney(average)}
             </p>
-
             <p className="mt-1 text-xs text-platelio-muted">
               Recettes totales / commandes encaissées
             </p>
           </div>
-
           {modes.map((mode) => {
             const percentage =
               total > 0
@@ -169,12 +163,10 @@ export function RevenueDayCharts({ jour }) {
                   <span className="text-sm font-semibold">
                     {mode.name}
                   </span>
-
                   <span className="text-sm font-bold">
                     {percentage.toFixed(1)} %
                   </span>
                 </div>
-
                 <div className="h-2.5 overflow-hidden rounded-full bg-gray-100">
                   <div
                     className="h-full rounded-full transition-all duration-500"
@@ -184,7 +176,6 @@ export function RevenueDayCharts({ jour }) {
                     }}
                   />
                 </div>
-
                 <p className="mt-1 text-xs text-platelio-muted">
                   {formatChartMoney(mode.value)}
                 </p>

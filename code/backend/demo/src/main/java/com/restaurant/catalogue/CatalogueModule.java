@@ -17,6 +17,7 @@ import com.restaurant.core.AppContext;
 import com.restaurant.core.Module;
 import com.restaurant.personnel.service.JournalService;
 
+/** Assemble les services et les routes du catalogue. */
 public class CatalogueModule implements Module {
     @Override
     public void createServices(AppContext ctx) {

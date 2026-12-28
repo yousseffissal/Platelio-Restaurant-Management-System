@@ -1,3 +1,4 @@
+// Présente le catalogue et ses filtres.
 import { useCallback } from "react";
 import {
   Search,

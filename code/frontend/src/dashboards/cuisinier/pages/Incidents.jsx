@@ -31,23 +31,46 @@ export default function Incidents() {
 
   return (
     <div className="space-y-5">
-      <PageHeading title="Incidents de cuisine" description="Retards, ruptures d'ingrédients, pannes. La clôture d'un incident est faite par le responsable.">
+      <PageHeading
+        title="Incidents de cuisine"
+        description="Retards, ruptures d'ingrédients, pannes. La clôture d'un incident est faite par le responsable."
+      >
         <div className="flex flex-wrap gap-2">
           <Link to=".." relative="path" className={secondaryButton}><ChefHat size={18} /> File de préparation</Link>
           <button type="button" className={primaryButton} onClick={() => setForm(true)}><Plus size={19} /> Signaler un incident</button>
         </div>
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
-
       {data && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-        <CountCard label="Ouverts" value={open.length} icon={ShieldAlert} tone="bg-red-50 text-red-700" />
-        <CountCard label="Retards ouverts" value={open.filter((i) => i.type === "RETARD").length} icon={Flag} tone="bg-amber-50 text-amber-700" />
-        <CountCard label="Ruptures ouvertes" value={open.filter((i) => i.type === "INGREDIENT_MANQUANT").length} icon={AlertTriangle} tone="bg-orange-50 text-orange-700" />
-        <CountCard label="Résolus" value={all.length - open.length} icon={CheckCircle2} tone="bg-emerald-50 text-emerald-700" />
+        <CountCard
+          label="Ouverts"
+          value={open.length}
+          icon={ShieldAlert}
+          tone="bg-red-50 text-red-700"
+        />
+        <CountCard
+          label="Retards ouverts"
+          value={open.filter((i) => i.type === "RETARD").length}
+          icon={Flag}
+          tone="bg-amber-50 text-amber-700"
+        />
+        <CountCard
+          label="Ruptures ouvertes"
+          value={open.filter((i) => i.type === "INGREDIENT_MANQUANT").length}
+          icon={AlertTriangle}
+          tone="bg-orange-50 text-orange-700"
+        />
+        <CountCard
+          label="Résolus"
+          value={all.length - open.length}
+          icon={CheckCircle2}
+          tone="bg-emerald-50 text-emerald-700"
+        />
       </div>}
-
       <Panel>
-        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto]">
+        <div
+          className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[1fr_1fr_auto]"
+        >
           <Field label="Statut">
             <select className={inputStyle} value={statut} onChange={(e) => setStatut(e.target.value)}>
               <option value="OUVERTS">Ouverts</option>
@@ -58,35 +81,61 @@ export default function Incidents() {
           <Field label="Type">
             <select className={inputStyle} value={type} onChange={(e) => setType(e.target.value)}>
               <option value="">Tous les types</option>
-              {Object.entries(INCIDENT_TYPES).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+              {Object.entries(INCIDENT_TYPES).map(([value, item]) => <option key={value} value={value}>
+                {item.label}
+              </option>)}
             </select>
           </Field>
           <button type="button" className={secondaryButton} onClick={refresh}><RefreshCw size={17} /> Actualiser</button>
         </div>
-        {loading ? <Loading /> : !data ? <div className="p-5"><ErrorNotice message={error} retry={refresh} /></div> : <>
+        {loading ? <Loading /> : !data ? <div className="p-5">
+          <ErrorNotice message={error} retry={refresh} />
+        </div> : <>
           {data && <ErrorNotice message={error} retry={refresh} />}
           {!rows.length
-            ? <Empty icon={ShieldAlert} title="Aucun incident" description="Aucun incident ne correspond à ces filtres." />
-            : <DataExplorer rows={rows} key={statut+type} placeholder="Description, commande, date, type…" searchValue={i=>[i.description,i.commandeId,i.date,formatDateTime(i.date),INCIDENT_TYPES[i.type]?.label,i.resolu?"Résolu":"Ouvert"]}>{visible => <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-left">
-                  <thead className="bg-platelio-subtle"><tr>
+            ? <Empty
+              icon={ShieldAlert}
+              title="Aucun incident"
+              description="Aucun incident ne correspond à ces filtres."
+            />
+            : <DataExplorer
+              rows={rows}
+              key={statut+type}
+              placeholder="Description, commande, date, type…"
+              searchValue={i=>[
+              i.description,
+              i.commandeId,
+              i.date,
+              formatDateTime(i.date),
+              INCIDENT_TYPES[i.type]?.label,
+              i.resolu?"Résolu":"Ouvert"
+            ]}
+            >
+              {visible => <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] border-collapse text-left">
+                <thead className="bg-platelio-subtle">
+                  <tr>
                     <th scope="col" className={tableHead}>Date</th>
                     <th scope="col" className={tableHead}>Type</th>
                     <th scope="col" className={tableHead}>Description</th>
                     <th scope="col" className={tableHead}>Commande</th>
                     <th scope="col" className={tableHead}>Statut</th>
-                  </tr></thead>
-                  <tbody className="divide-y divide-platelio-border">
-                    {visible.map((i) => <tr key={i.id} className="hover:bg-platelio-background/70">
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-platelio-border">
+                  {visible.map((i) => <tr key={i.id} className="hover:bg-platelio-background/70">
                       <td className={`${tableCell} whitespace-nowrap`}>{formatDateTime(i.date)}</td>
                       <td className={tableCell}><StatusPill status={i.type} map={INCIDENT_TYPES} /></td>
                       <td className={`${tableCell} max-w-[360px]`}>{i.description}</td>
                       <td className={tableCell}>{i.commandeId ? `#${i.commandeId}` : "—"}</td>
-                      <td className={tableCell}><StatusPill status={i.resolu ? "RESOLU" : "OUVERT"} map={RESOLUTION} /></td>
+                      <td className={tableCell}>
+                        <StatusPill status={i.resolu ? "RESOLU" : "OUVERT"} map={RESOLUTION} />
+                      </td>
                     </tr>)}
-                  </tbody>
-                </table>
-              </div>}</DataExplorer>}
+                </tbody>
+              </table>
+            </div>}
+            </DataExplorer>}
           <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">{rows.length} sur {all.length} incident(s)</div>
         </>}
       </Panel>

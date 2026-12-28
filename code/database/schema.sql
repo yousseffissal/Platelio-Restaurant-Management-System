@@ -1,14 +1,6 @@
--- PLATELIO | Schéma consolidé (migrations 001 à 024)
--- MariaDB 10.4+ / MySQL 8.0.16+. Installation NEUVE uniquement.
--- Aucun DROP, aucune donnée de démonstration; importer seeds.sql ensuite.
--- Si restaurant_db existe: sauvegarder et choisir une NOUVELLE base;
--- modifier les deux USE et le CREATE DATABASE pour le nouveau nom.
--- Tables héritées non référencées dans la version Java examinée, exclues:
--- menu_special, menu_special_produit, option_personnalisable, produit_option,
--- ligne_commande_option. Ne pas supprimer de la base existante sans audit.
 SET NAMES utf8mb4;
-CREATE DATABASE IF NOT EXISTS restaurant_db3 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE restaurant_db3;
+CREATE DATABASE IF NOT EXISTS restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE restaurant_db;
 
 -- ========================================================================
 -- 01. Personnel et sécurité

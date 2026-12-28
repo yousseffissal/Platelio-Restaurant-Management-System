@@ -72,72 +72,76 @@ export default function Login() {
   }
 
   return (
-    <main className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:grid lg:grid-cols-2 lg:gap-4 lg:p-4">
+    <main
+      className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:grid lg:grid-cols-2 lg:gap-4 lg:p-4"
+    >
       {/* Brand */}
-
-      <section className="relative isolate hidden min-h-[calc(100dvh-2rem)] flex-col justify-between overflow-hidden rounded-[28px] border border-platelio-panel bg-gradient-to-br from-white via-white to-platelio-cream p-12 shadow-admin lg:flex xl:p-16">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-120 w-120 rounded-full border border-platelio-peach/70" />
-
-        <div className="pointer-events-none absolute -right-12 -top-12 h-100 w-100 rounded-full border border-platelio-peach/70" />
-
-        <div className="pointer-events-none absolute -bottom-30 -left-30 h-100 w-100 rounded-full bg-platelio-accent/10 blur-3xl" />
-
+      <section
+        className="relative isolate hidden min-h-[calc(100dvh-2rem)] flex-col justify-between overflow-hidden rounded-[28px] border border-platelio-panel bg-gradient-to-br from-white via-white to-platelio-cream p-12 shadow-admin lg:flex xl:p-16"
+      >
+        <div
+          className="pointer-events-none absolute -right-32 -top-32 h-120 w-120 rounded-full border border-platelio-peach/70"
+        />
+        <div
+          className="pointer-events-none absolute -right-12 -top-12 h-100 w-100 rounded-full border border-platelio-peach/70"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-30 -left-30 h-100 w-100 rounded-full bg-platelio-accent/10 blur-3xl"
+        />
         <BrandLogo
           variant="full-dark"
           className="relative h-16 w-auto max-w-full self-start"
         />
-
         <div className="relative max-w-xl">
-          <span className="inline-flex rounded-full border border-platelio-peach bg-platelio-accent-soft px-4 py-2 text-xs font-bold uppercase tracking-widest text-platelio-accent-text">
+          <span
+            className="inline-flex rounded-full border border-platelio-peach bg-platelio-accent-soft px-4 py-2 text-xs font-bold uppercase tracking-widest text-platelio-accent-text"
+          >
             Restaurant Management
           </span>
-
           <h1 className="mt-8 text-5xl font-extrabold leading-tight tracking-tight xl:text-6xl">
             L'art de gérer.
             <br />
             <span className="text-platelio-primary">Le plaisir de servir.</span>
           </h1>
-
           <p className="mt-6 max-w-md text-lg leading-8 text-platelio-muted">
             Une plateforme unique pour organiser vos équipes et simplifier la
             gestion quotidienne de votre restaurant.
           </p>
         </div>
-
-        <div className="relative flex items-center justify-between border-t border-platelio-border-strong pt-6 text-xs font-medium text-platelio-muted">
+        <div
+          className="relative flex items-center justify-between border-t border-platelio-border-strong pt-6 text-xs font-medium text-platelio-muted"
+        >
           <span>Platelio © {new Date().getFullYear()}</span>
-
           <span>Espace professionnel</span>
         </div>
       </section>
-
       {/* Form */}
-
-      <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-7 sm:py-12 lg:min-h-[calc(100dvh-2rem)]">
-        <div className="w-full max-w-lg rounded-[28px] border border-platelio-panel bg-white px-5 py-8 shadow-admin sm:px-9 sm:py-10">
+      <section
+        className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-7 sm:py-12 lg:min-h-[calc(100dvh-2rem)]"
+      >
+        <div
+          className="w-full max-w-lg rounded-[28px] border border-platelio-panel bg-white px-5 py-8 shadow-admin sm:px-9 sm:py-10"
+        >
           <BrandLogo
             variant="full-dark"
             className="mb-8 h-12 w-auto max-w-full lg:hidden"
           />
-
           <div className="mb-8">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-platelio-accent-soft text-platelio-primary">
+            <div
+              className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-platelio-accent-soft text-platelio-primary"
+            >
               <LockKeyhole size={25} />
             </div>
-
             <p className="text-xs font-semibold uppercase tracking-widest text-platelio-primary">
               Espace personnel
             </p>
-
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
               Bienvenue !
             </h2>
-
             <p className="mt-3 text-sm leading-6 text-platelio-muted">
               Connectez-vous pour accéder à votre espace de travail.
             </p>
           </div>
-
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
@@ -146,13 +150,11 @@ export default function Login() {
               >
                 Identifiant
               </label>
-
               <div className="relative">
                 <UserRound
                   size={19}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-platelio-muted-light"
                 />
-
                 <input
                   id="identifiant"
                   name="identifiant"
@@ -167,7 +169,6 @@ export default function Login() {
                 />
               </div>
             </div>
-
             <div>
               <label
                 htmlFor="motDePasse"
@@ -175,13 +176,11 @@ export default function Login() {
               >
                 Mot de passe
               </label>
-
               <div className="relative">
                 <LockKeyhole
                   size={19}
                   className="absolute left-4 top-1/2 -translate-y-1/2 text-platelio-muted-light"
                 />
-
                 <input
                   id="motDePasse"
                   name="motDePasse"
@@ -194,7 +193,6 @@ export default function Login() {
                   disabled={submitting}
                   className="h-14 w-full rounded-xl border border-platelio-input bg-white pl-12 pr-12 text-sm outline-none transition placeholder:text-platelio-muted-light hover:border-platelio-muted-border focus:border-platelio-accent focus:ring-4 focus:ring-platelio-accent/10"
                 />
-
                 <button
                   type="button"
                   aria-label={
@@ -209,7 +207,6 @@ export default function Login() {
                 </button>
               </div>
             </div>
-
             <button
               type="submit"
               disabled={submitting}
@@ -228,15 +225,15 @@ export default function Login() {
               )}
             </button>
           </form>
-
           <Link
             to={CLIENT_ROUTES.HOME}
             className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-platelio-primary hover:underline"
           >
             Accéder à l’espace client <ArrowRight size={16} />
           </Link>
-
-          <div className="mt-8 flex items-center justify-center gap-2 border-t border-platelio-border pt-5 text-xs text-platelio-muted">
+          <div
+            className="mt-8 flex items-center justify-center gap-2 border-t border-platelio-border pt-5 text-xs text-platelio-muted"
+          >
             <ShieldCheck size={17} />
             Connexion sécurisée
           </div>

@@ -124,8 +124,13 @@ export default function Products() {
           <Link to="../categories" className={secondaryButton}>
             <Tags size={18} /> Catégories
           </Link>
-          <button type="button" className={secondaryButton} onClick={() => setForm({ product: null, special: true })} disabled={categoryRequest.loading || !categories.length}>
-            <Sparkles size={18}/> Nouveau plat spécial
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setForm({ product: null, special: true })}
+            disabled={categoryRequest.loading || !categories.length}
+          >
+            <Sparkles size={18} /> Nouveau plat spécial
           </button>
           <button
             type="button"
@@ -137,7 +142,6 @@ export default function Products() {
           </button>
         </div>
       </PageHeading>
-
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
       <ErrorNotice
         message={categoryRequest.error}
@@ -153,7 +157,6 @@ export default function Products() {
             </Link>
           </div>
         )}
-
       <Panel>
         <form
           className="grid items-end gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3"
@@ -206,13 +209,25 @@ export default function Products() {
             </select>
           </Field>
           <Field label="Carte">
-            <select className={inputStyle} value={draft.special} onChange={e => setDraft({...draft, special: e.target.value})}>
-              <option value="">Tous les plats</option><option value="true">Menu spécial</option><option value="false">Plats classiques</option>
+            <select
+              className={inputStyle}
+              value={draft.special}
+              onChange={e => setDraft({...draft, special: e.target.value})}
+            >
+              <option value="">Tous les plats</option>
+              <option value="true">Menu spécial</option>
+              <option value="false">Plats classiques</option>
             </select>
           </Field>
           <Field label="Remises">
-            <select className={inputStyle} value={draft.promotion} onChange={e => setDraft({...draft, promotion: e.target.value})}>
-              <option value="">Toutes</option><option value="true">Avec remise active</option><option value="false">Sans remise</option>
+            <select
+              className={inputStyle}
+              value={draft.promotion}
+              onChange={e => setDraft({...draft, promotion: e.target.value})}
+            >
+              <option value="">Toutes</option>
+              <option value="true">Avec remise active</option>
+              <option value="false">Sans remise</option>
             </select>
           </Field>
           <div className="flex flex-wrap gap-2">
@@ -225,7 +240,6 @@ export default function Products() {
           </div>
         </form>
       </Panel>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm font-semibold">
           {data ? `${data.total} produit(s)` : "Produits du catalogue"}
@@ -262,7 +276,6 @@ export default function Products() {
           </button>
         </div>
       </div>
-
       {loading ? (
         <Panel>
           <Loading />
@@ -303,7 +316,6 @@ export default function Products() {
           </>
         )
       )}
-
       {form && (
         <ProductForm
           product={form.product}

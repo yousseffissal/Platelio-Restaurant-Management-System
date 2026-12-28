@@ -43,8 +43,16 @@ export default function EncaisserCommande({ order, disabled, onBusy, onSaved }) 
 
   async function promotion(retirer){
     if(busy)return;setBusy(true);onBusy(true);setError("");
-    try{const id=factureDetail.facture.id;setFactureDetail(await (retirer?factureApi.retirerPromotion(id):factureApi.appliquerPromotion(id,promo.trim())));setReceived("");setPromo("");}
-    catch(err){setError(errorMessage(err));}finally{setBusy(false);onBusy(false);}
+    try{
+      const id=factureDetail.facture.id;
+      setFactureDetail(await (retirer?factureApi.retirerPromotion(id):factureApi.appliquerPromotion(id,promo.trim())));
+      setReceived("");
+      setPromo("");
+    }
+    catch(err){setError(errorMessage(err));}finally{
+      setBusy(false);
+      onBusy(false);
+    }
   }
   async function submit(e) {
     e.preventDefault();
@@ -81,9 +89,10 @@ export default function EncaisserCommande({ order, disabled, onBusy, onSaved }) 
           {formatPrice(montantDu)}
         </strong>
       </div>
-
       {factureDetail?.facture && (
-        <div className="rounded-xl border border-platelio-border bg-white/80 px-3 py-2 text-xs text-platelio-muted">
+        <div
+          className="rounded-xl border border-platelio-border bg-white/80 px-3 py-2 text-xs text-platelio-muted"
+        >
           Facture <strong>{factureDetail.facture.numeroFacture}</strong> · Net{" "}
           {formatPrice(factureDetail.facture.montantNetAPayer)} · Déjà payé{" "}
           {formatPrice(factureDetail.facture.montantPaye)}
@@ -95,14 +104,30 @@ export default function EncaisserCommande({ order, disabled, onBusy, onSaved }) 
           )}
         </div>
       )}
-
-      {factureDetail?.facture?.statut==="EMISE"&&<div className="flex flex-wrap gap-2"><input className={inputStyle+" flex-1 min-w-0"} placeholder="Code promo" value={promo} onChange={e=>setPromo(e.target.value)} disabled={busy}/><button type="button" className={primaryButton} disabled={busy||!promo.trim()} onClick={()=>promotion(false)}>Appliquer</button>{factureDetail.facture.promotionId!=null&&<button type="button" className={primaryButton} disabled={busy} onClick={()=>promotion(true)}>Retirer</button>}</div>}
+      {factureDetail?.facture?.statut==="EMISE"&&<div className="flex flex-wrap gap-2">
+        <input
+          className={inputStyle+" flex-1 min-w-0"}
+          placeholder="Code promo"
+          value={promo}
+          onChange={e=>setPromo(e.target.value)}
+          disabled={busy}
+        />
+        <button
+          type="button"
+          className={primaryButton}
+          disabled={busy||!promo.trim()}
+          onClick={()=>promotion(false)}
+        >Appliquer</button>
+        {factureDetail.facture.promotionId!=null&&<button type="button" className={primaryButton} disabled={busy} onClick={()=>promotion(true)}>Retirer</button>}
+      </div>}
       {factureBloquee ? (
         <ErrorNotice
           message={`Encaissement impossible : la facture est ${factureDetail.facture.statut}.`}
         />
       ) : dejaSoldee ? (
-        <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <p
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+        >
           La facture est déjà intégralement payée. Vous pouvez clôturer la
           commande sans nouvel encaissement.
         </p>
@@ -150,7 +175,6 @@ export default function EncaisserCommande({ order, disabled, onBusy, onSaved }) 
           )}
         </div>
       )}
-
       {!dejaSoldee && received && !exact && (
         <p className="text-sm text-red-700">
           Le montant reçu doit correspondre au reste dû ({formatPrice(montantDu)}).

@@ -41,7 +41,9 @@ export function AuthToast({ notice, onDismiss, onRetry, busy = false }) {
   }, [notice, kind, onDismiss]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 top-4 z-[70] flex justify-end sm:inset-x-6 sm:top-6">
+    <div
+      className="pointer-events-none fixed inset-x-4 top-4 z-[70] flex justify-end sm:inset-x-6 sm:top-6"
+    >
       <div
         role={kind === "error" ? "alert" : "status"}
         className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border p-4 text-sm shadow-lg ${colors}`}

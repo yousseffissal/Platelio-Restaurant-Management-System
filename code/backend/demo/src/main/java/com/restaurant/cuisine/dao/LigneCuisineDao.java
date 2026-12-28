@@ -23,39 +23,68 @@ public class LigneCuisineDao extends GenericDao<LigneCuisine, Long> implements L
                 rs.getLong("produit_id"), rs.getString("produit_nom"), rs.getString("categorie"), rs.getInt("quantite"),
                 rs.getString("instructions"), EtatPreparation.valueOf(rs.getString("statut_preparation")),
                 rs.getObject("debut_preparation", LocalDateTime.class), rs.getObject("fin_preparation", LocalDateTime.class),
-                rs.getObject("poste_id", Long.class), rs.getString("poste_nom"), rs.getObject("date_commande", LocalDateTime.class),
-                rs.getInt("temps_preparation_min"), rs.getString("mode_consommation"), rs.getObject("table_numero", Integer.class)));
+                rs.getObject("poste_id", Long.class), rs.getString("poste_nom"), rs.getObject("date_commande",
+                LocalDateTime.class),
+                rs.getInt("temps_preparation_min"), rs.getString("mode_consommation"), rs.getObject("table_numero",
+                Integer.class)));
     }
-    @Override public Optional<LigneCuisine> findById(Long id) { return queryOne(BASE + " WHERE lc.id = ?", id); }
-    public Optional<LigneCuisine> lockById(long id) { return queryOne(BASE + " WHERE lc.id = ? FOR UPDATE", id); }
+
+    @Override public Optional<LigneCuisine> findById(Long id) {
+        return queryOne(BASE + " WHERE lc.id = ?", id);
+    }
+
+    public Optional<LigneCuisine> lockById(long id) {
+        return queryOne(BASE + " WHERE lc.id = ? FOR UPDATE", id);
+    }
+
     public void lockCommande(long commandeId) {
         db.withConnection(c -> {
             try (PreparedStatement ps = c.prepareStatement("SELECT id FROM commande WHERE id = ? AND statut IN ('CONFIRMEE','EN_PREPARATION') FOR UPDATE")) {
                 ps.setLong(1, commandeId);
-                try (ResultSet rs = ps.executeQuery()) { if (!rs.next()) throw new com.restaurant.core.exception.BusinessException("Commande non active en cuisine"); return true; }
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) throw new com.restaurant.core.exception.BusinessException("Commande non active en cuisine");
+                    return true;
+                }
             }
         });
     }
+
     public List<LigneCuisine> file(String poste) {
-        return query(BASE + " WHERE c.statut IN ('CONFIRMEE', 'EN_PREPARATION') AND (? IS NULL OR pc.nom = ?) ORDER BY c.date_creation DESC, lc.id DESC", poste, poste);
+        return query(BASE + " WHERE c.statut IN ('CONFIRMEE', 'EN_PREPARATION') AND (? IS NULL OR pc.nom = ?) ORDER BY c.date_creation DESC, lc.id DESC",
+                poste, poste);
     }
-    public List<LigneCuisine> parCommande(long commandeId) { return query(BASE + " WHERE lc.commande_id = ? ORDER BY lc.id FOR UPDATE", commandeId); }
+
+    public List<LigneCuisine> parCommande(long commandeId) {
+        return query(BASE + " WHERE lc.commande_id = ? ORDER BY lc.id FOR UPDATE", commandeId);
+    }
+
     public Optional<Long> choisirPoste(String categorie) {
         return Optional.ofNullable(db.withConnection(c -> {
             try (PreparedStatement ps = c.prepareStatement("SELECT id FROM poste_cuisine WHERE categorie_associee = ? ORDER BY charge_actuelle, id LIMIT 1 FOR UPDATE")) {
                 ps.setString(1, categorie);
-                try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getLong(1) : null; }
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getLong(1) : null;
+                }
             }
         }));
     }
-    public void affecter(long ligneId, long posteId) { update("UPDATE ligne_commande SET poste_cuisine_id = ? WHERE id = ?", posteId, ligneId); }
+
+    public void affecter(long ligneId, long posteId) {
+        update("UPDATE ligne_commande SET poste_cuisine_id = ? WHERE id = ?", posteId, ligneId);
+    }
+
     public void ajusterCharge(long posteId, int delta) {
-        update("UPDATE poste_cuisine SET charge_actuelle = GREATEST(charge_actuelle + ?, 0) WHERE id = ?", delta, posteId);
+        update("UPDATE poste_cuisine SET charge_actuelle = GREATEST(charge_actuelle + ?, 0) WHERE id = ?",
+                delta, posteId);
     }
+
     public void demarrer(long ligneId, LocalDateTime debut) {
-        update("UPDATE ligne_commande SET statut_preparation = 'EN_PREPARATION', debut_preparation = ? WHERE id = ?", debut, ligneId);
+        update("UPDATE ligne_commande SET statut_preparation = 'EN_PREPARATION', debut_preparation = ? WHERE id = ?",
+                debut, ligneId);
     }
+
     public void terminer(long ligneId, LocalDateTime fin) {
-        update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = ? WHERE id = ?", fin, ligneId);
+        update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = ? WHERE id = ?",
+                fin, ligneId);
     }
 }

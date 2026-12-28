@@ -13,11 +13,14 @@ public record ClientRequest(String nom, String prenom, String telephone, String 
         longueur(adresse, 255, "Adresse");
         if (email != null && !email.isBlank() && !email.contains("@")) throw new ValidationException("Email invalide");
     }
+
     private static void longueur(String valeur, int max, String champ) {
         if (valeur != null && valeur.length() > max)
             throw new ValidationException(champ + " : " + max + " caractères maximum");
     }
 
     /** Un email vide est stocké NULL : il ne viole pas la contrainte d'unicité. */
-    public String emailOuNull() { return email == null || email.isBlank() ? null : email.trim(); }
+    public String emailOuNull() {
+        return email == null || email.isBlank() ? null : email.trim();
+    }
 }

@@ -14,6 +14,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 /** La présence d'une session active est obligatoire pour tout JWT authentifié. */
+/** Gère les sessions du personnel et leur révocation. */
 public class SessionService implements AuthSessionValidator {
     private final SessionRepository repo;
     private final Database db;
@@ -59,23 +60,30 @@ public class SessionService implements AuthSessionValidator {
                 .orElseThrow(() -> new UnauthorizedException("Session expirée ou révoquée"));
     }
 
-    public record SessionAdmin(long id,long employeId,String nom,String role,String dateCreation,String dateExpiration,String dateRevocation,String userAgent,String statut,boolean courante){}
-    public List<SessionAdmin> toutes(String jti){
-        return db.withConnection(c->{
-            var result=new java.util.ArrayList<SessionAdmin>();
+    public record SessionAdmin(long id, long employeId, String nom, String role, String dateCreation, String dateExpiration,
+            String dateRevocation, String userAgent, String statut, boolean courante) {}
+
+    public List<SessionAdmin> toutes(String jti) {
+        return db.withConnection(c -> {
+            var result = new java.util.ArrayList<SessionAdmin>();
             var now = maintenant();
-            try(var p=c.prepareStatement("SELECT s.*, e.nom,e.prenom,e.role FROM session_employe s JOIN employe e ON e.id=s.employe_id WHERE s.date_revocation IS NULL AND s.date_expiration > ? AND s.date_creation <= ? AND e.actif = TRUE ORDER BY s.date_creation DESC,s.id DESC")){
+            try (var p = c.prepareStatement("SELECT s.*, e.nom,e.prenom,e.role FROM session_employe s JOIN employe e ON e.id=s.employe_id WHERE s.date_revocation IS NULL AND s.date_expiration > ? AND s.date_creation <= ? AND e.actif = TRUE ORDER BY s.date_creation DESC,s.id DESC")) {
                 p.setObject(1, now);
                 p.setObject(2, now);
-                try(var rs=p.executeQuery()){
-                while(rs.next()){
-                    var exp=rs.getObject("date_expiration",LocalDateTime.class);
-                    result.add(new SessionAdmin(rs.getLong("id"),rs.getLong("employe_id"),rs.getString("prenom")+" "+rs.getString("nom"),rs.getString("role"),rs.getObject("date_creation",LocalDateTime.class).toInstant(ZoneOffset.UTC).toString(),exp.toInstant(ZoneOffset.UTC).toString(),null,rs.getString("user_agent"),"ACTIVE",java.util.Objects.equals(jti,rs.getString("jti"))));
+                try (var rs = p.executeQuery()) {
+                    while (rs.next()) {
+                        var exp = rs.getObject("date_expiration", LocalDateTime.class);
+                        result.add(new SessionAdmin(rs.getLong("id"), rs.getLong("employe_id"), rs.getString("prenom")+" "+rs.getString("nom"),
+                                rs.getString("role"), rs.getObject("date_creation", LocalDateTime.class).toInstant(ZoneOffset.UTC)
+                                .toString(), exp.toInstant(ZoneOffset.UTC).toString(), null, rs.getString("user_agent"),
+                                "ACTIVE", java.util.Objects.equals(jti, rs.getString("jti"))));
+                    }
                 }
-                }
-            }return result;
+            }
+            return result;
         });
     }
+
     public List<SessionDto> lister(long employeId, String currentJti) {
         if (employeId <= 0) throw new ValidationException("Identifiant employé invalide");
         return repo.listerActives(employeId, maintenant()).stream()
@@ -89,7 +97,7 @@ public class SessionService implements AuthSessionValidator {
                 .ifPresent(s -> {
                     if (repo.revoquer(s.id(), employeId, maintenant()))
                         journal.enregistrer(employeId, "SESSION_DECONNECTEE", "Session " + s.id());
-                }));
+        }));
     }
 
     public void revoquer(long id, long employeId, long auteur) {

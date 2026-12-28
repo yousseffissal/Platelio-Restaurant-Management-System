@@ -1,3 +1,4 @@
+// Présente un produit et ses options de personnalisation.
 import { useCallback, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -99,7 +100,9 @@ function ProductDetail({ product }) {
         <div className="flex min-w-0 flex-col items-start justify-center gap-5 p-5 sm:p-9">
           <div className="flex flex-wrap gap-2">
             <span className={smallBadge}><Utensils size={15} /> {product.categorieNom || "À la carte"}</span>
-            {product.estSpecial && <span className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-3 py-1 text-xs font-bold"><Sparkles size={15}/> Menu spécial</span>}
+            {product.estSpecial && <span
+              className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-3 py-1 text-xs font-bold"
+            ><Sparkles size={15} /> Menu spécial</span>}
           </div>
           <h1 className={heading}>{product.nom}</h1>
           <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-client-muted">
@@ -123,16 +126,32 @@ function ProductDetail({ product }) {
             </div>
           )}
           <section className="w-full">
-            <h2 className="mb-2 flex items-center gap-2 font-bold"><Leaf size={18} className="text-client-primary"/> Ingrédients</h2>
+            <h2 className="mb-2 flex items-center gap-2 font-bold"><Leaf size={18} className="text-client-primary" /> Ingrédients</h2>
             {product.composition?.length ? (
-              <div className="space-y-2">{product.composition.some(i => i.retirable === true) && <button type="button" className={textLink} onClick={() => setExclus([])}>Tout sélectionner</button>}<ul className="flex flex-wrap gap-2">
-                {(product.composition ?? []).map(i => <li key={i.ingredientId} className="rounded-full border border-client-line px-3 py-2"><label><input type="checkbox" className="accent-client-primary" disabled={i.retirable !== true} checked={i.retirable !== true || !exclus.includes(i.ingredientId)} onChange={e => setExclus(old => e.target.checked ? old.filter(id => id !== i.ingredientId) : [...old, i.ingredientId])}/> {i.designation} {i.retirable !== true && <span className="ml-1 text-xs text-client-muted">(indispensable)</span>}</label></li>)}
-              </ul></div>
+              <div className="space-y-2">
+                {product.composition.some(i => i.retirable === true) && <button type="button" className={textLink} onClick={() => setExclus([])}>Tout sélectionner</button>}
+                <ul className="flex flex-wrap gap-2">
+                  {(product.composition ?? []).map(i => <li key={i.ingredientId} className="rounded-full border border-client-line px-3 py-2">
+                  <label><input
+                  type="checkbox"
+                  className="accent-client-primary"
+                  disabled={i.retirable !== true}
+                  checked={i.retirable !== true || !exclus.includes(i.ingredientId)}
+                  onChange={e => setExclus(old => e.target.checked ? old.filter(id => id !== i.ingredientId) : [...old, i.ingredientId])}
+                /> {i.designation} {i.retirable !== true && <span className="ml-1 text-xs text-client-muted">(indispensable)</span>}</label>
+                </li>)}
+                </ul>
+              </div>
             ) : <p className="text-sm text-client-muted">Composition non renseignée.</p>}
           </section>
           <div className="grid w-full gap-2">
             <div>
-              <ProductPrice product={product} quantity={quantity} className="text-3xl tracking-tight" oldClassName="text-lg"/>
+              <ProductPrice
+                product={product}
+                quantity={quantity}
+                className="text-3xl tracking-tight"
+                oldClassName="text-lg"
+              />
               <p className="text-xs text-client-muted">Prix unitaire pour la quantité sélectionnée</p>
             </div>
             <PromotionHint product={product} quantity={quantity} />

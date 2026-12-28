@@ -13,6 +13,7 @@ import com.restaurant.cuisine.service.PreparationService;
 import com.restaurant.events.CommandeConfirmeeEvent;
 import com.restaurant.cuisine.listener.CuisineListener;
 
+/** Assemble la préparation et les abonnements aux événements des commandes. */
 public class CuisineModule implements Module {
     @Override
     public void createServices(AppContext ctx) {
@@ -22,9 +23,8 @@ public class CuisineModule implements Module {
                 new IncidentCuisineDao(db)
         ));
 
-ctx.register(PreparationService.class,
+        ctx.register(PreparationService.class,
         new PreparationService(new LigneCuisineDao(ctx.database()), ctx.database(), ctx.eventBus()));
-
 
     }
 

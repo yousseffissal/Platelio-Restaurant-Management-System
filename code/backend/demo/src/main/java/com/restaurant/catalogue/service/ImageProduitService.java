@@ -10,6 +10,7 @@ import com.restaurant.personnel.service.JournalService;
 import java.util.Objects;
 
 /** Coordonne le stockage du fichier, la référence en base et le journal. */
+/** Coordonne la validation et le stockage des images de produits. */
 public class ImageProduitService {
     private final ProduitRepository produits;
     private final ProduitImageStorage storage;
@@ -19,7 +20,7 @@ public class ImageProduitService {
     private record Changement(String ancienne, Produit produit) {}
 
     public ImageProduitService(ProduitRepository produits, ProduitImageStorage storage,
-                               Database db, JournalService journal) {
+            Database db, JournalService journal) {
         this.produits = produits;
         this.storage = storage;
         this.db = db;

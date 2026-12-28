@@ -16,14 +16,17 @@ import java.util.List;
 import java.util.Locale;
 
 /** Administration des codes utilisables sur la facture, indépendamment des offres produit. */
+/** Gère les règles d’application des promotions globales. */
 public class PromotionGlobaleService {
     public record Demande(String code, String libelle, BigDecimal pourcentageRemise,
-                          String debut, String fin, Boolean active) {}
+            String debut, String fin, Boolean active) {}
+
     public record Promotion(long id, String code, String libelle, BigDecimal pourcentageRemise,
-                            String debut, String fin, boolean active, String statut,
-                            long utilisations, BigDecimal totalRemises) {}
+            String debut, String fin, boolean active, String statut,
+            long utilisations, BigDecimal totalRemises) {}
+
     private record Valeurs(String code, String libelle, BigDecimal remise,
-                           LocalDateTime debut, LocalDateTime fin, boolean active) {}
+            LocalDateTime debut, LocalDateTime fin, boolean active) {}
 
     private static final String GLOBAL = """
             p.supprimee=FALSE AND p.code NOT LIKE ? AND NOT EXISTS
@@ -95,7 +98,9 @@ public class PromotionGlobaleService {
                             ? "INSERT INTO promotion(code,libelle,pourcentage_remise,quantite_min,debut,fin,active) VALUES (?,?,?,1,?,?,?)"
                             : "UPDATE promotion SET code=?,libelle=?,pourcentage_remise=?,debut=?,fin=?,active=? WHERE id=?";
                     try (var ps = c.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
-                        ps.setString(1, v.code()); ps.setString(2, v.libelle()); ps.setBigDecimal(3, v.remise());
+                        ps.setString(1, v.code());
+                        ps.setString(2, v.libelle());
+                        ps.setBigDecimal(3, v.remise());
                         ps.setTimestamp(4, Timestamp.valueOf(v.debut()));
                         ps.setTimestamp(5, v.fin() == null ? null : Timestamp.valueOf(v.fin()));
                         ps.setBoolean(6, v.active());
@@ -119,14 +124,20 @@ public class PromotionGlobaleService {
         }
     }
 
-    public void supprimer(long id,long auteur){
-        db.runInTransaction(()->{
-            db.withConnection(c->{try(var p=c.prepareStatement("UPDATE promotion p SET active=FALSE,supprimee=TRUE WHERE p.id=? AND "+GLOBAL)){
-                p.setLong(1,id);p.setString(2,PromotionProduitDao.CODE_PREFIX+"%");if(p.executeUpdate()!=1)throw new NotFoundException("Promotion globale introuvable");return null;
-            }});
-            journal.enregistrer(auteur,"CAISSE_PROMOTION_SUPPRIMEE","Promotion #"+id);
+    public void supprimer(long id, long auteur) {
+        db.runInTransaction(() -> {
+            db.withConnection(c -> {
+                try (var p = c.prepareStatement("UPDATE promotion p SET active=FALSE,supprimee=TRUE WHERE p.id=? AND "+GLOBAL)) {
+                    p.setLong(1, id);
+                    p.setString(2, PromotionProduitDao.CODE_PREFIX+"%");
+                    if (p.executeUpdate() != 1) throw new NotFoundException("Promotion globale introuvable");
+                    return null;
+                }
+            });
+            journal.enregistrer(auteur, "CAISSE_PROMOTION_SUPPRIMEE", "Promotion #"+id);
         });
     }
+
     private static Valeurs valider(Demande d) {
         if (d == null || d.code() == null || d.libelle() == null || d.pourcentageRemise() == null || d.active() == null)
             throw new ValidationException("Code, libellé, remise et activation obligatoires");

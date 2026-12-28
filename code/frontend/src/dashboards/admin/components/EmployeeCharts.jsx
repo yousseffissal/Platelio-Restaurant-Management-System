@@ -22,18 +22,18 @@ function EmployeeStat({
   tone,
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm">
+    <div
+      className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-5 shadow-sm"
+    >
       <div
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
         <Icon size={23} />
       </div>
-
       <div className="min-w-0">
         <p className="text-sm text-platelio-muted">
           {label}
         </p>
-
         <p className="mt-1 text-2xl font-extrabold tabular-nums">
           {value}
         </p>
@@ -110,13 +110,11 @@ export default function EmployeeCharts({
         <h2 className="text-lg font-bold">
           Analyse du personnel
         </h2>
-
         <p className="mt-1 text-sm text-platelio-muted">
           Répartition et état des comptes de
           l’ensemble du personnel.
         </p>
       </div>
-
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <EmployeeStat
           label="Total employés"
@@ -124,21 +122,18 @@ export default function EmployeeCharts({
           icon={UsersRound}
           tone="bg-platelio-accent-soft text-platelio-primary"
         />
-
         <EmployeeStat
           label="Comptes actifs"
           value={active}
           icon={UserCheck}
           tone="bg-emerald-50 text-emerald-700"
         />
-
         <EmployeeStat
           label="Comptes désactivés"
           value={inactive}
           icon={UserX}
           tone="bg-red-50 text-red-700"
         />
-
         <EmployeeStat
           label="Taux d’activation"
           value={
@@ -150,32 +145,30 @@ export default function EmployeeCharts({
           tone="bg-amber-50 text-amber-700"
         />
       </div>
-
-      {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
+      {showCharts && <>
+        <div className="grid gap-5 xl:grid-cols-2">
+          <ChartPanel
+            title="Répartition par fonction"
+            description="Nombre d’employés pour chaque rôle"
+          >
+            <AdminDonutChart data={distribution} />
+          </ChartPanel>
+          <ChartPanel
+            title="État des comptes"
+            description="Comptes actifs et désactivés"
+          >
+            <AdminDonutChart data={accountData} />
+          </ChartPanel>
+        </div>
         <ChartPanel
-          title="Répartition par fonction"
-          description="Nombre d’employés pour chaque rôle"
+          title="Effectifs par fonction"
+          description="Comparaison des comptes actifs et désactivés pour chaque rôle"
         >
-          <AdminDonutChart data={distribution} />
-        </ChartPanel>
-
-        <ChartPanel
-          title="État des comptes"
-          description="Comptes actifs et désactivés"
-        >
-          <AdminDonutChart data={accountData} />
-        </ChartPanel>
-      </div>
-
-      <ChartPanel
-        title="Effectifs par fonction"
-        description="Comparaison des comptes actifs et désactivés pour chaque rôle"
-      >
-        <AdminBarChart
-          data={roleData}
-          xKey="name"
-          height={300}
-          series={[
+          <AdminBarChart
+            data={roleData}
+            xKey="name"
+            height={300}
+            series={[
             {
               key: "actifs",
               label: "Actifs",
@@ -187,15 +180,14 @@ export default function EmployeeCharts({
               color: "#C03221",
             },
           ]}
-        />
-      </ChartPanel>
-
-      <ChartPanel
-        title="Composition de l’équipe"
-        description="Part de chaque fonction dans l’effectif total"
-      >
-        <div className="space-y-5">
-          {roleData.map((role) => {
+          />
+        </ChartPanel>
+        <ChartPanel
+          title="Composition de l’équipe"
+          description="Part de chaque fonction dans l’effectif total"
+        >
+          <div className="space-y-5">
+            {roleData.map((role) => {
             const percentage =
               total > 0
                 ? (role.total / total) * 100
@@ -207,14 +199,12 @@ export default function EmployeeCharts({
                   <span className="text-sm font-semibold">
                     {role.name}
                   </span>
-
                   <span className="text-sm font-bold tabular-nums">
                     {role.total} employé(s)
                     {" · "}
                     {percentage.toFixed(1)} %
                   </span>
                 </div>
-
                 <div className="h-2.5 overflow-hidden rounded-full bg-gray-100">
                   <div
                     className="h-full rounded-full bg-platelio-primary transition-all duration-500"
@@ -226,14 +216,13 @@ export default function EmployeeCharts({
               </div>
             );
           })}
-
-          {!roleData.length && (
+            {!roleData.length && (
             <p className="py-8 text-center text-sm text-platelio-muted">
               Aucun employé disponible.
             </p>
           )}
-        </div>
-      </ChartPanel>
+          </div>
+        </ChartPanel>
       </>}
     </section>
   );

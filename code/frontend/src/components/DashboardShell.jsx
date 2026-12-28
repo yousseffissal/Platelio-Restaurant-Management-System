@@ -20,15 +20,20 @@ export default function DashboardShell({ role, children }) {
 
   return (
     <DashboardPreferences key={role + ":" + user?.id} role={role} userId={user?.id}>
-    <div className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:flex lg:items-start lg:gap-4 lg:p-4">
-      <Sidebar space={space} open={menuOpen} onClose={closeMenu} />
-      <div className="min-w-0 flex-1">
-        <Header space={space} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
-        <main id="admin-main" className="mx-auto w-full max-w-[1720px] px-3 pb-10 pt-5 sm:px-6 sm:pt-7 lg:px-3 xl:px-5">
-          {children ?? <Outlet />}
-        </main>
+      <div
+        className="theme-admin min-h-screen bg-platelio-background text-platelio-dark lg:flex lg:items-start lg:gap-4 lg:p-4"
+      >
+        <Sidebar space={space} open={menuOpen} onClose={closeMenu} />
+        <div className="min-w-0 flex-1">
+          <Header space={space} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+          <main
+            id="admin-main"
+            className="mx-auto w-full max-w-[1720px] px-3 pb-10 pt-5 sm:px-6 sm:pt-7 lg:px-3 xl:px-5"
+          >
+            {children ?? <Outlet />}
+          </main>
+        </div>
       </div>
-    </div>
     </DashboardPreferences>
   );
 }

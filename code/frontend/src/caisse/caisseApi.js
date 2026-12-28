@@ -18,7 +18,11 @@ export const caisseApi = {
       referenceTransaction: referenceTransaction || null,
     })).data,
   jours: async (page, signal, taille = 10) => (await http.get(E.CAISSE.JOURS, { params: { page, taille }, signal })).data,
-  jour: async (date, page, signal, taille = 12) => (await http.get(E.CAISSE.JOUR, { params: { date: date || undefined, page, taille }, signal })).data,
+  jour: async (date, page, signal, taille = 12) => (await http.get(E.CAISSE.JOUR, { params: {
+    date: date || undefined,
+    page,
+    taille
+  }, signal })).data,
 };
 
 // Comparaison en centimes sans soustraction flottante ; le serveur revérifie en BigDecimal.

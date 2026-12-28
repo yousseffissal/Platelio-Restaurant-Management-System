@@ -3,9 +3,10 @@ package com.restaurant.core;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/** Registre des services et des ressources partagés par les modules. */
 public class AppContext {
 
-    private final Map<Class<?>, Object> services = new ConcurrentHashMap<>();
+    private final Map<Class< ? >, Object> services = new ConcurrentHashMap<>();
 
     private final Config config;
     private final Database database;

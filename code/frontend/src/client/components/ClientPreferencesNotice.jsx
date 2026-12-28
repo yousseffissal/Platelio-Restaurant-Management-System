@@ -19,13 +19,20 @@ export default function ClientPreferencesNotice() {
   const location = useLocation();
   if (!profile || status !== "error" || location.pathname === R.FAVORITES) return null;
   return (
-    <div role="alert" className={`${container} mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-client-line bg-white p-3 text-sm text-client-error`}>
+    <div
+      role="alert"
+      className={`${container} mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-client-line bg-white p-3 text-sm text-client-error`}
+    >
       <AlertCircle size={20} className="shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="font-bold">Vos favoris et notes n’ont pas pu être chargés.</p>
         <p>{error}</p>
       </div>
-      <button type="button" className={secondary} onClick={() => dispatch(loadClientPreferences({ force: true }))}>Réessayer</button>
+      <button
+        type="button"
+        className={secondary}
+        onClick={() => dispatch(loadClientPreferences({ force: true }))}
+      >Réessayer</button>
     </div>
   );
 }

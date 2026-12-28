@@ -32,6 +32,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.UUID;
 
+/** Construit et suit les factures associées aux commandes. */
 public class FactureService {
     private static final DateTimeFormatter FORMAT_NUM = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final BigDecimal CENT = new BigDecimal("100");
@@ -48,21 +49,30 @@ public class FactureService {
         this.db = db;
     }
 
-    public record RemboursementAudit(long id,long paiementId,BigDecimal montant,String motif,String date,String caissier,String responsable,String serveur){}
-    public java.util.List<RemboursementAudit> remboursements(long factureId){
-        return db.withConnection(conn->{
-            var list=new java.util.ArrayList<RemboursementAudit>();
-            try(var ps=conn.prepareStatement("""
+    public record RemboursementAudit(long id, long paiementId, BigDecimal montant, String motif, String date,
+            String caissier, String responsable, String serveur) {}
+
+    public java.util.List<RemboursementAudit> remboursements(long factureId) {
+        return db.withConnection(conn -> {
+            var list = new java.util.ArrayList<RemboursementAudit>();
+            try (var ps = conn.prepareStatement("""
                 SELECT a.*, CONCAT(c.prenom,' ',c.nom) AS caissier,CONCAT(r.prenom,' ',r.nom) AS responsable,
                 CONCAT(s.prenom,' ',s.nom) AS serveur FROM autorisation_remboursement a
                 JOIN paiement p ON p.id=a.paiement_id
                 LEFT JOIN employe c ON c.id=a.caissier_id LEFT JOIN employe r ON r.id=a.responsable_id
                 LEFT JOIN employe s ON s.id=a.serveur_id WHERE p.facture_id=? ORDER BY a.id DESC
-                """)){
-                ps.setLong(1,factureId);try(var rs=ps.executeQuery()){while(rs.next())list.add(new RemboursementAudit(rs.getLong("id"),rs.getLong("paiement_id"),rs.getBigDecimal("montant"),rs.getString("motif"),rs.getTimestamp("date_creation").toLocalDateTime().toString(),rs.getString("caissier"),rs.getString("responsable"),rs.getString("serveur")));}
-            }return list;
+                """)) {
+                ps.setLong(1, factureId);
+                try (var rs = ps.executeQuery()) {
+                    while (rs.next()) list.add(new RemboursementAudit(rs.getLong("id"), rs.getLong("paiement_id"),
+                            rs.getBigDecimal("montant"), rs.getString("motif"), rs.getTimestamp("date_creation").toLocalDateTime()
+                            .toString(), rs.getString("caissier"), rs.getString("responsable"), rs.getString("serveur")));
+                }
+            }
+            return list;
         });
     }
+
     public FactureDetailDto getById(long id) {
         Facture f = factures.findById(id)
                 .orElseThrow(() -> new NotFoundException("Facture introuvable"));
@@ -86,18 +96,44 @@ public class FactureService {
         );
     }
 
-    public FactureDetailDto parReference(String ref){return detail(factures.findByNumero(ref).orElseThrow(()->new NotFoundException("Facture introuvable")));}
-    public byte[] addition(long commandeId,AuthUser auteur){try{return FacturePdf.creerAddition(getByCommandeId(commandeId,auteur),articlesPdf(commandeId));}catch(IOException e){throw new UncheckedIOException(e);}}
+    public FactureDetailDto parReference(String ref) {
+        return detail(factures.findByNumero(ref).orElseThrow(() -> new NotFoundException("Facture introuvable")));
+    }
+
+    public byte[] addition(long commandeId, AuthUser auteur) {
+        try {
+            return FacturePdf.creerAddition(getByCommandeId(commandeId, auteur), articlesPdf(commandeId));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     public byte[] exporterPdf(long id) {
         FactureDetailDto detail = getById(id);
         try {
-            return FacturePdf.creer(detail,articlesPdf(detail.facture().commandeId()));
+            return FacturePdf.creer(detail, articlesPdf(detail.facture().commandeId()));
         } catch (IOException e) {
             throw new UncheckedIOException("Impossible de générer le PDF de la facture", e);
         }
     }
 
-    private java.util.List<String> articlesPdf(long id){return db.withConnection(c->{try(var p=c.prepareStatement("SELECT p.nom,l.quantite,l.prix_unitaire_applique FROM ligne_commande l JOIN produit p ON p.id=l.produit_id WHERE l.commande_id=? ORDER BY l.id")){p.setLong(1,id);try(var rs=p.executeQuery()){var lines=new java.util.ArrayList<String>();while(rs.next()){var quantite=rs.getInt(2);var prix=rs.getBigDecimal(3);lines.add(quantite+" x "+rs.getString(1)+" : "+prix.multiply(BigDecimal.valueOf(quantite)).toPlainString()+" MAD");}return lines;}}});}
+    private java.util.List<String> articlesPdf(long id) {
+        return db.withConnection(c -> {
+            try (var p = c.prepareStatement("SELECT p.nom,l.quantite,l.prix_unitaire_applique FROM ligne_commande l JOIN produit p ON p.id=l.produit_id WHERE l.commande_id=? ORDER BY l.id")) {
+                p.setLong(1, id);
+                try (var rs = p.executeQuery()) {
+                    var lines = new java.util.ArrayList<String>();
+                    while (rs.next()) {
+                        var quantite = rs.getInt(2);
+                        var prix = rs.getBigDecimal(3);
+                        lines.add(quantite+" x "+rs.getString(1)+" : "+prix.multiply(BigDecimal.valueOf(quantite)).toPlainString()+" MAD");
+                    }
+                    return lines;
+                }
+            }
+        });
+    }
+
     public PageResult<Facture> lister(StatutFacture statut, LocalDate debut, LocalDate fin, int page, int taille) {
         if (debut != null && fin != null && debut.isAfter(fin)) {
             throw new ValidationException("La date de début doit être antérieure ou égale à la date de fin");
@@ -129,7 +165,7 @@ public class FactureService {
                     e.commandeId(), null, genererNumero(),
                     sousTotal, remises, frais, net
             );
-            factures.fraisReservation(factureId,reservation);
+            factures.fraisReservation(factureId, reservation);
             return null;
         });
     }
@@ -151,8 +187,9 @@ public class FactureService {
             BigDecimal net = (c.montantTotal() == null ? BigDecimal.ZERO : c.montantTotal())
                     .setScale(2, RoundingMode.HALF_UP);
             BigDecimal sousTotal = net.subtract(frais).subtract(c.fraisReservation()).max(BigDecimal.ZERO);
-            long id = factures.creer(commandeId, null, genererNumero(), sousTotal, BigDecimal.ZERO, frais, net);
-            factures.fraisReservation(id,c.fraisReservation());
+            long id = factures.creer(commandeId, null, genererNumero(), sousTotal, BigDecimal.ZERO, frais,
+                    net);
+            factures.fraisReservation(id, c.fraisReservation());
             return factures.lockById(id).orElseThrow();
         });
     }
@@ -199,18 +236,20 @@ public class FactureService {
                 throw new BusinessException("Promotion applicable uniquement sur une facture EMISE");
             }
 
-            PromoInfo promo = codePromo==null?null:chargerPromoValide(codePromo.trim());
-            BigDecimal remise = promo==null?BigDecimal.ZERO:f.sousTotal()
+            PromoInfo promo = codePromo == null ? null : chargerPromoValide(codePromo.trim());
+            BigDecimal remise = promo == null ? BigDecimal.ZERO : f.sousTotal()
                     .multiply(promo.pourcentage())
                     .divide(CENT, 2, RoundingMode.HALF_UP);
             BigDecimal net = f.sousTotal().subtract(remise).add(f.fraisLivraison()).add(f.fraisReservation())
                     .max(BigDecimal.ZERO)
                     .setScale(2, RoundingMode.HALF_UP);
 
-            factures.appliquerPromotion(factureId, promo==null?null:promo.id(), remise, net);
+            factures.appliquerPromotion(factureId, promo == null ? null : promo.id(), remise, net);
             db.withConnection(conn -> {
                 try (var ps = conn.prepareStatement("UPDATE commande SET montant_total = ? WHERE id = ?")) {
-                    ps.setBigDecimal(1, net); ps.setLong(2, commandeId); ps.executeUpdate();
+                    ps.setBigDecimal(1, net);
+                    ps.setLong(2, commandeId);
+                    ps.executeUpdate();
                 }
                 return null;
             });

@@ -133,7 +133,8 @@ function RemiseForm({ remise, disabled, onBusy, onSaved, onRefresh }) {
         className={primaryButton}
         disabled={!exact || disabled || busy || !remise.commandes.length}
       >
-        <Wallet size={18} />{" "}
+        <Wallet size={18} />
+        {" "}
         {busy
           ? "Encaissement en cours…"
           : "Encaisser et clôturer toutes les commandes"}
@@ -233,7 +234,9 @@ export default function RemisesLivreurs() {
                         setSuccess("");
                       }}
                     >
-                      <span className="grid h-11 w-11 place-items-center rounded-xl bg-platelio-accent-soft text-platelio-primary">
+                      <span
+                        className="grid h-11 w-11 place-items-center rounded-xl bg-platelio-accent-soft text-platelio-primary"
+                      >
                         <Truck size={22} />
                       </span>
                       <strong className="text-lg">{d.nom}</strong>
@@ -243,7 +246,9 @@ export default function RemisesLivreurs() {
                       <strong className="text-2xl text-platelio-primary">
                         {formatPrice(d.total)}
                       </strong>
-                      <span className="flex w-full justify-between border-t border-platelio-border pt-3 text-sm font-bold">
+                      <span
+                        className="flex w-full justify-between border-t border-platelio-border pt-3 text-sm font-bold"
+                      >
                         Voir les commandes <ChevronRight size={18} />
                       </span>
                     </button>
@@ -317,7 +322,9 @@ export default function RemisesLivreurs() {
                           <strong className="text-lg text-platelio-primary">
                             {formatPrice(c.montant)}
                           </strong>
-                          <span className="mt-auto flex justify-between border-t border-platelio-border pt-3 text-sm font-bold">
+                          <span
+                            className="mt-auto flex justify-between border-t border-platelio-border pt-3 text-sm font-bold"
+                          >
                             Voir la commande <ChevronRight size={17} />
                           </span>
                         </button>

@@ -10,9 +10,11 @@ public record LigneCommandeRequest(
         BigDecimal prixUnitaireApplique,
         String instructionsParticulieres, java.util.List<Long> ingredientsExclus
 ) {
-    public LigneCommandeRequest(Long produitId, Long posteCuisineId, Integer quantite, BigDecimal prixUnitaireApplique, String instructionsParticulieres) {
+    public LigneCommandeRequest(Long produitId, Long posteCuisineId, Integer quantite, BigDecimal prixUnitaireApplique,
+            String instructionsParticulieres) {
         this(produitId, posteCuisineId, quantite, prixUnitaireApplique, instructionsParticulieres, java.util.List.of());
     }
+
     public void validate() {
         if (produitId == null || produitId <= 0) {
             throw new ValidationException("Produit obligatoire");

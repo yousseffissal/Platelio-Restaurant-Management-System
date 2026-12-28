@@ -16,6 +16,7 @@ import com.restaurant.fournisseur.service.CommandeFournisseurService;
 import com.restaurant.fournisseur.service.FournisseurService;
 import com.restaurant.stock.service.StockService;
 
+/** Assemble les services d’approvisionnement et de communication fournisseur. */
 public class FournisseurModule implements Module {
     /** StockModule doit être chargé avant FournisseurModule dans Main. */
     public void createServices(AppContext ctx) {
@@ -32,6 +33,7 @@ public class FournisseurModule implements Module {
                 invitations, fournisseurs, gestion, stock, ctx.get(JournalService.class),
                 new SmtpFournisseurMailer(ctx.config()), ctx.config(), Clock.systemUTC()));
     }
+
     public void registerRoutes(AppContext ctx) {
         new FournisseurHandler(ctx.router(), ctx.get(FournisseurService.class), ctx.get(CommandeFournisseurService.class),
                 ctx.get(InvitationFournisseurService.class));

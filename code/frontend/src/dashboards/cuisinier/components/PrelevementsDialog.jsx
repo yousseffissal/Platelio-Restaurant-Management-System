@@ -13,9 +13,20 @@ export default function PrelevementsDialog({ligne,onClose}){
   return <Modal title={`Lots à prélever · ${ligne.produit}`} wide="xl" onClose={onClose}>
     <div className="space-y-3 p-5">
       {!!req.data?.length && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Prélevez physiquement les quantités dans les lots indiqués. Ces sorties sont déjà enregistrées pour ce plat : aucune nouvelle déduction n’est nécessaire.</p>}
-      <ErrorNotice message={req.error} retry={req.refresh}/>
-      {req.loading?<Loading/>:req.data&&<DataTable rows={req.data} columns={[{label:"Ingrédient",key:"ingredient"},{label:"Lot à prélever",key:"numeroLot"},{label:"Quantité prélevée",value:r=>quantity(r.quantite,r.unite)},{label:"Date de péremption",value:r=>r.datePeremption?formatDate(r.datePeremption):"Sans date"}]} empty="Aucun prélèvement enregistré pour ce plat."/>}
-      <div className="flex justify-end"><button type="button" className={secondaryButton} onClick={onClose}>Fermer</button></div>
+      <ErrorNotice message={req.error} retry={req.refresh} />
+      {req.loading?<Loading/>:req.data&&<DataTable
+        rows={req.data}
+        columns={[
+        {label:"Ingrédient",key:"ingredient"},
+        {label:"Lot à prélever",key:"numeroLot"},
+        {label:"Quantité prélevée",value:r=>quantity(r.quantite,r.unite)},
+        {label:"Date de péremption",value:r=>r.datePeremption?formatDate(r.datePeremption):"Sans date"}
+      ]}
+        empty="Aucun prélèvement enregistré pour ce plat."
+      />}
+      <div className="flex justify-end">
+        <button type="button" className={secondaryButton} onClick={onClose}>Fermer</button>
+      </div>
     </div>
   </Modal>;
 }

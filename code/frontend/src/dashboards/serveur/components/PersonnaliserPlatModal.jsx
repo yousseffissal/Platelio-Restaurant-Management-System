@@ -34,7 +34,10 @@ export default function PersonnaliserPlatModal({
         setPricing(detail);
       })
       .catch(() => {
-        if (!controller.signal.aborted) { setIngredients(extractIngredients(product)); setError("Impossible d’actualiser la composition. Vérifiez les ingrédients avant de confirmer."); }
+        if (!controller.signal.aborted) {
+          setIngredients(extractIngredients(product));
+          setError("Impossible d’actualiser la composition. Vérifiez les ingrédients avant de confirmer.");
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -84,13 +87,14 @@ export default function PersonnaliserPlatModal({
     <Modal title={product.nom} appearance="admin" onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
         <ErrorNotice message={error} />
-        <div className="flex items-center justify-between rounded-xl bg-platelio-subtle px-4 py-3 text-sm">
+        <div
+          className="flex items-center justify-between rounded-xl bg-platelio-subtle px-4 py-3 text-sm"
+        >
           <span className="font-medium text-platelio-muted">Prix unitaire</span>
           <span className="text-base font-extrabold text-platelio-primary">
             {formatPrice(unitPrice)}
           </span>
         </div>
-
         <Field label="Quantité">
           <div className="flex items-center gap-3">
             <button
@@ -119,7 +123,6 @@ export default function PersonnaliserPlatModal({
             </button>
           </div>
         </Field>
-
         <Field label="Ingrédients à retirer (optionnel)">
           {loading ? (
             <Loading />
@@ -128,7 +131,9 @@ export default function PersonnaliserPlatModal({
               Aucun ingrédient personnalisable pour ce plat. Utilisez les instructions cuisine ci-dessous.
             </p>
           ) : (
-            <div className="grid max-h-48 gap-2 overflow-y-auto rounded-xl border border-platelio-panel p-3 sm:grid-cols-2">
+            <div
+              className="grid max-h-48 gap-2 overflow-y-auto rounded-xl border border-platelio-panel p-3 sm:grid-cols-2"
+            >
               {ingredients.map((ing) => {
                 const checked = ing.retirable && excluded.has(ing.id);
                 return (
@@ -148,7 +153,9 @@ export default function PersonnaliserPlatModal({
                       className="accent-platelio-primary"
                     />
                     <span className={checked ? "font-semibold line-through" : ""}>
-                      {ing.retirable ? "Sans " : ""}{ing.nom}{!ing.retirable && " (indispensable)"}
+                      {ing.retirable ? "Sans " : ""}
+                      {ing.nom}
+                      {!ing.retirable && " (indispensable)"}
                     </span>
                   </label>
                 );
@@ -156,7 +163,6 @@ export default function PersonnaliserPlatModal({
             </div>
           )}
         </Field>
-
         <Field label={`Instructions cuisine (${instructions.length}/255)`}>
           <textarea
             className={inputStyle}
@@ -167,10 +173,13 @@ export default function PersonnaliserPlatModal({
             onChange={(e) => setInstructions(e.target.value)}
           />
         </Field>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-platelio-border pt-4">
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-platelio-border pt-4"
+        >
           <span className="text-sm font-bold text-platelio-dark">
-            Sous-total : <span className="text-platelio-primary">{formatPrice(unitPrice * quantite)}</span>
+            Sous-total : <span className="text-platelio-primary">
+              {formatPrice(unitPrice * quantite)}
+            </span>
           </span>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondaryButton} onClick={onClose}>

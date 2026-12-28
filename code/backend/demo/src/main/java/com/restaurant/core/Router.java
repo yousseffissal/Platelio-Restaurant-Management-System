@@ -5,6 +5,7 @@ import com.sun.net.httpserver.*;
 import java.util.*;
 import java.util.regex.*;
 
+/** Associe les routes HTTP à leurs handlers et contrôle les rôles autorisés. */
 public class Router implements HttpHandler {
     private record Route(String method, Pattern pattern, List<String> params, Set<Role> roles, Handler handler) {
     }

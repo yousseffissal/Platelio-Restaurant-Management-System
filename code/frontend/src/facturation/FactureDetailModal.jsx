@@ -65,7 +65,11 @@ function PaiementRow({ paiement, isAdmin, busy, onRefund }) {
   async function submitRefund(e) {
     e.preventDefault();
     if (!canRefund || busy) return;
-    const ok = await onRefund(paiement.id, Number(montant.replace(",", ".")), motif.trim(),{matriculeResponsable:matricule,motDePasseResponsable:password,codeAutorisation:code});
+    const ok = await onRefund(paiement.id, Number(montant.replace(",", ".")), motif.trim(),{
+      matriculeResponsable:matricule,
+      motDePasseResponsable:password,
+      codeAutorisation:code
+    });
     setPassword("");setCode("");
     if (ok) {
       setOpen(false);
@@ -105,13 +109,11 @@ function PaiementRow({ paiement, isAdmin, busy, onRefund }) {
           )}
         </div>
       </div>
-
       {paiement.motifRemboursement && (
         <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-800">
           Motif du remboursement : {paiement.motifRemboursement}
         </p>
       )}
-
       {canRefund && !open && (
         <div className="flex justify-end">
           <button
@@ -127,7 +129,6 @@ function PaiementRow({ paiement, isAdmin, busy, onRefund }) {
           </button>
         </div>
       )}
-
       {canRefund && open && (
         <form
           onSubmit={submitRefund}
@@ -160,15 +161,45 @@ function PaiementRow({ paiement, isAdmin, busy, onRefund }) {
               />
             </Field>
           </div>
-          <Field label="Matricule du responsable"><input required autoComplete="off" className={inputStyle} value={matricule} onChange={e=>setMatricule(e.target.value)}/></Field>
-          <Field label="Mot de passe personnel du responsable"><input type="password" required autoComplete="off" className={inputStyle} value={password} onChange={e=>setPassword(e.target.value)}/></Field>
-          <Field label="Code commun de remboursement"><input type="password" required autoComplete="off" className={inputStyle} value={code} onChange={e=>setCode(e.target.value)}/></Field>
+          <Field label="Matricule du responsable">
+            <input
+              required
+              autoComplete="off"
+              className={inputStyle}
+              value={matricule}
+              onChange={e=>setMatricule(e.target.value)}
+            />
+          </Field>
+          <Field label="Mot de passe personnel du responsable">
+            <input
+              type="password"
+              required
+              autoComplete="off"
+              className={inputStyle}
+              value={password}
+              onChange={e=>setPassword(e.target.value)}
+            />
+          </Field>
+          <Field label="Code commun de remboursement">
+            <input
+              type="password"
+              required
+              autoComplete="off"
+              className={inputStyle}
+              value={code}
+              onChange={e=>setCode(e.target.value)}
+            />
+          </Field>
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
               disabled={busy}
               className={secondaryButton}
-              onClick={() => {setOpen(false);setPassword("");setCode("");}}
+              onClick={() => {
+                setOpen(false);
+                setPassword("");
+                setCode("");
+              }}
             >
               Annuler
             </button>
@@ -223,7 +254,12 @@ export default function FactureDetailModal({
   const paiements = detail?.paiements || [];
   const reste = Number(detail?.resteAPayer ?? 0);
 
-  const canApplyPromo = canManage && facture?.statut === "EMISE" && !["TERMINEE", "ANNULEE", "LIVREE", "EN_LIVRAISON"].includes(detail?.statutCommande);
+  const canApplyPromo = canManage && facture?.statut === "EMISE" && ![
+    "TERMINEE",
+    "ANNULEE",
+    "LIVREE",
+    "EN_LIVRAISON"
+  ].includes(detail?.statutCommande);
   const canEncaisser =
     role === ROLES.CAISSIER &&
     ["SERVIE","TERMINEE"].includes(detail?.statutCommande) &&
@@ -256,7 +292,12 @@ export default function FactureDetailModal({
 
   async function removePromo(){
     if(busy)return;setBusy(true);setError("");
-    try{const updated=await factureApi.retirerPromotion(facture.id);setOverride(updated);setPayMontant("");onChanged?.(updated);}
+    try{
+      const updated=await factureApi.retirerPromotion(facture.id);
+      setOverride(updated);
+      setPayMontant("");
+      onChanged?.(updated);
+    }
     catch(err){setError(errorMessage(err));}finally{setBusy(false);}
   }
   async function submitPaiement(e) {
@@ -339,14 +380,15 @@ export default function FactureDetailModal({
         <ErrorNotice message={req.error} retry={req.refresh} />
         <ErrorNotice message={error} />
         <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
-
         {req.loading && !detail ? (
           <Loading />
         ) : (
           facture && (
             <>
               {/* En-tête */}
-              <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-platelio-border bg-platelio-subtle/60 p-4">
+              <div
+                className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-platelio-border bg-platelio-subtle/60 p-4"
+              >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <ReceiptText size={20} className="text-platelio-primary" />
@@ -371,7 +413,6 @@ export default function FactureDetailModal({
                   </button>
                 )}
               </div>
-
               {/* Totaux */}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div className={`${panelStyle} p-4`}>
@@ -409,7 +450,6 @@ export default function FactureDetailModal({
                   </strong>
                 </div>
               </div>
-
               {/* Code promotionnel global */}
               {canApplyPromo && (
                 <form
@@ -436,10 +476,9 @@ export default function FactureDetailModal({
                   >
                     <Tag size={16} /> Appliquer
                   </button>
-                {facture.promotionId!=null && <button type="button" className={secondaryButton} disabled={busy} onClick={removePromo}>Retirer le code</button>}
+                  {facture.promotionId!=null && <button type="button" className={secondaryButton} disabled={busy} onClick={removePromo}>Retirer le code</button>}
                 </form>
               )}
-
               {/* Formulaire d'encaissement */}
               {canEncaisser && (
                 <form
@@ -497,21 +536,33 @@ export default function FactureDetailModal({
                       Laissez le montant vide pour solder la totalité ({formatPrice(reste)}).
                     </p>
                     <button type="submit" disabled={busy} className={primaryButton}>
-                      <CreditCard size={16} />{" "}
+                      <CreditCard size={16} />
+                      {" "}
                       {busy ? "Enregistrement…" : "Encaisser ce montant"}
                     </button>
                   </div>
                 </form>
               )}
-
-              {canManage&&<><ErrorNotice message={audit.error}/>{audit.data?.length>0&&<section className="space-y-2"><h3 className="font-bold">Autorisations de remboursement</h3>{audit.data.map(a=><div key={a.id} className="rounded-xl border border-red-200 p-3 text-sm"><strong className="text-red-700">{formatPrice(a.montant)}</strong> · Paiement #{a.paiementId} · {formatDate(a.date,true)}<p>{a.motif}</p><p>Caissier : {a.caissier||"—"} · Responsable : {a.responsable||"—"} · Serveur : {a.serveur||"—"}</p></div>)}</section>}</>}
+              {canManage&&<>
+                <ErrorNotice message={audit.error} />
+                {audit.data?.length>0&&<section className="space-y-2">
+                <h3 className="font-bold">Autorisations de remboursement</h3>
+                {audit.data.map(a=><div key={a.id} className="rounded-xl border border-red-200 p-3 text-sm"><strong className="text-red-700">
+                {formatPrice(a.montant)}
+              </strong> · Paiement #{a.paiementId} · {formatDate(a.date,true)}<p>
+                {a.motif}
+              </p><p>Caissier : {a.caissier||"—"} · Responsable : {a.responsable||"—"} · Serveur : {a.serveur||"—"}</p></div>)}
+              </section>}
+              </>}
               {/* Historique des paiements */}
               <section className="space-y-3">
                 <h3 className="text-base font-bold">
                   Historique des paiements ({paiements.length})
                 </h3>
                 {paiements.length === 0 ? (
-                  <p className="rounded-2xl border border-platelio-border bg-platelio-subtle/40 px-4 py-6 text-center text-sm text-platelio-muted">
+                  <p
+                    className="rounded-2xl border border-platelio-border bg-platelio-subtle/40 px-4 py-6 text-center text-sm text-platelio-muted"
+                  >
                     Aucun paiement enregistré pour cette facture.
                   </p>
                 ) : (

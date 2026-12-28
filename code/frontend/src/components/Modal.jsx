@@ -35,7 +35,9 @@ export default function Modal({
         if (!busy) onClose();
       }}
     >
-      <header className={`sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-platelio-border bg-white py-4 ${appearance === "admin" ? "px-4 sm:px-6" : "px-6"}`}>
+      <header
+        className={`sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-platelio-border bg-white py-4 ${appearance === "admin" ? "px-4 sm:px-6" : "px-6"}`}
+      >
         <h2 id={titleId} className="text-lg font-bold">
           {title}
         </h2>

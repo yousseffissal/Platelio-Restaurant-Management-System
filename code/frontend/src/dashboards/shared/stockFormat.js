@@ -10,4 +10,7 @@ export const chargeLabels = {
 export const quantity = (n,u) => Number(n??0).toLocaleString("fr-FR",{maximumFractionDigits:6})+" "+(u??"");
 export const money = n => n==null?"Non valorisé":Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" DH";
 export const unitMoney = n => n==null?"Non renseigné":Number(n).toLocaleString("fr-FR",{maximumFractionDigits:6})+" DH";
-export const currentMonth = () => {const today=localDate();return {debut:today.slice(0,8)+"01",fin:today};};
+export const currentMonth = () => {
+  const today=localDate();
+  return {debut:today.slice(0,8)+"01",fin:today};
+};

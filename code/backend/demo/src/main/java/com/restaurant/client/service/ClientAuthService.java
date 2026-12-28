@@ -21,6 +21,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 
+/** Gère l’authentification et les sessions des comptes clients. */
 public class ClientAuthService implements ClientAuthResolver {
     private final ClientService clients;
     private final CompteClientDao comptes;
@@ -32,7 +33,7 @@ public class ClientAuthService implements ClientAuthResolver {
     private final String hashFactice = PasswordHasher.hash(UUID.randomUUID().toString());
 
     public ClientAuthService(ClientService clients, CompteClientDao comptes,
-                             SessionClientDao sessions, JwtService jwt, Database db) {
+            SessionClientDao sessions, JwtService jwt, Database db) {
         this.clients = clients;
         this.comptes = comptes;
         this.sessions = sessions;

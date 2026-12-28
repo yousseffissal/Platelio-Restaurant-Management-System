@@ -86,14 +86,20 @@ export default function Journal() {
           <RefreshCw size={17} /> Actualiser
         </button>
       </PageHeading>
-      <ErrorNotice message={exportError}/>
+      <ErrorNotice message={exportError} />
       <ErrorNotice message={employees.error} retry={employees.refresh} />
       <Panel>
         <form
           onSubmit={search}
           className="grid items-end gap-4 border-b border-platelio-border p-5 sm:grid-cols-2 xl:grid-cols-[1.3fr_1.2fr_1fr_1fr_auto]"
         >
-          <div className="sm:col-span-2 xl:col-span-5"><TextSearch value={filters.q} onChange={v=>change("q",v)} placeholder="Auteur, action, date, détails…"/></div>
+          <div className="sm:col-span-2 xl:col-span-5">
+            <TextSearch
+              value={filters.q}
+              onChange={v=>change("q",v)}
+              placeholder="Auteur, action, date, détails…"
+            />
+          </div>
           <Field label="Auteur de l’action">
             <select
               className={inputStyle}
@@ -151,11 +157,18 @@ export default function Journal() {
             </div>
           )}
         </form>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-3">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-3"
+        >
           <p className="text-sm font-semibold">
             {data ? `${data.total} opération(s)` : "Opérations"}
           </p>
-          <button type="button" className={secondaryButton} disabled={exporting || !data?.total} onClick={exportJournal}><Download size={16}/> {exporting?"Export…":"CSV"}</button>
+          <button
+            type="button"
+            className={secondaryButton}
+            disabled={exporting || !data?.total}
+            onClick={exportJournal}
+          ><Download size={16} /> {exporting?"Export…":"CSV"}</button>
           <label className="flex items-center gap-2 text-xs font-medium text-platelio-muted">
             Par page
             <select

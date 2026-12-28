@@ -17,5 +17,10 @@ public record Commande(
         Long tableId,
         Long reservationId, BigDecimal fraisReservation
 ) {
- public Commande(long id,String numeroUnique,LocalDateTime dateCreation,ModeConsommation modeConsommation,StatutCommande statut,BigDecimal fraisLivraison,BigDecimal montantTotal,int estimationPreparationMin,Long employeId,Long clientId,Long tableId,Long reservationId){this(id,numeroUnique,dateCreation,modeConsommation,statut,fraisLivraison,montantTotal,estimationPreparationMin,employeId,clientId,tableId,reservationId,BigDecimal.ZERO);}
+    public Commande(long id, String numeroUnique, LocalDateTime dateCreation, ModeConsommation modeConsommation,
+            StatutCommande statut, BigDecimal fraisLivraison, BigDecimal montantTotal, int estimationPreparationMin,
+            Long employeId, Long clientId, Long tableId, Long reservationId) {
+        this(id, numeroUnique, dateCreation, modeConsommation, statut, fraisLivraison, montantTotal, estimationPreparationMin,
+                employeId, clientId, tableId, reservationId, BigDecimal.ZERO);
+    }
 }

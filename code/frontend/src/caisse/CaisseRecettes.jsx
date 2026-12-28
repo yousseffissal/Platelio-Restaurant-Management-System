@@ -73,32 +73,28 @@ function Summary({ jour, title }) {
           <p className="text-sm font-semibold text-platelio-muted">
             {title} · {dateLabel(jour.date)}
           </p>
-
           <p className="mt-2 text-3xl font-extrabold text-platelio-primary sm:text-4xl">
             {formatPrice(jour.total)}
           </p>
-
           <p className="mt-1 text-sm text-platelio-muted">
             {jour.nombre} commande(s) encaissée(s)
           </p>
         </div>
-
         <Wallet size={36} className="text-platelio-primary" />
       </div>
-
       <div className="grid gap-3 sm:grid-cols-3">
         {entries.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
             className={`${panelStyle} flex items-center gap-3 p-4`}
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-platelio-accent-soft text-platelio-primary">
+            <span
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-platelio-accent-soft text-platelio-primary"
+            >
               <Icon size={20} />
             </span>
-
             <div className="min-w-0">
               <p className="text-sm text-platelio-muted">{label}</p>
-
               <strong className="break-words text-lg">
                 {formatPrice(value)}
               </strong>
@@ -147,7 +143,11 @@ const orderColumns = [
   { label: "Mode de consommation", value: (c) => modes[c.mode] ?? c.mode },
   { label: "Livreur", key: "livreur" },
   { label: "Auteur du mouvement", key: "caissier" },
-  { label: "Mouvement", value: (c) => ({ ENCAISSEMENT: "Encaissement", REMBOURSEMENT: "Remboursement", REENCAISSEMENT: "Réencaissement" }[c.type] ?? c.type) },
+  { label: "Mouvement", value: (c) => ({
+    ENCAISSEMENT: "Encaissement",
+    REMBOURSEMENT: "Remboursement",
+    REENCAISSEMENT: "Réencaissement"
+  }[c.type] ?? c.type) },
   {
     label: "Date et heure du mouvement",
     value: (c) => dateOrder(c.dateEncaissement),
@@ -157,7 +157,9 @@ const orderColumns = [
     label: "Montant net (DH)",
     key: "montant",
     render: (c) => (
-      <strong className={"whitespace-nowrap "+(Number(c.montant)<0?"text-red-700":"text-platelio-primary")}>
+      <strong
+        className={"whitespace-nowrap "+(Number(c.montant)<0?"text-red-700":"text-platelio-primary")}
+      >
         {formatPrice(c.montant)}
       </strong>
     ),
@@ -290,7 +292,8 @@ function DailyDialog({ date, onClose }) {
       <div className="min-w-0 space-y-4 p-4 sm:p-6">
         {view !== "summary" && (
           <button type="button" className={secondaryButton} onClick={back}>
-            <ArrowLeft size={17} />{" "}
+            <ArrowLeft size={17} />
+            {" "}
             {view === "detail"
               ? "Retour aux commandes"
               : "Retour au récapitulatif"}

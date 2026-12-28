@@ -3,17 +3,29 @@ package com.restaurant.core;
 import java.sql.*;
 import java.util.*;
 
+/** Regroupe les opérations JDBC communes et le mapping des résultats. */
 public abstract class GenericDao<T, ID> {
     protected final Database db;
     private final String table;
     private final RowMapper<T> mapper;
 
     protected GenericDao(Database db, String table, RowMapper<T> mapper) {
-        this.db = db; this.table = table; this.mapper = mapper;
+        this.db = db;
+        this.table = table;
+        this.mapper = mapper;
     }
-    public Optional<T> findById(ID id) { return queryOne("SELECT * FROM " + table + " WHERE id = ?", id); }
-    public List<T> findAll() { return query("SELECT * FROM " + table); }
-    public boolean deleteById(ID id) { return update("DELETE FROM " + table + " WHERE id = ?", id) > 0; }
+
+    public Optional<T> findById(ID id) {
+        return queryOne("SELECT * FROM " + table + " WHERE id = ?", id);
+    }
+
+    public List<T> findAll() {
+        return query("SELECT * FROM " + table);
+    }
+
+    public boolean deleteById(ID id) {
+        return update("DELETE FROM " + table + " WHERE id = ?", id) > 0;
+    }
 
     protected List<T> query(String sql, Object... params) {
         return db.withConnection(c -> {
@@ -27,7 +39,10 @@ public abstract class GenericDao<T, ID> {
             }
         });
     }
-    protected Optional<T> queryOne(String sql, Object... params) { return query(sql, params).stream().findFirst(); }
+
+    protected Optional<T> queryOne(String sql, Object... params) {
+        return query(sql, params).stream().findFirst();
+    }
 
     protected int update(String sql, Object... params) {
         return db.withConnection(c -> {
@@ -37,6 +52,7 @@ public abstract class GenericDao<T, ID> {
             }
         });
     }
+
     /** Renvoie la clé générée. */
     protected long insert(String sql, Object... params) {
         return db.withConnection(c -> {
@@ -50,7 +66,8 @@ public abstract class GenericDao<T, ID> {
             }
         });
     }
-    //associe les parametre a la request sql preparee
+
+    // Associe les paramètres à la requête préparée.
     private static void bind(PreparedStatement ps, Object... params) throws SQLException {
         for (int i = 0; i < params.length; i++) ps.setObject(i + 1, params[i]);
     }

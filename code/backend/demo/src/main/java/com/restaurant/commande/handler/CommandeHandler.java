@@ -12,6 +12,7 @@ import com.restaurant.core.exception.ForbiddenException;
 import java.util.Locale;
 import java.util.Set;
 
+/** Expose les routes de gestion des commandes du personnel. */
 public class CommandeHandler {
     record AnnulationRequest(String motif) {}
 

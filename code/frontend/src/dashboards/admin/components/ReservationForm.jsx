@@ -10,7 +10,13 @@ import { inputStyle, primaryButton, secondaryButton } from "../styles";
 const EMPTY_CLIENT = { prenom: "", nom: "", telephone: "", email: "" };
 
 export default function ReservationForm({ onClose, onSaved }) {
-  const [values, setValues] = useState({ date: todayISO(), slot: "", personnes: 0, tableId: "", notes: "" });
+  const [values, setValues] = useState({
+    date: todayISO(),
+    slot: "",
+    personnes: 0,
+    tableId: "",
+    notes: ""
+  });
   const [clientMode, setClientMode] = useState("existing");
   const [client, setClient] = useState(null);
   const [newClient, setNewClient] = useState(EMPTY_CLIENT);
@@ -34,7 +40,11 @@ export default function ReservationForm({ onClose, onSaved }) {
 
   const set = (key) => (e) => {
     const value = e.target.value;
-    setValues((v) => ({ ...v, [key]: value, ...(key === "personnes" ? { tableId: "", slot: "" } : ["date","tableId"].includes(key) ? { slot: "" } : {}) }));
+    setValues((v) => ({
+      ...v,
+      [key]: value,
+      ...(key === "personnes" ? { tableId: "", slot: "" } : ["date","tableId"].includes(key) ? { slot: "" } : {})
+    }));
   };
 
   const setNewField = (key) => (e) => {
@@ -67,7 +77,10 @@ export default function ReservationForm({ onClose, onSaved }) {
         .then((items) => !cancelled && setSearchResult({ query: trimmedQuery, items }))
         .catch(() => !cancelled && setSearchResult({ query: trimmedQuery, items: [] }));
     }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [clientMode, trimmedQuery]);
 
   useEffect(() => {
@@ -162,30 +175,49 @@ export default function ReservationForm({ onClose, onSaved }) {
         <ErrorNotice message={error} />
         <Field label="Client">
           <div className="mb-2 flex gap-1 rounded-xl bg-platelio-background/70 p-1">
-            <button type="button" className={tabClass(clientMode === "existing")} onClick={() => switchMode("existing")}>
+            <button
+              type="button"
+              className={tabClass(clientMode === "existing")}
+              onClick={() => switchMode("existing")}
+            >
               <Search size={14} /> Client existant
             </button>
-            <button type="button" className={tabClass(clientMode === "new")} onClick={() => switchMode("new")}>
+            <button
+              type="button"
+              className={tabClass(clientMode === "new")}
+              onClick={() => switchMode("new")}
+            >
               <UserPlus size={14} /> Nouveau client
             </button>
           </div>
-
           {clientMode === "existing" ? (
             client ? (
-              <div className="flex items-center justify-between rounded-xl border border-platelio-panel bg-platelio-background/60 px-3 py-2.5 text-sm">
+              <div
+                className="flex items-center justify-between rounded-xl border border-platelio-panel bg-platelio-background/60 px-3 py-2.5 text-sm"
+              >
                 <span className="flex min-w-0 flex-wrap items-center gap-2 font-semibold">
                   <UserRound size={17} className="text-platelio-primary" />
                   {`${client.prenom ?? ""} ${client.nom}`.trim()}
-                  {client.telephone && <span className="font-normal text-platelio-muted">{client.telephone}</span>}
+                  {client.telephone && <span className="font-normal text-platelio-muted">
+                    {client.telephone}
+                  </span>}
                 </span>
-                <button type="button" aria-label="Changer de client" onClick={() => setClient(null)} className="rounded-md p-1 text-platelio-muted hover:bg-white">
+                <button
+                  type="button"
+                  aria-label="Changer de client"
+                  onClick={() => setClient(null)}
+                  className="rounded-md p-1 text-platelio-muted hover:bg-white"
+                >
                   <X size={16} />
                 </button>
               </div>
             ) : (
               <div className="space-y-2">
                 <div className="relative">
-                  <Search size={17} className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light" />
+                  <Search
+                    size={17}
+                    className="pointer-events-none absolute left-3 top-3.5 text-platelio-muted-light"
+                  />
                   <input
                     className={`${inputStyle} pl-9`}
                     placeholder="Nom ou téléphone du client…"
@@ -194,13 +226,19 @@ export default function ReservationForm({ onClose, onSaved }) {
                     maxLength={80}
                   />
                   {results.length > 0 && (
-                    <ul className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-platelio-panel bg-white shadow-lg">
+                    <ul
+                      className="absolute z-10 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-platelio-panel bg-white shadow-lg"
+                    >
                       {results.map((c) => (
                         <li key={c.id}>
                           <button
                             type="button"
                             className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-platelio-background"
-                            onClick={() => { setClient(c); setSearchResult({ query: "", items: [] }); setQuery(""); }}
+                            onClick={() => {
+                              setClient(c);
+                              setSearchResult({ query: "", items: [] });
+                              setQuery("");
+                            }}
                           >
                             <span className="font-medium">{`${c.prenom ?? ""} ${c.nom}`.trim()}</span>
                             <span className="text-xs text-platelio-muted">{c.telephone}</span>
@@ -211,9 +249,15 @@ export default function ReservationForm({ onClose, onSaved }) {
                   )}
                 </div>
                 {hasSearched && results.length === 0 && (
-                  <div className="flex flex-wrap items-center justify-center gap-2 px-3 py-3 text-center text-xs text-platelio-muted">
+                  <div
+                    className="flex flex-wrap items-center justify-center gap-2 px-3 py-3 text-center text-xs text-platelio-muted"
+                  >
                     <span>Aucun client trouvé pour « {trimmedQuery} ».</span>
-                    <button type="button" className="font-semibold text-platelio-primary hover:underline" onClick={switchToNewFromQuery}>
+                    <button
+                      type="button"
+                      className="font-semibold text-platelio-primary hover:underline"
+                      onClick={switchToNewFromQuery}
+                    >
                       Créer ce client
                     </button>
                   </div>
@@ -221,7 +265,9 @@ export default function ReservationForm({ onClose, onSaved }) {
               </div>
             )
           ) : (
-            <div className="grid gap-3 rounded-xl border border-platelio-panel bg-platelio-background/40 p-3 sm:grid-cols-2">
+            <div
+              className="grid gap-3 rounded-xl border border-platelio-panel bg-platelio-background/40 p-3 sm:grid-cols-2"
+            >
               <input
                 className={inputStyle}
                 placeholder="Prénom *"
@@ -259,15 +305,39 @@ export default function ReservationForm({ onClose, onSaved }) {
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Date">
-            <input className={inputStyle} type="date" required min={todayISO()} value={values.date} onChange={set("date")} />
+            <input
+              className={inputStyle}
+              type="date"
+              required
+              min={todayISO()}
+              value={values.date}
+              onChange={set("date")}
+            />
           </Field>
           <Field label="Personnes">
-            <input className={inputStyle} type="number" min="0" max="50" required value={values.personnes} onChange={set("personnes")} />
+            <input
+              className={inputStyle}
+              type="number"
+              min="0"
+              max="50"
+              required
+              value={values.personnes}
+              onChange={set("personnes")}
+            />
           </Field>
         </div>
         <Field label="Table avec réservation">
           <div className="grid gap-2 sm:grid-cols-2">
-            {available.map(t=><button key={t.id} type="button" onClick={()=>setValues(v=>({...v,tableId:String(t.id),slot:""}))} className={`rounded-xl border p-3 text-left text-sm ${table?.id===t.id?"border-platelio-primary bg-platelio-background":"border-platelio-border"}`}>
+            {available.map(t=><button
+              key={t.id}
+              type="button"
+              onClick={()=>setValues(v=>({
+              ...v,
+              tableId:String(t.id),
+              slot:""
+            }))}
+              className={`rounded-xl border p-3 text-left text-sm ${table?.id===t.id?"border-platelio-primary bg-platelio-background":"border-platelio-border"}`}
+            >
               <strong>Table {t.numero} · {t.capacite} places</strong>
               <p>{t.localisation||"Salle"} · +{t.supplementReservation||0} MAD</p>
             </button>)}
@@ -276,17 +346,38 @@ export default function ReservationForm({ onClose, onSaved }) {
         </Field>
         {table&&<Field label="Créneaux disponibles (2 heures)">
           <div className="flex flex-wrap gap-2">
-          {slots.map(slot=><button key={slot} type="button" onClick={()=>setValues(v=>({...v,slot}))} className={slot===values.slot?primaryButton:secondaryButton}>{slot} – {addTwoHours(values.date+"T"+slot).slice(11)}</button>)}
+            {slots.map(slot=><button
+            key={slot}
+            type="button"
+            onClick={()=>setValues(v=>({...v,slot}))}
+            className={slot===values.slot?primaryButton:secondaryButton}
+          >{slot} – {addTwoHours(values.date+"T"+slot).slice(11)}</button>)}
           </div>
           {slotResult?.key!==slotKey?"Chargement…":!slots.length?"Aucun créneau disponible.":null}
         </Field>}
-        {fee!==null&&Number(values.personnes)>0&&<div className="rounded-xl bg-platelio-background p-3 text-sm"><p>{values.personnes} × {tarif} MAD + {table.supplementReservation||0} MAD</p><strong>Frais à régler avec l’addition : {fee.toFixed(2)} MAD</strong></div>}
+        {fee!==null&&Number(values.personnes)>0&&<div className="rounded-xl bg-platelio-background p-3 text-sm">
+          <p>{values.personnes} × {tarif} MAD + {table.supplementReservation||0} MAD</p>
+          <strong>Frais à régler avec l’addition : {fee.toFixed(2)} MAD</strong>
+        </div>}
         <Field label="Notes">
-          <textarea className={inputStyle} rows={2} maxLength={500} placeholder="Anniversaire, chaise bébé, allergie…" value={values.notes} onChange={set("notes")} />
+          <textarea
+            className={inputStyle}
+            rows={2}
+            maxLength={500}
+            placeholder="Anniversaire, chaise bébé, allergie…"
+            value={values.notes}
+            onChange={set("notes")}
+          />
         </Field>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" className={secondaryButton} disabled={busy} onClick={onClose}>Annuler</button>
-          <button type="submit" className={primaryButton} disabled={busy||!table||!slots.includes(values.slot)||fee===null||Number(values.personnes)<1}>{busy ? "Création…" : "Créer la réservation"}</button>
+          <button
+            type="submit"
+            className={primaryButton}
+            disabled={busy||!table||!slots.includes(values.slot)||fee===null||Number(values.personnes)<1}
+          >
+            {busy ? "Création…" : "Créer la réservation"}
+          </button>
         </div>
       </form>
     </SalleModal>

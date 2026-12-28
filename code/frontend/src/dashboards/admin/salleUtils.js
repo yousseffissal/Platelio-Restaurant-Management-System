@@ -26,7 +26,12 @@ export const todayISO = () => toLocalISO(new Date()).slice(0, 10);
 export const addTwoHours = (iso) => toLocalISO(new Date(new Date(iso).getTime() + 2 * 3600 * 1000));
 
 export const formatTime = (iso) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-export const formatDateTime = (iso) => new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+export const formatDateTime = (iso) => new Date(iso).toLocaleString("fr-FR", {
+  day: "2-digit",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit"
+});
 
 export const TABLE_TYPE = {
   AVEC_RESERVATION: { label: "Avec réservation", tone: "border-sky-200 bg-sky-50 text-sky-700" },

@@ -57,7 +57,9 @@ export function ProductRating({ product, compact = false }) {
   const average = Number(summary.noteMoyenne) || 0;
 
   return (
-    <div className={compact ? "min-w-0" : "w-full rounded-2xl border border-client-line bg-client-soft/30 p-3 sm:p-4"}>
+    <div
+      className={compact ? "min-w-0" : "w-full rounded-2xl border border-client-line bg-client-soft/30 p-3 sm:p-4"}
+    >
       {!compact && <h2 className="mb-2 font-extrabold">Évaluations</h2>}
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1" aria-live="polite">
         <Star
@@ -104,10 +106,17 @@ export function ProductRating({ product, compact = false }) {
                 onClick={() => rate(product.id, value)}
                 className="grid h-10 w-10 place-items-center rounded-lg transition hover:bg-client-soft focus-visible:outline focus-visible:outline-client-primary disabled:opacity-50"
               >
-                <Star size={25} className={value <= personalRating ? "fill-client-yellow text-client-warning" : "text-client-warning/60"} />
+                <Star
+                  size={25}
+                  className={value <= personalRating ? "fill-client-yellow text-client-warning" : "text-client-warning/60"}
+                />
               </button>
             ))}
-            {pending && <LoaderCircle size={17} className="animate-spin text-client-primary" aria-label="Enregistrement" />}
+            {pending && <LoaderCircle
+              size={17}
+              className="animate-spin text-client-primary"
+              aria-label="Enregistrement"
+            />}
           </div>
           <p className="mt-1 text-xs text-client-muted" aria-live="polite">
             {personalRating ? `Votre note : ${personalRating}/5` : "Choisissez de 1 à 5 étoiles."}

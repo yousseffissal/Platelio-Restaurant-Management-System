@@ -16,7 +16,10 @@ export default function AssignTableDialog({ reservation, tables, onClose, onAssi
     let cancelled = false;
     getAvailableTables(reservation.dateHeure, reservation.fin, reservation.nombrePersonnes)
       .then((list) => !cancelled && setAvailable(list))
-      .catch((err) => { if (!cancelled) { setAvailable([]); setError(errorMessage(err)); } });
+      .catch((err) => { if (!cancelled) {
+        setAvailable([]);
+        setError(errorMessage(err));
+      } });
     return () => { cancelled = true; };
   }, [reservation]);
 
@@ -53,7 +56,9 @@ export default function AssignTableDialog({ reservation, tables, onClose, onAssi
         </Field>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
           <button type="button" className={secondaryButton} disabled={busy} onClick={onClose}>Annuler</button>
-          <button type="submit" className={primaryButton} disabled={busy}>{busy ? "Attribution…" : "Attribuer"}</button>
+          <button type="submit" className={primaryButton} disabled={busy}>
+            {busy ? "Attribution…" : "Attribuer"}
+          </button>
         </div>
       </form>}
     </SalleModal>

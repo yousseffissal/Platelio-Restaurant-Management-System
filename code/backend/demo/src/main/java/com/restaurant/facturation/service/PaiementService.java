@@ -31,6 +31,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/** Applique les règles d’encaissement et de paiement des factures. */
 public class PaiementService {
     private final FactureDao factures;
     private final PaiementDao paiements;
@@ -96,7 +97,8 @@ public class PaiementService {
                 throw new BusinessException("Montant supérieur au reste à payer (" + reste.toPlainString() + " MAD)");
             }
 
-            PaiementRequest normalise = new PaiementRequest(commande.clientId(), montant, r.modePaiement(), r.referenceTransaction());
+            PaiementRequest normalise = new PaiementRequest(commande.clientId(), montant, r.modePaiement(),
+                    r.referenceTransaction());
             long paiementId = paiements.creer(factureId, auteur.id(), normalise);
 
             BigDecimal nouveauPaye = f.montantPaye().add(montant).setScale(2, RoundingMode.HALF_UP);
@@ -109,7 +111,8 @@ public class PaiementService {
             // - si un reçu existe déjà, on ajoute un mouvement daté sans modifier le reçu ;
             // - sinon, dès que la facture est soldée et la commande éligible, on crée le reçu et on clôture.
             if (caisse.existePourCommande(f.commandeId())) {
-                caisse.ajouterAjustement(f.commandeId(), paiementId, auteur.id(), LocalDateTime.now(clock), montant, r.modePaiement().name(), "REENCAISSEMENT");
+                caisse.ajouterAjustement(f.commandeId(), paiementId, auteur.id(), LocalDateTime.now(clock),
+                        montant, r.modePaiement().name(), "REENCAISSEMENT");
             } else if (soldee) {
                 synchroniserCaisseEtCloturer(f, r.modePaiement().name(), auteur);
             }
@@ -130,7 +133,9 @@ public class PaiementService {
             if (m.signum() <= 0 || m.compareTo(new BigDecimal("9999999999.99")) > 0)
                 throw new ValidationException("Montant invalide");
             return m;
-        } catch (ArithmeticException ex) { throw new ValidationException("Deux décimales maximum"); }
+        } catch (ArithmeticException ex) {
+            throw new ValidationException("Deux décimales maximum");
+        }
     }
 
     private void synchroniserCaisseEtCloturer(Facture f, String modePaiement, AuthUser auteur) {
@@ -164,15 +169,16 @@ public class PaiementService {
     }
 
     public FactureDetailDto rembourser(long paiementId, RemboursementRequest r, AuthUser caissier) {
-        if(caissier.role()!=Role.CAISSIER)throw new ForbiddenException("Remboursement réservé au caissier");
+        if (caissier.role() != Role.CAISSIER) throw new ForbiddenException("Remboursement réservé au caissier");
         r.validate();
-        long responsableId=new com.restaurant.core.RestaurantSettings(db).autoriser(caissier.id(),r.matriculeResponsable(),r.motDePasseResponsable(),r.codeAutorisation());
+        long responsableId = new com.restaurant.core.RestaurantSettings(db).autoriser(caissier.id(), r.matriculeResponsable(),
+                r.motDePasseResponsable(), r.codeAutorisation());
         Paiement initial = paiements.findById(paiementId)
                 .orElseThrow(() -> new NotFoundException("Paiement introuvable"));
         long commandeId = factures.findById(initial.factureId())
                 .orElseThrow(() -> new NotFoundException("Facture introuvable")).commandeId();
         return db.inTransaction(() -> {
-            Commande commande=commandes.lockById(commandeId).orElseThrow(() -> new NotFoundException("Commande introuvable"));
+            Commande commande = commandes.lockById(commandeId).orElseThrow(() -> new NotFoundException("Commande introuvable"));
             Facture f = factures.lockById(initial.factureId())
                     .orElseThrow(() -> new NotFoundException("Facture introuvable"));
             Paiement p = paiements.lockById(paiementId)
@@ -203,26 +209,37 @@ public class PaiementService {
             factures.majPaiement(f.id(), nouveauPaye, statutFacture);
 
             // Répercute le remboursement sur la caisse pour garder la rentabilité exacte.
-            if (!caisse.existePourCommande(f.commandeId()) || commande.statut()!=StatutCommande.TERMINEE) throw new BusinessException("Clôturez la commande avant remboursement");
+            if (!caisse.existePourCommande(f.commandeId()) || commande.statut() != StatutCommande.TERMINEE) throw new BusinessException("Clôturez la commande avant remboursement");
             caisse.ajouterAjustement(f.commandeId(), paiementId, caissier.id(),
                         LocalDateTime.now(clock), montant.negate(), p.modePaiement().name(), "REMBOURSEMENT");
 
-            Long serveurId=commande.modeConsommation()==ModeConsommation.SUR_PLACE&&commande.employeId()!=null?db.withConnection(conn->{
-                try(var query=conn.prepareStatement("SELECT id FROM employe WHERE id=? AND role='SERVEUR'")){
-                    query.setLong(1,commande.employeId());try(var rs=query.executeQuery()){return rs.next()?rs.getLong(1):null;}
+            Long serveurId = commande.modeConsommation() == ModeConsommation.SUR_PLACE && commande.employeId() != null ? db.withConnection(conn -> {
+                try (var query = conn.prepareStatement("SELECT id FROM employe WHERE id=? AND role='SERVEUR'")) {
+                    query.setLong(1, commande.employeId());
+                    try (var rs = query.executeQuery()) {
+                        return rs.next() ? rs.getLong(1) : null;
+                    }
                 }
-            }):null;
-            db.withConnection(conn->{
-                try(var ps=conn.prepareStatement("INSERT INTO autorisation_remboursement(paiement_id,commande_id,caissier_id,responsable_id,serveur_id,montant,motif) VALUES(?,?,?,?,?,?,?)")){
-                    ps.setLong(1,paiementId);ps.setLong(2,commandeId);ps.setLong(3,caissier.id());ps.setLong(4,responsableId);
-                    ps.setObject(5,serveurId);ps.setBigDecimal(6,montant.negate());ps.setString(7,r.motif().trim());ps.executeUpdate();return null;
+            }) : null;
+            db.withConnection(conn -> {
+                try (var ps = conn.prepareStatement("INSERT INTO autorisation_remboursement(paiement_id,commande_id,caissier_id,responsable_id,serveur_id,montant,motif) VALUES(?,?,?,?,?,?,?)")) {
+                    ps.setLong(1, paiementId);
+                    ps.setLong(2, commandeId);
+                    ps.setLong(3, caissier.id());
+                    ps.setLong(4, responsableId);
+                    ps.setObject(5, serveurId);
+                    ps.setBigDecimal(6, montant.negate());
+                    ps.setString(7, r.motif().trim());
+                    ps.executeUpdate();
+                    return null;
                 }
             });
             journal.enregistrer(
                     caissier.id(),
                     "CAISSE_PAIEMENT_REMBOURSE",
                     "Facture " + f.numeroFacture() + " | Paiement #" + paiementId
-                            + " | Responsable #" + responsableId + " | Serveur #" + serveurId + " | -" + montant.toPlainString() + " MAD | Motif : " + r.motif().trim()
+                            + " | Responsable #" + responsableId + " | Serveur #" + serveurId + " | -" + montant.toPlainString() + " MAD | Motif : " + r.motif()
+                    .trim()
             );
             return factureService.getById(f.id());
         });

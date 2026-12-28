@@ -23,6 +23,7 @@ import java.time.*;
 import java.util.*;
 import java.util.function.Supplier;
 
+/** Coordonne les opérations financières et les remises de caisse. */
 public final class CaisseService {
     private final Database db;
     private final CaisseDao dao;
@@ -56,7 +57,10 @@ public final class CaisseService {
         this.clock = clock;
     }
 
-    public List<LivreurDue> livreurs() { return dao.livreurs(); }
+    public List<LivreurDue> livreurs() {
+        return dao.livreurs();
+    }
+
     public Remise remise(long livreur) {
         var lignes = dao.commandesLivreur(livreur, false);
         return new Remise(livreur, lignes, total(lignes));
@@ -120,7 +124,9 @@ public final class CaisseService {
     }
 
     private Recu transactionEncaissement(Supplier<Recu> action) {
-        try { return db.inTransaction(action); }
+        try {
+            return db.inTransaction(action);
+        }
         catch (DataAccessException e) {
             if (e.getCause() instanceof SQLException sql) {
                 String state = sql.getSQLState();
@@ -196,20 +202,31 @@ public final class CaisseService {
     private static BigDecimal total(List<CommandeDue> lignes) {
         return lignes.stream().map(CommandeDue::montant).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
     private static BigDecimal montant(BigDecimal montant) {
         if (montant == null || montant.signum() < 0
                 || montant.compareTo(new BigDecimal("9999999999999999.99")) > 0)
             throw new ValidationException("Montant reçu invalide");
-        try { return montant.setScale(2, RoundingMode.UNNECESSARY); }
-        catch (ArithmeticException e) { throw new ValidationException("Deux décimales maximum"); }
+        try {
+            return montant.setScale(2, RoundingMode.UNNECESSARY);
+        }
+        catch (ArithmeticException e) {
+            throw new ValidationException("Deux décimales maximum");
+        }
     }
+
     private static void verifierCaissier(AuthUser auteur) {
         if (auteur.role() != Role.CAISSIER) throw new ForbiddenException("Encaissement réservé au caissier");
     }
-    public LocalDate aujourdHui() { return LocalDate.now(clock); }
+
+    public LocalDate aujourdHui() {
+        return LocalDate.now(clock);
+    }
+
     public PageResult<Jour> jours(int page, int taille) {
         return db.inTransaction(() -> dao.jours(page, taille));
     }
+
     public DetailJour detailJour(LocalDate date, int page, int taille) {
         return db.inTransaction(() -> new DetailJour(dao.jour(date), dao.detailJour(date, page, taille)));
     }

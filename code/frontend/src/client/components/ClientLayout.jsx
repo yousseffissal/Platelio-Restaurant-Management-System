@@ -1,3 +1,4 @@
+// Définit la structure commune aux pages du portail client.
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import ClientAuthProvider from "../context/ClientAuthProvider";

@@ -40,4 +40,3 @@ public record ProduitPublicDto(
                 p.recette(), p.quantiteMinPromotion(), p.promotions());
     }
 }
-

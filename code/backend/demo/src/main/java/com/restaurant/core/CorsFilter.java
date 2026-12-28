@@ -3,9 +3,13 @@ package com.restaurant.core;
 import com.sun.net.httpserver.*;
 import java.io.IOException;
 
+/** Gère les en-têtes CORS et les requêtes de prévalidation du navigateur. */
 public class CorsFilter {
     private final String origin;
-    public CorsFilter(String origin) { this.origin = origin; }
+
+    public CorsFilter(String origin) {
+        this.origin = origin;
+    }
 
     /** Renvoie true si la requête (preflight) est terminée. */
     public boolean handle(HttpExchange ex) throws IOException {

@@ -14,6 +14,7 @@ public record FournisseurRequest(String raisonSociale, String adresse, String te
             throw new ValidationException("Délai de livraison invalide (0 à 365 jours)");
         if (email != null && !email.isBlank()) validerEmail(email);
     }
+
     public static void validerEmail(String email) {
         try {
             if (email == null || email.length() > 120 || !email.contains("@") || email.contains("\r") || email.contains("\n"))
@@ -21,6 +22,8 @@ public record FournisseurRequest(String raisonSociale, String adresse, String te
             InternetAddress a = new InternetAddress(email, true);
             a.validate();
             if (a.isGroup() || !email.equals(a.getAddress())) throw new AddressException();
-        } catch (AddressException e) { throw new ValidationException("Adresse email du fournisseur invalide ou absente"); }
+        } catch (AddressException e) {
+            throw new ValidationException("Adresse email du fournisseur invalide ou absente");
+        }
     }
 }

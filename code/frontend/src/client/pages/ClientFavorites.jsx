@@ -1,3 +1,4 @@
+// Affiche les produits favoris du client.
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -36,7 +37,9 @@ export default function ClientFavorites() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {status === "ready" && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-client-line bg-client-surface px-4 py-3 text-sm font-bold text-client-primary">
+            <span
+              className="inline-flex items-center gap-2 rounded-full border border-client-line bg-client-surface px-4 py-3 text-sm font-bold text-client-primary"
+            >
               <Heart size={18} />
               {favorites.length} article(s)
             </span>

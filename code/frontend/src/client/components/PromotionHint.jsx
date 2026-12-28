@@ -10,8 +10,10 @@ export default function PromotionHint({ product, quantity }) {
   return (
     <div className="grid min-w-0 gap-1.5 text-xs" aria-live="polite">
       {applied && (
-        <p className="flex items-start gap-1.5 rounded-xl bg-client-gold-soft px-2.5 py-2 font-bold text-client-ink">
-          <BadgePercent size={16} className="shrink-0"/>
+        <p
+          className="flex items-start gap-1.5 rounded-xl bg-client-gold-soft px-2.5 py-2 font-bold text-client-ink"
+        >
+          <BadgePercent size={16} className="shrink-0" />
           <span>−{applied.pourcentage}% appliqués sur toutes les unités.</span>
         </p>
       )}

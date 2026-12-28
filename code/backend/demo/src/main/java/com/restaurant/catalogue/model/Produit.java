@@ -58,7 +58,7 @@ public record Produit(
     }
 
     public Produit avecCatalogue(boolean special, BigDecimal configuree, int quantiteConfiguree,
-                                  List<OffrePromotion> offres, List<LigneRecette> lignes) {
+            List<OffrePromotion> offres, List<LigneRecette> lignes) {
         return new Produit(id, nom, description, prixUnitaire, categorie, disponibleManuellement,
                 tempsPreparationEstimeMin, imageUrl, categorieId, categorieNom, categorieActive, disponible,
                 special, null, configuree, null, lignes, 1, quantiteConfiguree, offres);

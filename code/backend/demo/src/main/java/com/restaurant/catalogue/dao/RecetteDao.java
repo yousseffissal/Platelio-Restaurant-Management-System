@@ -11,7 +11,10 @@ import java.util.*;
 public class RecetteDao {
     private static final Set<String> UNITES = Set.of("KG", "G", "L", "ML", "UNITE", "PORTION");
     private final Database db;
-    public RecetteDao(Database db) { this.db = db; }
+
+    public RecetteDao(Database db) {
+        this.db = db;
+    }
 
     // Une seule lecture pour les produits de la page, pas de requête par carte.
     public Map<Long, List<LigneRecette>> lire(List<Long> ids) {
@@ -55,7 +58,8 @@ public class RecetteDao {
         // Une simple modification du prix ne recrée pas les lignes inchangées.
         var avant = lire(List.of(produitId)).getOrDefault(produitId, List.of());
         if (avant.size() == resolues.size() && java.util.stream.IntStream.range(0, avant.size()).allMatch(i -> {
-            var a = avant.get(i); var b = resolues.get(i);
+            var a = avant.get(i);
+            var b = resolues.get(i);
             return a.ingredientId().equals(b.ingredientId()) && a.unite().equals(b.unite())
                     && a.quantite().compareTo(b.quantite()) == 0 && a.retirable() == b.retirable();
         })) return;
@@ -63,24 +67,34 @@ public class RecetteDao {
             Long recetteId = null;
             try (var ps = c.prepareStatement("SELECT id FROM recette WHERE produit_id = ? FOR UPDATE")) {
                 ps.setLong(1, produitId);
-                try (var rs = ps.executeQuery()) { if (rs.next()) recetteId = rs.getLong(1); }
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) recetteId = rs.getLong(1);
+                }
             }
             if (recetteId == null && resolues.isEmpty()) return null;
             if (recetteId == null) {
                 try (var ps = c.prepareStatement("INSERT INTO recette(produit_id) VALUES (?)", java.sql.Statement.RETURN_GENERATED_KEYS)) {
                     ps.setLong(1, produitId);
                     ps.executeUpdate();
-                    try (var rs = ps.getGeneratedKeys()) { rs.next(); recetteId = rs.getLong(1); }
+                    try (var rs = ps.getGeneratedKeys()) {
+                        rs.next();
+                        recetteId = rs.getLong(1);
+                    }
                 }
             }
             // Les instructions éventuelles de la recette et les ingrédients de stock sont conservés.
             try (var ps = c.prepareStatement("DELETE FROM ligne_recette WHERE recette_id = ?")) {
-                ps.setLong(1, recetteId); ps.executeUpdate();
+                ps.setLong(1, recetteId);
+                ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("INSERT INTO ligne_recette(recette_id, ingredient_id, quantite_necessaire, unite, retirable) VALUES (?,?,?,?,?)")) {
                 for (var l : resolues) {
-                    ps.setLong(1, recetteId); ps.setLong(2, l.ingredientId());
-                    ps.setBigDecimal(3, l.quantite()); ps.setString(4, l.unite()); ps.setBoolean(5, l.retirable()); ps.addBatch();
+                    ps.setLong(1, recetteId);
+                    ps.setLong(2, l.ingredientId());
+                    ps.setBigDecimal(3, l.quantite());
+                    ps.setString(4, l.unite());
+                    ps.setBoolean(5, l.retirable());
+                    ps.addBatch();
                 }
                 if (!resolues.isEmpty()) ps.executeBatch();
             }
@@ -101,8 +115,11 @@ public class RecetteDao {
                 throw new ValidationException("Ingrédient introuvable ou modifié : " + nom);
             }
             try (var ps = c.prepareStatement("SELECT id FROM ingredient WHERE LOWER(designation) = LOWER(?) AND unite_mesure = ? ORDER BY id LIMIT 1")) {
-                ps.setString(1, nom); ps.setString(2, l.unite());
-                try (var rs = ps.executeQuery()) { if (rs.next()) return rs.getLong(1); }
+                ps.setString(1, nom);
+                ps.setString(2, l.unite());
+                try (var rs = ps.executeQuery()) {
+                    if (rs.next()) return rs.getLong(1);
+                }
             }
             // Code déterministe : deux créations concurrentes du même ingrédient réutilisent sa ligne.
             String code = "REC-" + UUID.nameUUIDFromBytes((nom.toLowerCase(Locale.ROOT) + "|" + l.unite())
@@ -111,11 +128,17 @@ public class RecetteDao {
                     INSERT INTO ingredient(code, designation, unite_mesure) VALUES (?,?,?)
                     ON DUPLICATE KEY UPDATE code = code
                     """)) {
-                ps.setString(1, code); ps.setString(2, nom); ps.setString(3, l.unite()); ps.executeUpdate();
+                ps.setString(1, code);
+                ps.setString(2, nom);
+                ps.setString(3, l.unite());
+                ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("SELECT id FROM ingredient WHERE code = ? FOR UPDATE")) {
                 ps.setString(1, code);
-                try (var rs = ps.executeQuery()) { rs.next(); return rs.getLong(1); }
+                try (var rs = ps.executeQuery()) {
+                    rs.next();
+                    return rs.getLong(1);
+                }
             }
         });
     }

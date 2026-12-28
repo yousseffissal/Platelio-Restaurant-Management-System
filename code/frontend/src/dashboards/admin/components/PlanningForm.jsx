@@ -1,3 +1,4 @@
+// Saisit les informations d’une affectation horaire.
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { createPlanning, updatePlanning } from "../api/adminApi";
@@ -12,11 +13,21 @@ function Time24({ label, value, onChange }) {
   return <div className="grid gap-1.5">
     <span className="text-sm font-semibold">{label} (24 h)</span>
     <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <select aria-label={label + " : heures"} className={inputStyle + " min-w-0 !px-2"} value={h} onChange={e=>onChange(e.target.value+":"+m)}>
+      <select
+        aria-label={label + " : heures"}
+        className={inputStyle + " min-w-0 !px-2"}
+        value={h}
+        onChange={e=>onChange(e.target.value+":"+m)}
+      >
         {options(24).map(v=><option key={v} value={v}>{v}</option>)}
       </select>
       <span className="font-semibold">:</span>
-      <select aria-label={label + " : minutes"} className={inputStyle + " min-w-0 !px-2"} value={m} onChange={e=>onChange(h+":"+e.target.value)}>
+      <select
+        aria-label={label + " : minutes"}
+        className={inputStyle + " min-w-0 !px-2"}
+        value={m}
+        onChange={e=>onChange(h+":"+e.target.value)}
+      >
         {options(60).map(v=><option key={v} value={v}>{v}</option>)}
       </select>
     </div>
@@ -116,8 +127,8 @@ export default function PlanningForm({
           />
         </Field>
         <div className="grid grid-cols-1 gap-3 xs:grid-cols-2">
-          <Time24 label="Heure de début" value={form.heureDebut} onChange={v=>change("heureDebut",v)}/>
-          <Time24 label="Heure de fin" value={form.heureFin} onChange={v=>change("heureFin",v)}/>
+          <Time24 label="Heure de début" value={form.heureDebut} onChange={v=>change("heureDebut",v)} />
+          <Time24 label="Heure de fin" value={form.heureFin} onChange={v=>change("heureFin",v)} />
         </div>
         <p className="text-xs text-platelio-muted">Les horaires doivent appartenir à la même journée.</p>
         <Field label="Poste">

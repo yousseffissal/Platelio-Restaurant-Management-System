@@ -23,6 +23,7 @@ import com.restaurant.livraison.model.Livraison;
 import com.restaurant.livraison.model.StatutLivraison;
 import java.time.LocalDateTime;
 
+/** Coordonne le cycle de livraison et ses transitions. */
 public class LivraisonService {
     private final LivraisonDao dao;
     private final Database db;
@@ -73,7 +74,8 @@ public class LivraisonService {
         return listerActives(statut, employeId, page, taille, null);
     }
 
-    public PageResult<Livraison> listerActives(StatutLivraison statut, long employeId, int page, int taille, String recherche) {
+    public PageResult<Livraison> listerActives(StatutLivraison statut, long employeId, int page, int taille,
+            String recherche) {
         return db.inTransaction(() -> dao.listerActives(statut, employeId, page, taille, recherche));
     }
 
@@ -156,7 +158,8 @@ public class LivraisonService {
             };
             if (cible != null) {
                 commandeService.changerStatut(commande.id(), new com.restaurant.commande.dto.StatutCommandeRequest(
-                        cible, r.statut() == StatutLivraison.ECHOUEE ? "Livraison échouée" : "Statut livraison : " + r.statut()), auteur.id());
+                        cible, r.statut() == StatutLivraison.ECHOUEE ? "Livraison échouée" : "Statut livraison : " + r.statut()),
+                        auteur.id());
             }
             eventBus.publish(new LivraisonStatutChangeEvent(
                     id, l.commandeId(), l.employeId(), l.statut(), r.statut(), r.motifEchec()

@@ -16,7 +16,9 @@ export function PageHeading({ title, description, children }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 className="text-[28px] font-extrabold leading-tight tracking-tight text-platelio-dark sm:text-[34px]">
+        <h1
+          className="text-[28px] font-extrabold leading-tight tracking-tight text-platelio-dark sm:text-[34px]"
+        >
           {title}
         </h1>
         {description && (
@@ -24,11 +26,30 @@ export function PageHeading({ title, description, children }) {
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {prefs?.canFavorite && <button type="button" onClick={prefs.toggleFavorite} aria-pressed={prefs.favorites.includes(prefs.path)} title="Accès rapide" className={secondaryButton}><Star size={18} className={prefs.favorites.includes(prefs.path) ? "fill-amber-400 text-amber-600" : ""}/>{prefs.favorites.includes(prefs.path) ? "Épinglé" : "Épingler"}</button>}
-        {prefs?.canToggleCharts && <button type="button" onClick={prefs.toggleCharts} aria-expanded={prefs.showCharts} className={secondaryButton}>{prefs.showCharts ? <EyeOff size={18}/> : <Eye size={18}/>} {prefs.showCharts ? "Masquer les graphiques" : "Afficher les graphiques"}</button>}
+        {prefs?.canFavorite && <button
+          type="button"
+          onClick={prefs.toggleFavorite}
+          aria-pressed={prefs.favorites.includes(prefs.path)}
+          title="Accès rapide"
+          className={secondaryButton}
+        >
+          <Star
+            size={18}
+            className={prefs.favorites.includes(prefs.path) ? "fill-amber-400 text-amber-600" : ""}
+          />
+          {prefs.favorites.includes(prefs.path) ? "Épinglé" : "Épingler"}
+        </button>}
+        {prefs?.canToggleCharts && <button
+          type="button"
+          onClick={prefs.toggleCharts}
+          aria-expanded={prefs.showCharts}
+          className={secondaryButton}
+        >{prefs.showCharts ? <EyeOff size={18} /> : <Eye size={18} />} {prefs.showCharts ? "Masquer les graphiques" : "Afficher les graphiques"}</button>}
         {children}
       </div>
-      {prefs?.notice && prefs.canFavorite && !prefs.favorites.includes(prefs.path) && <p role="status" className="w-full text-sm font-medium text-amber-800">{prefs.notice}</p>}
+      {prefs?.notice && prefs.canFavorite && !prefs.favorites.includes(prefs.path) && <p role="status" className="w-full text-sm font-medium text-amber-800">
+        {prefs.notice}
+      </p>}
     </div>
   );
 }
@@ -39,7 +60,9 @@ export function Panel({ title, children, action, className = "" }) {
   return (
     <section className={panelStyle + " " + className}>
       {title && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-5">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border px-5 py-5"
+        >
           <h2 className="text-base font-bold tracking-tight text-platelio-dark">{title}</h2>
           {action}
         </div>
@@ -64,7 +87,16 @@ export function Loading() {
 export function ErrorNotice({ message, retry, contained, state = false }) {
   const inside = useContext(PanelContext);
   if (!message) return null;
-  if (state) return <div role="alert" className={`flex min-h-[180px] flex-col items-center justify-center gap-3 px-5 py-8 text-center text-sm text-red-700 ${(contained ?? inside)?"":"rounded-2xl border border-dashed border-red-200"}`}><AlertCircle size={25}/><span className="break-words">{message}</span>{retry&&<button className={secondaryButton} onClick={retry}>Réessayer</button>}</div>;
+  if (state) return <div
+    role="alert"
+    className={`flex min-h-[180px] flex-col items-center justify-center gap-3 px-5 py-8 text-center text-sm text-red-700 ${(contained ?? inside)?"":"rounded-2xl border border-dashed border-red-200"}`}
+  >
+    <AlertCircle size={25} />
+    <span className="break-words">
+      {message}
+    </span>
+    {retry&&<button className={secondaryButton} onClick={retry}>Réessayer</button>}
+  </div>;
   return (
     <div
       role="alert"
@@ -109,7 +141,9 @@ export function Empty({ icon: Icon, title, description, contained }) {
   const inside = useContext(PanelContext);
   const embedded = contained ?? inside;
   return (
-    <div className={`flex min-h-[180px] flex-1 flex-col items-center justify-center px-5 py-8 text-center ${embedded ? "" : "rounded-2xl border border-dashed border-platelio-border-strong"}`}>
+    <div
+      className={`flex min-h-[180px] flex-1 flex-col items-center justify-center px-5 py-8 text-center ${embedded ? "" : "rounded-2xl border border-dashed border-platelio-border-strong"}`}
+    >
       {Icon && (
         <div className="mb-4 rounded-2xl bg-platelio-cream/60 p-4 text-platelio-primary">
           <Icon size={25} />
@@ -124,7 +158,9 @@ export function Empty({ icon: Icon, title, description, contained }) {
 }
 
 export function Pagination({ data, onPage }) {
-  return <div className="border-t border-platelio-border px-5"><NumberedPagination data={data} onPage={onPage}/></div>;
+  return <div className="border-t border-platelio-border px-5">
+    <NumberedPagination data={data} onPage={onPage} />
+  </div>;
 }
 
 export function Field({ label, children }) {
@@ -151,5 +187,9 @@ export function StatusBadge({ active }) {
 
 // Le même composant est utilisé par les fenêtres de confirmation de toute l’application.
 export function Modal(props) {
-  return <BaseModal {...props} appearance="admin"><PanelContext.Provider value={true}>{props.children}</PanelContext.Provider></BaseModal>;
+  return <BaseModal {...props} appearance="admin">
+    <PanelContext.Provider value={true}>
+      {props.children}
+    </PanelContext.Provider>
+  </BaseModal>;
 }

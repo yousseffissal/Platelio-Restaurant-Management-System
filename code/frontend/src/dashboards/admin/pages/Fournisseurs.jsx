@@ -124,7 +124,9 @@ function Decision({ order }) {
 }
 function CountCard({ label, value, icon: Icon, tone }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5">
+    <div
+      className="flex items-center gap-4 rounded-2xl border border-platelio-panel bg-white p-4 sm:p-5"
+    >
       <span
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
@@ -362,7 +364,9 @@ function NewOrder({
                   onChange={(e) => change(index, "quantite", e.target.value)}
                 />
               </Field>
-              <Field label={`Prix par ${ingredients.find(i=>String(i.id)===r.ingredientId)?.unite||"unité"} (DH)`}>
+              <Field
+                label={`Prix par ${ingredients.find(i=>String(i.id)===r.ingredientId)?.unite||"unité"} (DH)`}
+              >
                 <input
                   className={inputStyle}
                   type="number"
@@ -387,7 +391,9 @@ function NewOrder({
         >
           <Plus size={17} /> Ajouter un ingrédient
         </button>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-platelio-border pt-4">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-t border-platelio-border pt-4"
+        >
           <strong>Total estimé : {money(total)}</strong>
           <button className={primaryButton} disabled={busy}>
             {busy ? "Création…" : "Créer le brouillon"}
@@ -645,11 +651,33 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
             />
           ) : (
             <>
-              <DataExplorer rows={order.lignes} placeholder="Ingrédient, quantité…" searchValue={l=>[ingredients.find(x=>x.id===l.ingredientId)?.designation,l.quantiteCommandee,l.quantiteRecue,l.prixUnitaireAchat]} columns={[{label:"Ingrédient",value:l=>ingredients.find(x=>x.id===l.ingredientId)?.designation??l.ingredientId},{label:"Quantité commandée",key:"quantiteCommandee"},{label:"Quantité reçue",key:"quantiteRecue"},{label:"Prix unitaire d’achat (DH)",key:"prixUnitaireAchat"}]} exportName={"bon-"+order.reference}>{visible => <div className="overflow-x-auto">
+              <DataExplorer
+                rows={order.lignes}
+                placeholder="Ingrédient, quantité…"
+                searchValue={l=>[
+                ingredients.find(x=>x.id===l.ingredientId)?.designation,
+                l.quantiteCommandee,
+                l.quantiteRecue,
+                l.prixUnitaireAchat
+              ]}
+                columns={[
+                {label:"Ingrédient",value:l=>ingredients.find(x=>x.id===l.ingredientId)?.designation??l.ingredientId},
+                {label:"Quantité commandée",key:"quantiteCommandee"},
+                {label:"Quantité reçue",key:"quantiteRecue"},
+                {label:"Prix unitaire d’achat (DH)",key:"prixUnitaireAchat"}
+              ]}
+                exportName={"bon-"+order.reference}
+              >
+                {visible => <div className="overflow-x-auto">
                 <table className="w-full min-w-[430px] text-left">
                   <thead className="bg-platelio-subtle">
                     <tr>
-                      {["Ingrédient", "Quantité commandée", "Quantité reçue", "Prix unitaire d’achat (DH)"].map(
+                      {[
+                        "Ingrédient",
+                        "Quantité commandée",
+                        "Quantité reçue",
+                        "Prix unitaire d’achat (DH)"
+                      ].map(
                         (h) => (
                           <th key={h} className={tableHead}>
                             {h}
@@ -680,7 +708,8 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                     })}
                   </tbody>
                 </table>
-              </div>}</DataExplorer>
+              </div>}
+              </DataExplorer>
               <p className="text-right font-bold">
                 Total :{" "}
                 <span className="text-lg text-platelio-primary">
@@ -731,7 +760,8 @@ function OrderDetail({ id, fournisseurs, ingredients, onClose, onChanged }) {
                       className={primaryButton}
                       onClick={() => setConfirm("send")}
                     >
-                      <Mail size={17} />{" "}
+                      <Mail size={17} />
+                      {" "}
                       {invitation
                         ? "Renvoyer / nouveau lien"
                         : "Envoyer au fournisseur"}
@@ -807,7 +837,11 @@ export default function Fournisseurs() {
     ingredients = i.data || [],
     commandes = c.data || [],
     suggestions = s.data || [];
-  async function scanBon(ref){const {data}=await http.get("/api/commandes-fournisseurs/reference",{params:{ref:ref.replace(/^BON:/,"")}});setTab("commandes");setSelected(data.id);}
+  async function scanBon(ref){
+    const {data}=await http.get("/api/commandes-fournisseurs/reference",{params:{ref:ref.replace(/^BON:/,"")}});
+    setTab("commandes");
+    setSelected(data.id);
+  }
   const filtered = fournisseurs.filter((x) =>
     matchesSearch([x.raisonSociale, x.email, x.telephone, x.adresse, x.delaiLivraisonJours], search),
   );
@@ -866,7 +900,7 @@ export default function Fournisseurs() {
         </div>
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
-      {tab==="commandes"&&<QrSearch placeholder="Scanner le bon de commande" onScan={scanBon}/>}
+      {tab==="commandes"&&<QrSearch placeholder="Scanner le bon de commande" onScan={scanBon} />}
       <ErrorNotice message={i.error} retry={i.refresh} />
       {!modal && <ErrorNotice message={error} />}
       <div className="grid gap-3 sm:grid-cols-3">
@@ -969,7 +1003,19 @@ export default function Fournisseurs() {
           !filtered.length ? (
             <Empty icon={Building2} title="Aucun fournisseur" />
           ) : (
-            <DataExplorer rows={filtered} key={search} hideSearch columns={[{label:"Raison sociale",key:"raisonSociale"},{label:"E-mail",key:"email"},{label:"Téléphone",key:"telephone"},{label:"Délai de livraison (jours)",key:"delaiLivraisonJours"}]} exportName="fournisseurs">{visible => <div className="overflow-x-auto">
+            <DataExplorer
+              rows={filtered}
+              key={search}
+              hideSearch
+              columns={[
+              {label:"Raison sociale",key:"raisonSociale"},
+              {label:"E-mail",key:"email"},
+              {label:"Téléphone",key:"telephone"},
+              {label:"Délai de livraison (jours)",key:"delaiLivraisonJours"}
+            ]}
+              exportName="fournisseurs"
+            >
+              {visible => <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-left">
                 <thead className="bg-platelio-subtle">
                   <tr>
@@ -1009,13 +1055,36 @@ export default function Fournisseurs() {
                   ))}
                 </tbody>
               </table>
-            </div>}</DataExplorer>
+            </div>}
+            </DataExplorer>
           )
         ) : tab === "commandes" ? (
           !commandes.length ? (
             <Empty icon={Truck} title="Aucun bon de commande" />
           ) : (
-            <DataExplorer rows={commandes} key={statut+fournisseurId} placeholder="Référence, fournisseur, montant, statut…" searchValue={x=>[x.reference,fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale,x.dateLivraisonPrevue,formatDate(x.dateLivraisonPrevue),x.montantTotal,STATUTS[x.statut],x.reponseStatut]} columns={[{label:"Référence du bon",key:"reference"},{label:"Fournisseur",value:x=>fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale??x.fournisseurId},{label:"Livraison prévue",key:"dateLivraisonPrevue"},{label:"Montant du bon (DH)",key:"montantTotal"},{label:"Statut",value:x=>STATUTS[x.statut]}]} exportName="commandes-fournisseurs">{visible => <div className="overflow-x-auto">
+            <DataExplorer
+              rows={commandes}
+              key={statut+fournisseurId}
+              placeholder="Référence, fournisseur, montant, statut…"
+              searchValue={x=>[
+              x.reference,
+              fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale,
+              x.dateLivraisonPrevue,
+              formatDate(x.dateLivraisonPrevue),
+              x.montantTotal,
+              STATUTS[x.statut],
+              x.reponseStatut
+            ]}
+              columns={[
+              {label:"Référence du bon",key:"reference"},
+              {label:"Fournisseur",value:x=>fournisseurs.find(y=>y.id===x.fournisseurId)?.raisonSociale??x.fournisseurId},
+              {label:"Livraison prévue",key:"dateLivraisonPrevue"},
+              {label:"Montant du bon (DH)",key:"montantTotal"},
+              {label:"Statut",value:x=>STATUTS[x.statut]}
+            ]}
+              exportName="commandes-fournisseurs"
+            >
+              {visible => <div className="overflow-x-auto">
               <table className="w-full min-w-[810px] text-left">
                 <thead className="bg-platelio-subtle">
                   <tr>
@@ -1076,7 +1145,8 @@ export default function Fournisseurs() {
                   ))}
                 </tbody>
               </table>
-            </div>}</DataExplorer>
+            </div>}
+            </DataExplorer>
           )
         ) : !suggestions.length ? (
           <Empty
@@ -1085,7 +1155,8 @@ export default function Fournisseurs() {
             description="Aucun ingrédient sous le seuil minimal."
           />
         ) : (
-          <DataExplorer rows={suggestions} placeholder="Ingrédient, unité…">{visible => <div className="divide-y divide-platelio-border">
+          <DataExplorer rows={suggestions} placeholder="Ingrédient, unité…">
+            {visible => <div className="divide-y divide-platelio-border">
             {visible.map((x) => (
               <div
                 className="flex flex-wrap items-center justify-between gap-3 p-4"
@@ -1106,7 +1177,8 @@ export default function Fournisseurs() {
                 </button>
               </div>
             ))}
-          </div>}</DataExplorer>
+          </div>}
+          </DataExplorer>
         )}
       </Panel>
       {modal?.type === "fournisseur" && (

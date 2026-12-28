@@ -119,7 +119,6 @@ export default function Categories() {
       </PageHeading>
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
       <ErrorNotice message={typesRequest.error} retry={typesRequest.refresh} />
-
       {data && (
         <div className="grid gap-3 sm:grid-cols-3">
           <CountCard
@@ -142,9 +141,10 @@ export default function Categories() {
           />
         </div>
       )}
-
       <Panel>
-        <div className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_1fr_auto]">
+        <div
+          className="grid items-end gap-3 border-b border-platelio-border p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-[minmax(210px,1.5fr)_1fr_1fr_auto]"
+        >
           <Field label="Recherche">
             <div className="relative">
               <Search
@@ -218,7 +218,18 @@ export default function Categories() {
                   description="Modifiez vos filtres ou créez une catégorie."
                 />
               ) : (
-                <DataExplorer rows={rows} key={search+type+active} hideSearch columns={[{label:"Catégorie",key:"nom"},{label:"Type de produit",value:c=>typeLabel(c.type)},{label:"État",value:c=>c.actif?"Active":"Inactive"}]} exportName="categories">{visible => <div className="overflow-x-auto">
+                <DataExplorer
+                  rows={rows}
+                  key={search+type+active}
+                  hideSearch
+                  columns={[
+                  {label:"Catégorie",key:"nom"},
+                  {label:"Type de produit",value:c=>typeLabel(c.type)},
+                  {label:"État",value:c=>c.actif?"Active":"Inactive"}
+                ]}
+                  exportName="categories"
+                >
+                  {visible => <div className="overflow-x-auto">
                   <table className="w-full min-w-[680px] border-collapse text-left">
                     <thead className="bg-platelio-subtle">
                       <tr>
@@ -244,7 +255,9 @@ export default function Categories() {
                         >
                           <td className={tableCell}>
                             <div className="flex items-center gap-3">
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/70 text-platelio-primary">
+                              <span
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-platelio-cream/70 text-platelio-primary"
+                              >
                                 <Tags size={19} />
                               </span>
                               <div>
@@ -282,7 +295,8 @@ export default function Categories() {
                                   setSelected(category);
                                 }}
                               >
-                                <Power size={15} />{" "}
+                                <Power size={15} />
+                                {" "}
                                 {category.actif ? "Désactiver" : "Activer"}
                               </button>
                             </div>
@@ -291,7 +305,8 @@ export default function Categories() {
                       ))}
                     </tbody>
                   </table>
-                </div>}</DataExplorer>
+                </div>}
+                </DataExplorer>
               )}
               <div className="border-t border-platelio-border px-5 py-4 text-sm text-platelio-muted">
                 {rows.length} sur {data.length} catégorie(s)

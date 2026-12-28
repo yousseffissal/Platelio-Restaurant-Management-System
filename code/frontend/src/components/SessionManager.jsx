@@ -105,8 +105,12 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
   }
 
   return (
-    <section className={`min-w-0 overflow-hidden border border-platelio-panel bg-white ${appearance === "admin" ? "rounded-[24px] shadow-admin" : "rounded-2xl"}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border p-5">
+    <section
+      className={`min-w-0 overflow-hidden border border-platelio-panel bg-white ${appearance === "admin" ? "rounded-[24px] shadow-admin" : "rounded-2xl"}`}
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-platelio-border p-5"
+      >
         <div>
           <h2 className="font-semibold text-platelio-dark">Sessions actives</h2>
           {!state.loading && !state.error && (
@@ -124,7 +128,6 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
           <RefreshCw size={16} /> Actualiser
         </button>
       </div>
-
       {actionError && (
         <p
           role="alert"
@@ -157,7 +160,19 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
           Aucune session active.
         </div>
       ) : (
-        <DataExplorer rows={sessions} searchValue={s=>[s.nom,roleLabel(s.role),device(s.userAgent),formatDate(s.dateCreation),formatDate(s.dateExpiration),s.courante?"Cette session":""]} placeholder={allPersonnel ? "Employé, rôle, appareil…" : "Appareil, connexion, expiration…"}>{visible => <ul className="divide-y divide-platelio-border">
+        <DataExplorer
+          rows={sessions}
+          searchValue={s=>[
+          s.nom,
+          roleLabel(s.role),
+          device(s.userAgent),
+          formatDate(s.dateCreation),
+          formatDate(s.dateExpiration),
+          s.courante?"Cette session":""
+        ]}
+          placeholder={allPersonnel ? "Employé, rôle, appareil…" : "Appareil, connexion, expiration…"}
+        >
+          {visible => <ul className="divide-y divide-platelio-border">
           {visible.map((session) => (
             <li
               key={session.id}
@@ -170,7 +185,9 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{device(session.userAgent)}</p>
                   {session.courante && (
-                    <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">
+                    <span
+                      className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700"
+                    >
                       Cette session
                     </span>
                   )}
@@ -195,7 +212,9 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
                 <LogOut size={16} /> Terminer
               </button>
               {confirmation?.id === session.id && (
-                <div className="w-full rounded-xl border border-platelio-peach bg-platelio-background p-4">
+                <div
+                  className="w-full rounded-xl border border-platelio-peach bg-platelio-background p-4"
+                >
                   <p className="text-sm font-medium">
                     {session.courante
                       ? "Vous allez être déconnecté de cet appareil."
@@ -223,7 +242,8 @@ export default function SessionManager({ employeeId = null, appearance = "defaul
               )}
             </li>
           ))}
-        </ul>}</DataExplorer>
+        </ul>}
+        </DataExplorer>
       )}
     </section>
   );

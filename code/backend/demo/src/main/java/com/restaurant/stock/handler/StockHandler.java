@@ -29,7 +29,8 @@ public class StockHandler {
             c.json(IngredientDto.from(s.modifierIngredient(c.pathLong("id"), q)));
         });
         r.get("/api/lots", acces, c -> c.json(s.lots(StockParams.longOuNull(c, "ingredientId")).stream().map(LotDto::from).toList()));
-        r.get("/api/lots/peremption", acces, c -> c.json(s.lotsProchePeremption(StockParams.entier(c, "jours", 7)).stream().map(LotDto::from).toList()));
+        r.get("/api/lots/peremption", acces, c -> c.json(s.lotsProchePeremption(StockParams.entier(c, "jours",
+                7)).stream().map(LotDto::from).toList()));
         r.get("/api/stock/mouvements", acces, c -> {
             LocalDate fin = StockParams.date(c, "fin", LocalDate.now());
             c.json(s.mouvements(StockParams.longOuNull(c, "ingredientId"), StockParams.type(c),

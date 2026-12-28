@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.Locale;
 import java.util.Properties;
 
+/** Charge la configuration du serveur et les valeurs de l’environnement. */
 public class Config {
 
     private final Properties props;

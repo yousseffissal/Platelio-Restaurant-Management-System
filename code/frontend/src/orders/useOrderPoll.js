@@ -20,7 +20,12 @@ export default function useOrderPoll(load, enabled = true) {
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setResult(prev => ({ load, data: prev?.load === load ? prev.data : null, error: clientError(error), revision }));
+          setResult(prev => ({
+            load,
+            data: prev?.load === load ? prev.data : null,
+            error: clientError(error),
+            revision
+          }));
         }
       } finally {
         if (!controller.signal.aborted) timer = setTimeout(tick, 8000);
@@ -32,7 +37,10 @@ export default function useOrderPoll(load, enabled = true) {
       else run();
     }
     run();
-    return () => { controller.abort(); clearTimeout(timer); };
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
   }, [load, enabled, revision]);
   const current = enabled && result?.load === load ? result : null;
   return {

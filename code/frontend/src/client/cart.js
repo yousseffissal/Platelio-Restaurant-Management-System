@@ -7,7 +7,11 @@ export function promotionOffers(product) {
   // Compatibilité avec l'ancien catalogue (remise à partir d'une unité).
   const source = Array.isArray(product?.promotions) ? product.promotions
     : Number(product?.remisePourcentage) > 0
-      ? [{ pourcentage: product.remisePourcentage, quantiteMin: product.quantiteMinPromotion ?? 1, prixRemise: product.prixEffectif }]
+      ? [{
+        pourcentage: product.remisePourcentage,
+        quantiteMin: product.quantiteMinPromotion ?? 1,
+        prixRemise: product.prixEffectif
+      }]
       : [];
   return source
     .filter((offer) => offer != null)

@@ -8,7 +8,11 @@ import java.util.*;
 /** Une remise administrable par produit, sans écraser les promotions partagées existantes. */
 public class PromotionProduitDao {
     private final Database db;
-    public PromotionProduitDao(Database db) { this.db = db; }
+
+    public PromotionProduitDao(Database db) {
+        this.db = db;
+    }
+
     public static final String CODE_PREFIX = "PLATELIO-P-";
 
     // Le filtre catalogue inclut aussi les offres conditionnées à une quantité.
@@ -69,7 +73,8 @@ public class PromotionProduitDao {
             String code = CODE_PREFIX + produitId;
             if (remise.signum() == 0) {
                 try (var ps = c.prepareStatement("UPDATE promotion SET active = FALSE WHERE code = ?")) {
-                    ps.setString(1, code); ps.executeUpdate();
+                    ps.setString(1, code);
+                    ps.executeUpdate();
                 }
                 return null;
             }
@@ -80,15 +85,21 @@ public class PromotionProduitDao {
                     ON DUPLICATE KEY UPDATE pourcentage_remise = VALUES(pourcentage_remise),
                         quantite_min = VALUES(quantite_min), debut = CURRENT_TIMESTAMP, fin = NULL, active = TRUE
                     """)) {
-                ps.setString(1, code); ps.setString(2, "Remise produit #" + produitId);
-                ps.setBigDecimal(3, remise); ps.setInt(4, quantiteMin); ps.executeUpdate();
+                ps.setString(1, code);
+                ps.setString(2, "Remise produit #" + produitId);
+                ps.setBigDecimal(3, remise);
+                ps.setInt(4, quantiteMin);
+                ps.executeUpdate();
             }
             try (var ps = c.prepareStatement("""
                     INSERT INTO produit_promotion(produit_id,promotion_id)
                     SELECT ?, id FROM promotion WHERE code = ?
                     AND NOT EXISTS (SELECT 1 FROM produit_promotion pp WHERE pp.produit_id = ? AND pp.promotion_id = promotion.id)
                     """)) {
-                ps.setLong(1, produitId); ps.setString(2, code); ps.setLong(3, produitId); ps.executeUpdate();
+                ps.setLong(1, produitId);
+                ps.setString(2, code);
+                ps.setLong(3, produitId);
+                ps.executeUpdate();
             }
             return null;
         });

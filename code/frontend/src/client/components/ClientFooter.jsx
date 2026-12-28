@@ -64,20 +64,21 @@ export default function ClientFooter() {
           )}
         </div>
         <div className="grid content-start gap-3">
-              <h2 className="font-extrabold">Nous contacter</h2>
-              {info.address && (
+          <h2 className="font-extrabold">Nous contacter</h2>
+          {info.address && (
                 <p className={footerLink}>
                   <MapPin size={17} className="shrink-0" /> {info.address}
                 </p>
               )}
-              {info.email && (
+          {info.email && (
                 <a className={footerLink} href={`mailto:${info.email}`}>
-                  <Mail size={17} className="shrink-0" />{" "}
+                  <Mail size={17} className="shrink-0" />
+                  {" "}
                   <span className="break-all">{info.email}</span>
                 </a>
               )}
-              <p className="text-sm text-client-muted">Ouvert de 08:00 à minuit</p>
-              {settings?.telephone && (
+          <p className="text-sm text-client-muted">Ouvert de 08:00 à minuit</p>
+          {settings?.telephone && (
                 <a
                   className={footerLink}
                   href={`tel:${settings.telephone.replace(/\s/g, "")}`}

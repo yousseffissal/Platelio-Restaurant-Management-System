@@ -31,8 +31,8 @@ public record ProduitRequest(
             Pattern.CASE_INSENSITIVE);
 
     public ProduitRequest(String nom, String description, BigDecimal prixUnitaire, CategorieProduit categorie,
-                          Boolean disponibleManuellement, Integer tempsPreparationEstimeMin, String imageUrl,
-                          Long categorieId, Boolean estSpecial, BigDecimal remisePourcentage, List<LigneRecette> recette) {
+            Boolean disponibleManuellement, Integer tempsPreparationEstimeMin, String imageUrl,
+            Long categorieId, Boolean estSpecial, BigDecimal remisePourcentage, List<LigneRecette> recette) {
         this(nom, description, prixUnitaire, categorie, disponibleManuellement, tempsPreparationEstimeMin,
                 imageUrl, categorieId, estSpecial, remisePourcentage, recette, null);
     }

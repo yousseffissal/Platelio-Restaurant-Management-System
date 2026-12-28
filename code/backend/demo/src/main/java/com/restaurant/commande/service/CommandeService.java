@@ -36,6 +36,7 @@ import java.util.UUID;
 import java.util.Map;
 import java.util.TreeMap;
 
+/** Orchestre les règles métier et les transitions du cycle de vie des commandes. */
 public class CommandeService {
     private static final DateTimeFormatter FORMAT_NUMERO = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
@@ -82,6 +83,7 @@ public class CommandeService {
             int page, int taille, AuthUser auteur, boolean actives) {
         return listerVisible(statut, mode, page, taille, auteur, actives, false);
     }
+
     public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
             int page, int taille, AuthUser auteur, boolean actives, boolean ancienDabord) {
         return listerVisible(statut, mode, page, taille, auteur, actives, ancienDabord, null);
@@ -89,7 +91,8 @@ public class CommandeService {
 
     public PageResult<Commande> listerVisible(StatutCommande statut, ModeConsommation mode,
             int page, int taille, AuthUser auteur, boolean actives, boolean ancienDabord, String recherche) {
-        return db.inTransaction(() -> commandes.listerVisible(statut, mode, auteur.id(), auteur.role(), page, taille, actives, ancienDabord, recherche));
+        return db.inTransaction(() -> commandes.listerVisible(statut, mode, auteur.id(), auteur.role(), page,
+                taille, actives, ancienDabord, recherche));
     }
 
     public void verifierLecture(Commande c, AuthUser auteur) {
@@ -123,16 +126,26 @@ public class CommandeService {
             throw new ValidationException("Employé ou client obligatoire");
         }
         return db.inTransaction(() -> {
-            if(!com.restaurant.core.RestaurantSettings.ouvert())throw new BusinessException("Restaurant fermé (08:00 – 00:00)");
-            var tarif=r.modeConsommation()==ModeConsommation.LIVRAISON?new com.restaurant.core.RestaurantSettings(db).lire().fraisLivraison():BigDecimal.ZERO;
-            if(employeId==null&&r.modeConsommation()==ModeConsommation.LIVRAISON&&tarif.compareTo(r.fraisLivraisonOuZero())!=0)throw new BusinessException("Le tarif de livraison a changé. Actualisez le panier.");
-            var normalise=new CommandeRequest(r.modeConsommation(),tarif,r.estimationPreparationMin(),r.clientId(),r.tableId(),r.reservationId(),r.lignes());
-            var liaison = com.restaurant.salle.service.CommandeSurPlace.preparer(db,normalise);
+            if (!com.restaurant.core.RestaurantSettings.ouvert()) throw new BusinessException("Restaurant fermé (08:00 – 00:00)");
+            var tarif = r.modeConsommation() == ModeConsommation.LIVRAISON ? new com.restaurant.core.RestaurantSettings(db)
+                    .lire().fraisLivraison(): BigDecimal.ZERO;
+            if (employeId == null && r.modeConsommation() == ModeConsommation.LIVRAISON && tarif.compareTo(r.fraisLivraisonOuZero()) != 0) throw new BusinessException("Le tarif de livraison a changé. Actualisez le panier.");
+            var normalise = new CommandeRequest(r.modeConsommation(), tarif, r.estimationPreparationMin(),
+                    r.clientId(), r.tableId(), r.reservationId(), r.lignes());
+            var liaison = com.restaurant.salle.service.CommandeSurPlace.preparer(db, normalise);
             verifierProduits(liaison.request());
             BigDecimal montantTotal = calculerTotal(liaison.request()).add(liaison.frais());
 
             long id = commandes.creer(numeroUnique, liaison.request(), montantTotal, employeId);
-            db.withConnection(c->{try(var p=c.prepareStatement("UPDATE commande SET frais_reservation=?,visite_table_id=? WHERE id=?")){p.setBigDecimal(1,liaison.frais());p.setObject(2,liaison.visiteId());p.setLong(3,id);p.executeUpdate();return null;}});
+            db.withConnection(c -> {
+                try (var p = c.prepareStatement("UPDATE commande SET frais_reservation=?,visite_table_id=? WHERE id=?")) {
+                    p.setBigDecimal(1, liaison.frais());
+                    p.setObject(2, liaison.visiteId());
+                    p.setLong(3, id);
+                    p.executeUpdate();
+                    return null;
+                }
+            });
             for (LigneCommandeRequest ligne : r.lignes()) {
                 lignes.creer(id, ligne);
             }
@@ -210,9 +223,14 @@ public class CommandeService {
                           AND ec.montant = COALESCE(f.montant_net_a_payer, ?)
                           AND (f.id IS NULL OR (f.statut = 'PAYEE' AND f.montant_paye = f.montant_net_a_payer))
                         """)) {
-                    ps.setLong(1, id); ps.setLong(2, encaissementId); ps.setLong(3, auteur.id());
-                    ps.setString(4, c.modeConsommation().name()); ps.setBigDecimal(5, c.montantTotal());
-                    try (var rs = ps.executeQuery()) { return rs.next(); }
+                    ps.setLong(1, id);
+                    ps.setLong(2, encaissementId);
+                    ps.setLong(3, auteur.id());
+                    ps.setString(4, c.modeConsommation().name());
+                    ps.setBigDecimal(5, c.montantTotal());
+                    try (var rs = ps.executeQuery()) {
+                        return rs.next();
+                    }
                 }
             });
             if (!recu) throw new BusinessException("Reçu d'encaissement obligatoire");
@@ -259,7 +277,8 @@ public class CommandeService {
             if (r.statut() == StatutCommande.ANNULEE) {
                 db.withConnection(conn -> {
                     try (var ps = conn.prepareStatement("UPDATE poste_cuisine p JOIN (SELECT poste_cuisine_id, COUNT(*) AS n FROM ligne_commande WHERE commande_id = ? AND statut_preparation IN ('EN_ATTENTE','EN_PREPARATION') AND poste_cuisine_id IS NOT NULL GROUP BY poste_cuisine_id) x ON x.poste_cuisine_id = p.id SET p.charge_actuelle = GREATEST(p.charge_actuelle - x.n, 0)")) {
-                        ps.setLong(1, id); ps.executeUpdate();
+                        ps.setLong(1, id);
+                        ps.executeUpdate();
                     }
                     return null;
                 });

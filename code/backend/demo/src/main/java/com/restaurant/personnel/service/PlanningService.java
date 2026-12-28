@@ -11,6 +11,7 @@ import com.restaurant.personnel.model.Employe;
 import java.time.LocalDate;
 import java.util.List;
 
+/** Gère les affectations horaires et leur consultation. */
 public class PlanningService {
     private final AffectationDao dao;
     private final EmployeRepository employes;

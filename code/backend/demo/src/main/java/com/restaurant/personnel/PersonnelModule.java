@@ -25,6 +25,7 @@ import com.restaurant.personnel.service.PlanningService;
 import com.restaurant.personnel.service.SessionService;
 import java.util.concurrent.TimeUnit;
 
+/** Assemble l’authentification, le personnel, le planning et le journal. */
 public class PersonnelModule implements Module {
     @Override
     public void createServices(AppContext ctx) {

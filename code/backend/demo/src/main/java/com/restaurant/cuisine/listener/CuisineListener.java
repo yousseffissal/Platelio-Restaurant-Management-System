@@ -5,7 +5,12 @@ import com.restaurant.events.CommandeConfirmeeEvent;
 
 public class CuisineListener {
     private final PreparationService service;
-    public CuisineListener(PreparationService service) { this.service = service; }
 
-    public void onCommandeConfirmee(CommandeConfirmeeEvent e) { service.affecterLignes(e.commandeId()); }
+    public CuisineListener(PreparationService service) {
+        this.service = service;
+    }
+
+    public void onCommandeConfirmee(CommandeConfirmeeEvent e) {
+        service.affecterLignes(e.commandeId());
+    }
 }

@@ -51,12 +51,10 @@ function StatCard({ label, value, icon: Icon, color }) {
       <div className={`rounded-xl p-3 ${color}`}>
         <Icon size={24} />
       </div>
-
       <div>
         <p className="text-sm text-platelio-muted">
           {label}
         </p>
-
         <p className="mt-1 text-2xl font-bold">
           {value}
         </p>
@@ -180,11 +178,8 @@ export default function IncidentsAdmin() {
           Actualiser
         </button>
       </PageHeading>
-
       <ErrorNotice message={error} retry={load} />
-
       {loading && !rows && <Loading />}
-
       {rows && (
         <>
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
@@ -194,21 +189,18 @@ export default function IncidentsAdmin() {
               icon={ShieldAlert}
               color="bg-orange-50 text-orange-600"
             />
-
             <StatCard
               label="Incidents ouverts"
               value={opened}
               icon={AlertTriangle}
               color="bg-red-50 text-red-600"
             />
-
             <StatCard
               label="Incidents résolus"
               value={resolved}
               icon={CheckCircle2}
               color="bg-emerald-50 text-emerald-600"
             />
-
             <StatCard
               label="Taux de résolution"
               value={
@@ -220,24 +212,23 @@ export default function IncidentsAdmin() {
               color="bg-blue-50 text-blue-600"
             />
           </div>
-
-          {showCharts && <><div className="grid gap-5 xl:grid-cols-2">
-            <ChartPanel
-              title="État des incidents"
-              description="Incidents ouverts et résolus"
-            >
-              <AdminDonutChart data={statusChart} />
-            </ChartPanel>
-
-            <ChartPanel
-              title="Incidents par type"
-              description="Identification des problèmes les plus fréquents"
-            >
-              <AdminBarChart
-                data={typeChart}
-                xKey="name"
-                height={280}
-                series={[
+          {showCharts && <>
+            <div className="grid gap-5 xl:grid-cols-2">
+              <ChartPanel
+                title="État des incidents"
+                description="Incidents ouverts et résolus"
+              >
+                <AdminDonutChart data={statusChart} />
+              </ChartPanel>
+              <ChartPanel
+                title="Incidents par type"
+                description="Identification des problèmes les plus fréquents"
+              >
+                <AdminBarChart
+                  data={typeChart}
+                  xKey="name"
+                  height={280}
+                  series={[
                   {
                     key: "ouverts",
                     label: "Ouverts",
@@ -249,43 +240,38 @@ export default function IncidentsAdmin() {
                     color: "#22A06B",
                   },
                 ]}
-              />
-            </ChartPanel>
-          </div>
-
-          <div className={`${panelStyle} p-5`}>
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-semibold">
+                />
+              </ChartPanel>
+            </div>
+            <div className={`${panelStyle} p-5`}>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-semibold">
                 Progression de la résolution
               </h3>
-
-              <span className="font-bold text-emerald-600">
-                {incidents.length
+                <span className="font-bold text-emerald-600">
+                  {incidents.length
                   ? `${resolutionRate}%`
                   : "—"}
-              </span>
-            </div>
-
-            <div
-              className="h-3 overflow-hidden rounded-full bg-gray-100"
-              role="progressbar"
-              aria-label="Taux de résolution"
-              aria-valuenow={resolutionRate}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
+                </span>
+              </div>
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                style={{ width: `${resolutionRate}%` }}
-              />
-            </div>
-
-            <p className="mt-3 text-sm text-platelio-muted">
+                className="h-3 overflow-hidden rounded-full bg-gray-100"
+                role="progressbar"
+                aria-label="Taux de résolution"
+                aria-valuenow={resolutionRate}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                  style={{ width: `${resolutionRate}%` }}
+                />
+              </div>
+              <p className="mt-3 text-sm text-platelio-muted">
               {resolved} incident(s) résolu(s) sur{" "}
               {incidents.length}.
             </p>
-          </div>
-
+            </div>
           </>}
           <Panel title="Liste des incidents">
             <div className="flex flex-wrap gap-3 border-b p-4">
@@ -300,7 +286,6 @@ export default function IncidentsAdmin() {
                 <option value="OPEN">Ouverts</option>
                 <option value="RESOLVED">Résolus</option>
               </select>
-
               <select
                 className={`${inputStyle} !w-auto`}
                 value={typeFilter}
@@ -309,7 +294,6 @@ export default function IncidentsAdmin() {
                 }
               >
                 <option value="ALL">Tous les types</option>
-
                 {types.map((type) => (
                   <option key={type} value={type}>
                     {typeLabel(type)}
@@ -317,11 +301,30 @@ export default function IncidentsAdmin() {
                 ))}
               </select>
             </div>
-
             {!filtered.length ? (
               <Empty />
             ) : (
-              <DataExplorer rows={filtered} key={statusFilter+typeFilter} placeholder="Commande, description, date, incident…" searchValue={i=>[i.commandeId,i.description,i.date,typeLabel(i.type),i.resolu?"Résolu":"Ouvert"]} columns={[{label:"Date de signalement",key:"date"},{label:"Commande",key:"commandeId"},{label:"Type d’incident",value:i=>typeLabel(i.type)},{label:"Description",key:"description"},{label:"État",value:i=>i.resolu?"Résolu":"Ouvert"}]} exportName="incidents">{visible => <div className="divide-y">
+              <DataExplorer
+                rows={filtered}
+                key={statusFilter+typeFilter}
+                placeholder="Commande, description, date, incident…"
+                searchValue={i=>[
+                i.commandeId,
+                i.description,
+                i.date,
+                typeLabel(i.type),
+                i.resolu?"Résolu":"Ouvert"
+              ]}
+                columns={[
+                {label:"Date de signalement",key:"date"},
+                {label:"Commande",key:"commandeId"},
+                {label:"Type d’incident",value:i=>typeLabel(i.type)},
+                {label:"Description",key:"description"},
+                {label:"État",value:i=>i.resolu?"Résolu":"Ouvert"}
+              ]}
+                exportName="incidents"
+              >
+                {visible => <div className="divide-y">
                 {visible.map((i) => (
                   <div
                     key={i.id}
@@ -341,13 +344,11 @@ export default function IncidentsAdmin() {
                           <AlertTriangle size={22} />
                         )}
                       </div>
-
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <strong>
                             {typeLabel(i.type)}
                           </strong>
-
                           <span
                             className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                               i.resolu
@@ -358,11 +359,9 @@ export default function IncidentsAdmin() {
                             {i.resolu ? "Résolu" : "Ouvert"}
                           </span>
                         </div>
-
                         <p className="mt-1 break-words text-sm text-platelio-muted">
                           {i.description}
                         </p>
-
                         <p className="mt-2 text-xs text-platelio-muted">
                           Commande #{i.commandeId}
                           {" · "}
@@ -370,7 +369,6 @@ export default function IncidentsAdmin() {
                         </p>
                       </div>
                     </div>
-
                     <button
                       type="button"
                       className={
@@ -385,7 +383,8 @@ export default function IncidentsAdmin() {
                     </button>
                   </div>
                 ))}
-              </div>}</DataExplorer>
+              </div>}
+              </DataExplorer>
             )}
           </Panel>
         </>

@@ -29,8 +29,10 @@ final class PrintLogo {
                 boolean ink = onWhite < 225;
                 bw.setRGB(x, y, ink ? 0xff000000 : 0xffffffff);
                 if (ink) {
-                    x0 = Math.min(x0, x); x1 = Math.max(x1, x);
-                    y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+                    x0 = Math.min(x0, x);
+                    x1 = Math.max(x1, x);
+                    y0 = Math.min(y0, y);
+                    y1 = Math.max(y1, y);
                 }
             }
         }
@@ -45,18 +47,22 @@ final class PrintLogo {
                 BufferedImage img = ImageIO.read(in);
                 if (img != null) return img;
             }
-        } catch (IOException ignored) { /* Essayer le logo du frontend. */ }
+        } catch (IOException ignored) { /* Essayer le logo du frontend. */
+        }
 
         // En développement, retrouver la racine du projet depuis le répertoire courant.
         Path dir = Path.of("").toAbsolutePath();
         for (int i = 0; i < 5 && dir != null; i++, dir = dir.getParent()) {
-            for (String file : new String[]{"platelio-dark.png", "platelio-typo-dark.png"}) {
+            for (String file : new String[] {
+                "platelio-dark.png", "platelio-typo-dark.png"
+            }) {
                 Path p = dir.resolve("frontend/public/Logos").resolve(file);
                 if (Files.isRegularFile(p)) {
                     try (InputStream in = Files.newInputStream(p)) {
                         BufferedImage img = ImageIO.read(in);
                         if (img != null) return img;
-                    } catch (IOException ignored) { /* Essayer le prochain fichier. */ }
+                    } catch (IOException ignored) { /* Essayer le prochain fichier. */
+                    }
                 }
             }
         }

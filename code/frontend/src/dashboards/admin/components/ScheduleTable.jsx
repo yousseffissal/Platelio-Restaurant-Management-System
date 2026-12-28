@@ -20,7 +20,27 @@ export default function ScheduleTable({
     );
   const editable = Boolean(onEdit || onDelete);
   return (
-    <DataExplorer rows={[...assignments].sort((a,b) => b.date.localeCompare(a.date) || b.heureDebut.localeCompare(a.heureDebut) || b.id-a.id)} placeholder="Employé, date, horaire, poste…" searchValue={a=>[names[a.employeId],a.date,formatDate(a.date),formatTime(a.heureDebut),formatTime(a.heureFin),a.poste]} columns={[{label:"Employé",value:a=>names[a.employeId]??a.employeId},{label:"Date",key:"date"},{label:"Heure de début",key:"heureDebut"},{label:"Heure de fin",key:"heureFin"},{label:"Poste",key:"poste"}]} exportName="planning">{visible => <div className="overflow-x-auto">
+    <DataExplorer
+      rows={[...assignments].sort((a,b) => b.date.localeCompare(a.date) || b.heureDebut.localeCompare(a.heureDebut) || b.id-a.id)}
+      placeholder="Employé, date, horaire, poste…"
+      searchValue={a=>[
+      names[a.employeId],
+      a.date,
+      formatDate(a.date),
+      formatTime(a.heureDebut),
+      formatTime(a.heureFin),
+      a.poste
+    ]}
+      columns={[
+      {label:"Employé",value:a=>names[a.employeId]??a.employeId},
+      {label:"Date",key:"date"},
+      {label:"Heure de début",key:"heureDebut"},
+      {label:"Heure de fin",key:"heureFin"},
+      {label:"Poste",key:"poste"}
+    ]}
+      exportName="planning"
+    >
+      {visible => <div className="overflow-x-auto">
       <table className="w-full min-w-[570px] border-collapse text-left">
         <thead className="bg-platelio-subtle">
           <tr>
@@ -92,6 +112,7 @@ export default function ScheduleTable({
           ))}
         </tbody>
       </table>
-    </div>}</DataExplorer>
+    </div>}
+    </DataExplorer>
   );
 }

@@ -1,3 +1,4 @@
+// Récapitule le panier et pilote la validation de la commande.
 import { useCallback, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -123,7 +124,8 @@ export default function ClientCart() {
             <RefreshCw
               size={17}
               className={check.loading ? "animate-spin" : ""}
-            />{" "}
+            />
+            {" "}
             {check.loading ? "Vérification…" : "Actualiser les prix"}
           </button>
         )}
@@ -176,7 +178,11 @@ export default function ClientCart() {
                       </h2>
                     </Link>
                     <p className="text-sm text-client-muted">
-                      <ProductPrice product={currentProduct} quantity={item.quantity} className="text-sm" /> / unité
+                      <ProductPrice
+                        product={currentProduct}
+                        quantity={item.quantity}
+                        className="text-sm"
+                      /> / unité
                     </p>
                     {!unavailable && <PromotionHint product={currentProduct} quantity={item.quantity} />}
                     {unavailable && (
@@ -185,7 +191,9 @@ export default function ClientCart() {
                       </strong>
                     )}
                   </div>
-                  <div className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-client-line pt-2 lg:col-span-1 lg:border-0 lg:pt-0">
+                  <div
+                    className="col-span-full flex flex-wrap items-center justify-end gap-2 border-t border-client-line pt-2 lg:col-span-1 lg:border-0 lg:pt-0"
+                  >
                     {!unavailable && (
                       <QuantityControl
                         quantity={item.quantity}
@@ -218,7 +226,9 @@ export default function ClientCart() {
               <ShoppingBag size={24} />
             </span>
             <h2 className="text-xl font-extrabold">Récapitulatif</h2>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-client-line pt-4">
+            <div
+              className="flex flex-wrap items-baseline justify-between gap-2 border-t border-client-line pt-4"
+            >
               <span className="text-sm text-client-muted">
                 Sous-total estimé
               </span>
@@ -227,8 +237,11 @@ export default function ClientCart() {
               </strong>
             </div>
             {savings > 0 && (
-              <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-client-gold-soft px-3 py-2 text-sm font-bold text-client-ink">
-                <span>Vos économies</span><span>{formatPrice(savings / 100)}</span>
+              <div
+                className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-client-gold-soft px-3 py-2 text-sm font-bold text-client-ink"
+              >
+                <span>Vos économies</span>
+                <span>{formatPrice(savings / 100)}</span>
               </div>
             )}
             <p className="text-sm text-client-muted">

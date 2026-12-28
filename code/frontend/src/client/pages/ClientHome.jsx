@@ -1,3 +1,4 @@
+// Présente le catalogue, les nouveautés, les tendances et les offres.
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles, BadgePercent, Flame, Utensils } from "lucide-react";
 import { clientCatalogueApi } from "../api/clientApi";
@@ -57,7 +58,9 @@ export default function ClientHome() {
         ) : categories.error ? (
           <ErrorState message={categories.error} onRetry={categories.retry} />
         ) : categories.data.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(165px,1fr))] sm:gap-4">
+          <div
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(165px,1fr))] sm:gap-4"
+          >
             {categories.data.map((category) => (
               <ClientCategoryCard key={category.id} category={category} />
             ))}
@@ -70,11 +73,35 @@ export default function ClientHome() {
         )}
       </section>
       {(newProducts.data?.elements?.length ?? 0) > 0 && (
-        <FeaturedSelection request={newProducts} to={R.MENU} title="Les nouveautés." description="Les plats ajoutés depuis moins de 7 jours." Icon={Utensils}/>
+        <FeaturedSelection
+          request={newProducts}
+          to={R.MENU}
+          title="Les nouveautés."
+          description="Les plats ajoutés depuis moins de 7 jours."
+          Icon={Utensils}
+        />
       )}
-      <FeaturedSelection request={trending} to={R.MENU} title="Les plats tendance." description="Les plats les plus commandés ces 30 derniers jours." Icon={Flame}/>
-      <FeaturedSelection request={offers} to={R.PROMOTIONS} title="Les bonnes affaires." description="Vos plats à prix réduit." Icon={BadgePercent}/>
-      <FeaturedSelection request={special} to={R.SPECIAL} title="Le menu spécial." description="Nos créations et recettes revisitées." Icon={Sparkles}/>
+      <FeaturedSelection
+        request={trending}
+        to={R.MENU}
+        title="Les plats tendance."
+        description="Les plats les plus commandés ces 30 derniers jours."
+        Icon={Flame}
+      />
+      <FeaturedSelection
+        request={offers}
+        to={R.PROMOTIONS}
+        title="Les bonnes affaires."
+        description="Vos plats à prix réduit."
+        Icon={BadgePercent}
+      />
+      <FeaturedSelection
+        request={special}
+        to={R.SPECIAL}
+        title="Le menu spécial."
+        description="Nos créations et recettes revisitées."
+        Icon={Sparkles}
+      />
       <section className={`${container} pt-9 sm:pt-12`}>
         <div className="mb-4 flex items-center justify-between gap-2 sm:mb-6">
           <h2 className={sectionTitle}>À savourer.</h2>
@@ -107,15 +134,28 @@ function FeaturedSelection({ request, to, title, description, Icon }) {
   // La section n'affiche que les produits réellement classés dans cette sélection.
   return (
     <section className={`${container} pt-9 sm:pt-12`}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-client-line bg-client-surface px-4 py-4 sm:px-6">
+      <div
+        className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-client-line bg-client-surface px-4 py-4 sm:px-6"
+      >
         <div className="flex min-w-0 items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-client-gold-soft text-client-primary"><Icon size={25}/></span>
-          <div className="min-w-0"><h2 className={sectionTitle}>{title}</h2><p className="mt-1 text-sm text-client-muted">{description}</p></div>
+          <span
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-client-gold-soft text-client-primary"
+          >
+            <Icon size={25} />
+          </span>
+          <div className="min-w-0">
+            <h2 className={sectionTitle}>{title}</h2>
+            <p className="mt-1 text-sm text-client-muted">
+              {description}
+            </p>
+          </div>
         </div>
-        <Link to={to} className={textLink}>Tout découvrir <ArrowRight size={17}/></Link>
+        <Link to={to} className={textLink}>Tout découvrir <ArrowRight size={17} /></Link>
       </div>
-      {request.loading ? <LoadingState/> : request.error ? <ErrorState message={request.error} onRetry={request.retry}/> :
-        request.data?.elements.length ? <div className={productGrid}>{request.data.elements.map(product => <ClientProductCard key={product.id} product={product}/>)}</div> :
+      {request.loading ? <LoadingState/> : request.error ? <ErrorState message={request.error} onRetry={request.retry} /> :
+        request.data?.elements.length ? <div className={productGrid}>
+          {request.data.elements.map(product => <ClientProductCard key={product.id} product={product} />)}
+        </div> :
         <p className="px-4 text-sm text-client-muted">Aucun article disponible pour le moment.</p>}
     </section>
   );

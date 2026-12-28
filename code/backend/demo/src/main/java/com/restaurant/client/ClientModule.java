@@ -14,6 +14,7 @@ import com.restaurant.core.Module;
 import com.restaurant.core.ClientAuthResolver;
 import java.util.concurrent.TimeUnit;
 
+/** Assemble les services des comptes et notifications clients. */
 public class ClientModule implements Module {
     public void createServices(AppContext ctx) {
         ClientService clients = new ClientService(new ClientDao(ctx.database()), ctx.database());
@@ -23,8 +24,10 @@ public class ClientModule implements Module {
         ctx.register(ClientAuthService.class, auth);
         ctx.register(ClientAuthResolver.class, auth);
         ctx.scheduler().every(1, TimeUnit.HOURS, auth::purger);
-        ctx.register(NotificationService.class, new NotificationService(new NotificationDao(ctx.database()), clients));
+        ctx.register(NotificationService.class, new NotificationService(new NotificationDao(ctx.database()),
+                clients));
     }
+
     public void registerRoutes(AppContext ctx) {
         new ClientAuthHandler(ctx.router(), ctx.get(ClientAuthService.class));
         new ClientHandler(ctx.router(), ctx.get(ClientService.class), ctx.get(NotificationService.class));

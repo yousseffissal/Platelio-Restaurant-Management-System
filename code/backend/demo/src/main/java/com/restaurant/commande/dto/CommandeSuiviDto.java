@@ -16,8 +16,10 @@ public record CommandeSuiviDto(
         List<Article> articles, List<Etape> historique, LivraisonSuivi livraison
 ) {
     public record Article(long produitId, String nom, int quantite, BigDecimal prixUnitaire,
-                          String instructionsParticulieres, StatutPreparation statutPreparation) {}
+            String instructionsParticulieres, StatutPreparation statutPreparation) {}
+
     public record Etape(LocalDateTime dateHeure, StatutCommande statut, String description) {}
+
     public record LivraisonSuivi(long id, StatutLivraison statut, Long employeId,
             String adresseLivraison, String telephoneContact, String instructionsClient,
             LocalDateTime heureRecuperation, LocalDateTime heureDepart, LocalDateTime heureRemise,

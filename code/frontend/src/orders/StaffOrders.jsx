@@ -67,9 +67,15 @@ export default function StaffOrders({ role, archive = false, served = false }) {
   const loadDetail = useCallback((signal) => staffOrders.detail(selected, signal), [selected]);
   const list = useOrderPoll(load);
   const detail = useOrderPoll(loadDetail, selected !== null);
-  const refresh = () => { list.refresh(); detail.refresh(); };
+  const refresh = () => {
+    list.refresh();
+    detail.refresh();
+  };
   const order = detail.data;
-  const reset = () => { setPage(1); setSelected(null); };
+  const reset = () => {
+    setPage(1);
+    setSelected(null);
+  };
   const filters = driver ? deliveryStatuses : orderStatuses.filter((s) => s !== "TERMINEE");
   const title = archive ? "Archives des commandes" : served ? "Commandes servies" : copy[role][0];
   const description = archive
@@ -118,17 +124,50 @@ export default function StaffOrders({ role, archive = false, served = false }) {
           </button>
         </div>
       </PageHeading>
-      {(cashier||role==="RESPONSABLE")&&<QrSearch placeholder="Scanner l’addition ou la facture" onScan={async ref=>{const data=await factureApi.byReference(ref);setQuery(data.numeroCommande);setSearch(data.numeroCommande);setPage(1);setSelected(data.facture.commandeId);}}/>}
+      {(cashier||role==="RESPONSABLE")&&<QrSearch
+        placeholder="Scanner l’addition ou la facture"
+        onScan={async ref=>{
+        const data=await factureApi.byReference(ref);
+        setQuery(data.numeroCommande);
+        setSearch(data.numeroCommande);
+        setPage(1);
+        setSelected(data.facture.commandeId);
+      }}
+      />}
       <ErrorNotice message={exportError} />
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
       <Panel>
-        <form className="flex flex-wrap items-end gap-3 p-4 sm:p-5" onSubmit={(e) => { e.preventDefault(); setSearch(query.trim()); reset(); }}>
-          <TextSearch value={query} onChange={(v) => { setQuery(v); if (!v) { setSearch(""); reset(); } }} placeholder={driver ? "Commande, livraison, adresse…" : "Référence, date, table, montant…"} />
+        <form
+          className="flex flex-wrap items-end gap-3 p-4 sm:p-5"
+          onSubmit={(e) => {
+          e.preventDefault();
+          setSearch(query.trim());
+          reset();
+        }}
+        >
+          <TextSearch
+            value={query}
+            onChange={(v) => {
+            setQuery(v);
+            if (!v) {
+            setSearch("");
+            reset();
+          }
+          }}
+            placeholder={driver ? "Commande, livraison, adresse…" : "Référence, date, table, montant…"}
+          />
           <button type="submit" className={secondaryButton}>Rechercher</button>
           {!archive && !served && (
             <div className="min-w-[150px] flex-1">
               <Field label="Statut">
-                <select className={inputStyle} value={status} onChange={(e) => { setStatus(e.target.value); reset(); }}>
+                <select
+                  className={inputStyle}
+                  value={status}
+                  onChange={(e) => {
+                  setStatus(e.target.value);
+                  reset();
+                }}
+                >
                   <option value="">Toutes les commandes actives</option>
                   {filters.map((s) => <option key={s} value={s}>{labels[s]}</option>)}
                 </select>
@@ -138,16 +177,32 @@ export default function StaffOrders({ role, archive = false, served = false }) {
           {!driver && role !== "SERVEUR" && (
             <div className="min-w-[150px] flex-1">
               <Field label="Mode de consommation">
-                <select className={inputStyle} value={mode} onChange={(e) => { setMode(e.target.value); reset(); }}>
+                <select
+                  className={inputStyle}
+                  value={mode}
+                  onChange={(e) => {
+                  setMode(e.target.value);
+                  reset();
+                }}
+                >
                   <option value="">Tous les modes</option>
-                  {Object.entries(modes).filter(([m]) => !served || m !== "LIVRAISON").map(([m, label]) => <option key={m} value={m}>{label}</option>)}
+                  {Object.entries(modes).filter(([m]) => !served || m !== "LIVRAISON").map(([m, label]) => <option key={m} value={m}>
+                    {label}
+                  </option>)}
                 </select>
               </Field>
             </div>
           )}
-          {list.data && <span className="rounded-xl bg-platelio-accent-soft px-4 py-3 text-sm font-bold text-platelio-primary">{list.data.total} résultat(s)</span>}
+          {list.data && <span
+            className="rounded-xl bg-platelio-accent-soft px-4 py-3 text-sm font-bold text-platelio-primary"
+          >{list.data.total} résultat(s)</span>}
           {(role === "RESPONSABLE" || cashier) && (
-            <button type="button" className={secondaryButton} disabled={exporting || !list.data?.total} onClick={exportOrders}>
+            <button
+              type="button"
+              className={secondaryButton}
+              disabled={exporting || !list.data?.total}
+              onClick={exportOrders}
+            >
               {exporting ? "Export…" : "CSV"}
             </button>
           )}
@@ -161,9 +216,15 @@ export default function StaffOrders({ role, archive = false, served = false }) {
       </Panel>
       {list.data && <ErrorNotice message={list.error} retry={list.refresh} />}
       {list.loading ? <Panel><Loading /></Panel> : !list.data && list.error ? (
-        <ErrorNotice state message={list.error} retry={list.refresh}/>
+        <ErrorNotice state message={list.error} retry={list.refresh} />
       ) : !(list.data?.elements?.length) ? (
-        <Panel><Empty icon={ListIcon} title={driver ? "Aucune livraison" : "Aucune commande"} description="Aucun résultat pour les filtres sélectionnés." /></Panel>
+        <Panel>
+          <Empty
+            icon={ListIcon}
+            title={driver ? "Aucune livraison" : "Aucune commande"}
+            description="Aucun résultat pour les filtres sélectionnés."
+          />
+        </Panel>
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.data.elements.map((row) => {
@@ -176,15 +237,23 @@ export default function StaffOrders({ role, archive = false, served = false }) {
                 className={`${panelStyle} flex h-[210px] min-w-0 flex-col gap-2 p-4 text-left transition hover:border-platelio-peach focus-visible:outline focus-visible:outline-2 focus-visible:outline-platelio-primary sm:p-5`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-platelio-muted">{driver ? "Livraison #" + row.id : dateOrder(row.dateCreation)}</span>
+                  <span className="text-xs font-medium text-platelio-muted">
+                    {driver ? "Livraison #" + row.id : dateOrder(row.dateCreation)}
+                  </span>
                   <OrderStatus status={row.statut} appearance="staff" />
                 </div>
-                <strong className="line-clamp-2 break-all text-base">{driver ? "Commande #" + id : row.numeroUnique}</strong>
+                <strong className="line-clamp-2 break-all text-base">
+                  {driver ? "Commande #" + id : row.numeroUnique}
+                </strong>
                 <div className="min-w-0 overflow-y-auto break-words text-sm text-platelio-muted">
                   {driver ? row.adresseLivraison : modes[row.modeConsommation] + (row.tableId ? " · Table #" + row.tableId : "")}
                 </div>
-                {!driver && <strong className="text-xl text-platelio-primary">{formatPrice(row.montantTotal)}</strong>}
-                <div className="mt-auto flex shrink-0 items-center justify-between border-t border-platelio-border pt-3 text-sm font-bold text-platelio-primary">
+                {!driver && <strong className="text-xl text-platelio-primary">
+                  {formatPrice(row.montantTotal)}
+                </strong>}
+                <div
+                  className="mt-auto flex shrink-0 items-center justify-between border-t border-platelio-border pt-3 text-sm font-bold text-platelio-primary"
+                >
                   Voir la commande <ChevronRight size={18} />
                 </div>
               </button>
@@ -194,7 +263,13 @@ export default function StaffOrders({ role, archive = false, served = false }) {
       )}
       <NumberedPagination data={list.data} onPage={setPage} />
       {selected !== null && (
-        <Modal title="Détail et suivi" appearance="admin" wide busy={busy} onClose={() => setSelected(null)}>
+        <Modal
+          title="Détail et suivi"
+          appearance="admin"
+          wide
+          busy={busy}
+          onClose={() => setSelected(null)}
+        >
           {detail.loading ? <Loading /> : (
             <div className="space-y-4 p-4 sm:p-6">
               <ErrorNotice state={!order} contained message={detail.error} retry={detail.refresh} />

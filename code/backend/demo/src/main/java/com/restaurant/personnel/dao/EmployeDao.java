@@ -39,7 +39,8 @@ public class EmployeDao extends GenericDao<Employe, Long> implements EmployeRepo
 
     public List<Employe> lister(RoleEmploye role, int limite, int decalage) {
         String r = role == null ? null : role.name();
-        return query("SELECT * FROM employe" + FILTRE + " ORDER BY nom, id LIMIT ? OFFSET ?", r, r, limite, decalage);
+        return query("SELECT * FROM employe" + FILTRE + " ORDER BY nom, id LIMIT ? OFFSET ?", r, r, limite,
+                decalage);
     }
 
     public long compter(RoleEmploye role) {

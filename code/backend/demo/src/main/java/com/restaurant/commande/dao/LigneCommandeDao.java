@@ -30,7 +30,8 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
     }
 
     public long creer(long commandeId, LigneCommandeRequest l) {
-        var recette = new com.restaurant.catalogue.dao.RecetteDao(db).lire(List.of(l.produitId())).getOrDefault(l.produitId(), List.of());
+        var recette = new com.restaurant.catalogue.dao.RecetteDao(db).lire(List.of(l.produitId())).getOrDefault(l.produitId(),
+                List.of());
         var exclus = new java.util.HashSet<Long>(l.ingredientsExclus() == null ? List.of() : l.ingredientsExclus());
         for (Long exclu : exclus) {
             var ingredient = recette.stream().filter(i -> i.ingredientId().equals(exclu)).findFirst()
@@ -62,11 +63,14 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
         for (var ingredient : recette) {
             boolean choisi = !exclus.remove(ingredient.ingredientId());
             if (!choisi) noms.add(ingredient.designation());
-            update("INSERT INTO ligne_commande_ingredient(ligne_commande_id, ingredient_id, quantite, selectionne) VALUES (?,?,?,?)", id, ingredient.ingredientId(), ingredient.quantite().multiply(java.math.BigDecimal.valueOf(l.quantite())), choisi);
+            update("INSERT INTO ligne_commande_ingredient(ligne_commande_id, ingredient_id, quantite, selectionne) VALUES (?,?,?,?)",
+                    id, ingredient.ingredientId(), ingredient.quantite().multiply(java.math.BigDecimal.valueOf(l.quantite())),
+                    choisi);
         }
         if (!exclus.isEmpty()) throw new com.restaurant.core.exception.ValidationException("Ingredient hors recette");
         if (!noms.isEmpty()) {
-            String texte = (l.instructionsParticulieres() == null ? "" : l.instructionsParticulieres() + " | ") + "Sans : " + String.join(", ", noms);
+            String texte = (l.instructionsParticulieres() == null ? "" : l.instructionsParticulieres() + " | ") + "Sans : " + String.join(", ",
+                    noms);
             if (texte.length() > 255) throw new com.restaurant.core.exception.ValidationException("Instructions trop longues");
             update("UPDATE ligne_commande SET instructions_particulieres = ? WHERE id = ?", texte, id);
         }
@@ -75,11 +79,13 @@ public class LigneCommandeDao extends GenericDao<LigneCommande, Long> {
 
     // Le suivi global et celui des lignes avancent dans la même transaction.
     public void demarrerPreparation(long commandeId) {
-        update("UPDATE ligne_commande SET statut_preparation = 'EN_PREPARATION', debut_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_ATTENTE'", commandeId);
+        update("UPDATE ligne_commande SET statut_preparation = 'EN_PREPARATION', debut_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_ATTENTE'",
+                commandeId);
     }
 
     public void terminerPreparation(long commandeId) {
-        update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_PREPARATION'", commandeId);
+        update("UPDATE ligne_commande SET statut_preparation = 'PRETE', fin_preparation = CURRENT_TIMESTAMP WHERE commande_id = ? AND statut_preparation = 'EN_PREPARATION'",
+                commandeId);
     }
 
     public void annulerEnAttente(long commandeId) {

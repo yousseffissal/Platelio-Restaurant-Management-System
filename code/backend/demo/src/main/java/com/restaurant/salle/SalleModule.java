@@ -11,6 +11,7 @@ import com.restaurant.salle.handler.TableHandler;
 import com.restaurant.salle.service.ReservationService;
 import com.restaurant.salle.service.TableService;
 
+/** Assemble les services des tables, des visites et des réservations. */
 public class SalleModule implements Module {
     /** ClientModule doit être chargé avant SalleModule dans Main. */
     public void createServices(AppContext ctx) {
@@ -18,8 +19,10 @@ public class SalleModule implements Module {
         TableDao tables = new TableDao(db);
         ReservationDao reservations = new ReservationDao(db);
         ctx.register(TableService.class, new TableService(tables, reservations, db));
-        ctx.register(ReservationService.class, new ReservationService(reservations, tables, ctx.get(ClientService.class), db));
+        ctx.register(ReservationService.class, new ReservationService(reservations, tables, ctx.get(ClientService.class),
+                db));
     }
+
     public void registerRoutes(AppContext ctx) {
         new TableHandler(ctx.router(), ctx.get(TableService.class));
         new ReservationHandler(ctx.router(), ctx.get(ReservationService.class));

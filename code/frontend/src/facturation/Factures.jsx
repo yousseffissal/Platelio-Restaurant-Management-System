@@ -153,10 +153,14 @@ export default function Factures() {
           <RefreshCw size={17} /> Actualiser
         </button>
       </PageHeading>
-
       <SuccessNotice message={success} onDismiss={() => setSuccess("")} />
-
-      <QrSearch placeholder="Scanner une facture ou une addition" onScan={async ref=>{const detail=await factureApi.byReference(ref);setSelectedId(detail.facture.id);}}/>
+      <QrSearch
+        placeholder="Scanner une facture ou une addition"
+        onScan={async ref=>{
+        const detail=await factureApi.byReference(ref);
+        setSelectedId(detail.facture.id);
+      }}
+      />
       <Panel title="Filtres">
         <div className="space-y-4 p-4 sm:p-5">
           <div className="flex flex-wrap items-end gap-3">
@@ -205,17 +209,21 @@ export default function Factures() {
               Réinitialiser
             </button>
           </div>
-          <PeriodFilter key={`${period.debut}:${period.fin}`} value={period} onChange={handlePeriodChange} />
+          <PeriodFilter
+            key={`${period.debut}:${period.fin}`}
+            value={period}
+            onChange={handlePeriodChange}
+          />
         </div>
       </Panel>
-
       <ErrorNotice message={req.error} retry={req.refresh} />
-
       <Panel
         title="Liste des factures"
         action={
           data && (
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-platelio-accent-soft px-3 py-1.5 text-xs font-bold text-platelio-primary">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-xl bg-platelio-accent-soft px-3 py-1.5 text-xs font-bold text-platelio-primary"
+            >
               <FileText size={14} /> {data.total} facture(s)
             </span>
           )
@@ -247,7 +255,6 @@ export default function Factures() {
           </>
         )}
       </Panel>
-
       {selectedId !== null && (
         <FactureDetailModal
           key={selectedId}

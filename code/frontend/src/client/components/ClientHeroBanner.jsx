@@ -23,9 +23,10 @@ export default function ClientHeroBanner({
           className="h-full w-full object-cover object-center opacity-20 tablet:opacity-100"
           fetchPriority="high"
         />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-client-surface via-client-surface/65 to-transparent tablet:block" />
+        <div
+          className="absolute inset-0 hidden bg-gradient-to-r from-client-surface via-client-surface/65 to-transparent tablet:block"
+        />
       </div>
-
       <div className="min-w-0 flex-1">
         <h1 className={heading}>
           {title}
@@ -35,8 +36,9 @@ export default function ClientHeroBanner({
           {description}
         </p>
       </div>
-
-      <div className="w-full min-w-0 tablet:flex tablet:w-[34%] tablet:max-w-sm tablet:shrink-0 tablet:justify-end">
+      <div
+        className="w-full min-w-0 tablet:flex tablet:w-[34%] tablet:max-w-sm tablet:shrink-0 tablet:justify-end"
+      >
         {children}
       </div>
     </div>

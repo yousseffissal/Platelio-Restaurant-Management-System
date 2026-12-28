@@ -12,6 +12,9 @@ public enum StatutReservation {
             default -> false;
         };
     }
+
     /** Une réservation active bloque sa table. */
-    public boolean estActive() { return this == EN_ATTENTE || this == CONFIRMEE || this == ARRIVEE || this == HONOREE; }
+    public boolean estActive() {
+        return this == EN_ATTENTE || this == CONFIRMEE || this == ARRIVEE || this == HONOREE;
+    }
 }

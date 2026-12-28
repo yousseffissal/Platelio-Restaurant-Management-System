@@ -13,16 +13,25 @@ import java.util.List;
 import java.util.Optional;
 import com.restaurant.events.CommandePreteEvent;
 
+/** Coordonne les étapes de préparation et leurs changements de statut. */
 public class PreparationService {
     private final LigneCuisineRepository lignes;
     private final Database db;
     private final EventBus bus;
 
     public PreparationService(LigneCuisineRepository lignes, Database db, EventBus bus) {
-        this.lignes = lignes; this.db = db; this.bus = bus;
+        this.lignes = lignes;
+        this.db = db;
+        this.bus = bus;
     }
-    public List<LigneCuisine> file(String poste) { return lignes.file(poste == null || poste.isBlank() ? null : poste); }
-    public LigneCuisine getById(long id) { return lignes.findById(id).orElseThrow(() -> new NotFoundException("Ligne de commande introuvable")); }
+
+    public List<LigneCuisine> file(String poste) {
+        return lignes.file(poste == null || poste.isBlank() ? null : poste);
+    }
+
+    public LigneCuisine getById(long id) {
+        return lignes.findById(id).orElseThrow(() -> new NotFoundException("Ligne de commande introuvable"));
+    }
 
     /** À la confirmation : chaque plat va au poste de sa catégorie le moins chargé. Sans poste, il reste visible « Sans poste ». */
     public void affecterLignes(long commandeId) {
@@ -39,6 +48,7 @@ public class PreparationService {
             }
         });
     }
+
     public LigneCuisine demarrer(long id, long employeId) {
         long commandeId = getById(id).commandeId();
         return db.inTransaction(() -> {
@@ -52,6 +62,7 @@ public class PreparationService {
             return getById(id);
         });
     }
+
     public LigneCuisine terminer(long id, long employeId) {
         long commandeId = getById(id).commandeId();
         return db.inTransaction(() -> {
@@ -67,5 +78,3 @@ public class PreparationService {
         });
     }
 }
-
-

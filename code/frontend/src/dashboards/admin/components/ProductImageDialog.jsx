@@ -115,7 +115,9 @@ export default function ProductImageDialog({
             {file?.name} — Aperçu non enregistré
           </p>
         )}
-        <div className="rounded-xl border border-dashed border-platelio-input bg-platelio-background/60 p-4">
+        <div
+          className="rounded-xl border border-dashed border-platelio-input bg-platelio-background/60 p-4"
+        >
           <input
             ref={input}
             type="file"

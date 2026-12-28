@@ -19,6 +19,7 @@ import com.restaurant.personnel.service.JournalService;
 import java.math.BigDecimal;
 import java.util.List;
 
+/** Gère les produits, les recettes et leur exposition dans le catalogue. */
 public class CatalogueService {
     private final ProduitRepository produits;
     private final Database db;
@@ -29,7 +30,7 @@ public class CatalogueService {
     private final PromotionProduitDao promotions;
 
     public CatalogueService(ProduitRepository produits, Database db, JournalService journal, CategorieService categories,
-                            PreferenceProduitDao preferences) {
+            PreferenceProduitDao preferences) {
         this.produits = produits;
         this.db = db;
         this.journal = journal;
@@ -39,7 +40,8 @@ public class CatalogueService {
         this.promotions = new PromotionProduitDao(db);
     }
 
-    public PageResult<ProduitPublicDto> listerPublic(String q, CategorieProduit categorie, Long categorieId, int page, int taille) {
+    public PageResult<ProduitPublicDto> listerPublic(String q, CategorieProduit categorie, Long categorieId,
+            int page, int taille) {
         return listerPublic(q, categorie, categorieId, null, null, page, taille);
     }
 
@@ -51,7 +53,7 @@ public class CatalogueService {
     }
 
     public PageResult<Produit> listerAdministration(String q, CategorieProduit categorie,
-                                                    Long categorieId, Boolean disponible, int page, int taille) {
+            Long categorieId, Boolean disponible, int page, int taille) {
         return listerAdministration(q, categorie, categorieId, disponible, null, null, page, taille);
     }
 
@@ -61,7 +63,7 @@ public class CatalogueService {
     }
 
     private PageResult<Produit> rechercher(String q, CategorieProduit categorie,
-                                           Long categorieId, Boolean disponible, Boolean special, Boolean promotion, int page, int taille) {
+            Long categorieId, Boolean disponible, Boolean special, Boolean promotion, int page, int taille) {
         if (categorieId != null && categorieId <= 0)
             throw new ValidationException("Identifiant catégorie invalide");
         if (page < 1 || page > 100000)
@@ -144,9 +146,9 @@ public class CatalogueService {
             if (!avant.equals(apres))
                 journal.enregistrer(auteurId, "PRODUIT_MODIFIE",
                         "Produit " + id + " — " + apres.nom()
-                                + " | Prix : " + avant.prixEffectif() + " -> " + apres.prixEffectif()
-                                + " | Remise : " + apres.remiseConfiguree() + "% dès " + apres.quantiteMinRemiseConfiguree()
-                                + " unité(s) | Spécial : " + apres.estSpecial());
+                    + " | Prix : " + avant.prixEffectif() + " -> " + apres.prixEffectif()
+                    + " | Remise : " + apres.remiseConfiguree() + "% dès " + apres.quantiteMinRemiseConfiguree()
+                    + " unité(s) | Spécial : " + apres.estSpecial());
             return apres;
         });
     }

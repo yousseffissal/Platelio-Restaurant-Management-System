@@ -20,6 +20,7 @@ import com.restaurant.personnel.service.JournalService;
 import java.time.Clock;
 import java.time.ZoneId;
 
+/** Assemble les services de facturation, de paiement et de promotions globales. */
 public class FacturationModule implements Module {
     @Override
     public void createServices(AppContext ctx) {

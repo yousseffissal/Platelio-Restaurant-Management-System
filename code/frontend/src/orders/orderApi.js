@@ -23,5 +23,9 @@ export const staffOrders = {
   status: async (id, statut, descriptionChangement) => (await staffHttp.patch(E.COMMANDES.STATUT(id), { statut, descriptionChangement })).data,
   deliveryStatus: async (id, statut, motifEchec) => (await staffHttp.patch(E.LIVRAISONS.STATUT(id), { statut, motifEchec })).data,
   assign: async (id, employeId) => (await staffHttp.patch(E.LIVRAISONS.ASSIGNER(id), { employeId })).data,
-  drivers: async (signal) => (await staffHttp.get(E.EMPLOYES.GET_ALL, { signal, params: { role: "LIVREUR", page: 1, taille: 100 } })).data.elements.filter((e) => e.actif),
+  drivers: async (signal) => (await staffHttp.get(E.EMPLOYES.GET_ALL, { signal, params: {
+    role: "LIVREUR",
+    page: 1,
+    taille: 100
+  } })).data.elements.filter((e) => e.actif),
 };

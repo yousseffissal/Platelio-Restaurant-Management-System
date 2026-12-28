@@ -5,7 +5,17 @@ export const labels = {
   EN_ROUTE: "En route", ECHOUEE: "Échec de livraison",
 };
 export const modes = { SUR_PLACE: "Sur place", A_EMPORTER: "À emporter", LIVRAISON: "Livraison" };
-export const orderStatuses = ["EN_ATTENTE", "CONFIRMEE", "EN_PREPARATION", "PRETE", "SERVIE", "EN_LIVRAISON", "LIVREE", "TERMINEE", "ANNULEE"];
+export const orderStatuses = [
+  "EN_ATTENTE",
+  "CONFIRMEE",
+  "EN_PREPARATION",
+  "PRETE",
+  "SERVIE",
+  "EN_LIVRAISON",
+  "LIVREE",
+  "TERMINEE",
+  "ANNULEE"
+];
 export const deliveryStatuses = ["ASSIGNEE", "RECUPEREE", "EN_ROUTE", "LIVREE", "ECHOUEE"];
 export function dateOrder(value) {
   if (!value) return "—";

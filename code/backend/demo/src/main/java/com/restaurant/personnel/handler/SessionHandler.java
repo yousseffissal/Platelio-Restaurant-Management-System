@@ -8,7 +8,7 @@ import com.restaurant.personnel.service.SessionService;
 /** Administration des sessions d'un employé, réservée au responsable. */
 public class SessionHandler {
     public SessionHandler(Router r, SessionService sessions, EmployeService employes) {
-        r.get("/api/admin/sessions",Role.RESPONSABLE,c->c.noStore().json(sessions.toutes(c.currentSessionJti())));
+        r.get("/api/admin/sessions", Role.RESPONSABLE, c -> c.noStore().json(sessions.toutes(c.currentSessionJti())));
         r.get("/api/employes/{id}/sessions", Role.RESPONSABLE, c -> {
             long id = c.pathLong("id");
             employes.getById(id);

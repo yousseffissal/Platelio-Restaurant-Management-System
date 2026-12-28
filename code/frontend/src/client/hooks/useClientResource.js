@@ -1,3 +1,4 @@
+// Gère les états de chargement, d’erreur et de renouvellement des ressources.
 import { useCallback, useEffect, useState } from "react";
 import { clientError } from "../api/clientApi";
 

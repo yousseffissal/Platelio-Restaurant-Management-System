@@ -9,4 +9,3 @@ public interface BesoinsIngredients {
     Map<Long, BigDecimal> besoinsPourLigne(long ligneId);
     Map<Long, BigDecimal> besoinsPourProduit(long produitId);
 }
-

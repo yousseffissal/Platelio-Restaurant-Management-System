@@ -1,3 +1,4 @@
+// Partage la session du personnel entre les interfaces protégées.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AuthContext } from "./AuthContext";
 import api, { SESSION_EXPIRED_EVENT } from "../api/axios";
@@ -249,7 +250,13 @@ export default function AuthProvider({ children }) {
     }
   }
 
-  async function refreshProfile(){try{const token=getStaffToken();const {data}=await api.get(ENDPOINTS.AUTH.ME);if(token===getStaffToken())applyProfile(data);}catch{/* L’intercepteur gère les sessions expirées. */}}
+  async function refreshProfile(){
+    try{
+    const token=getStaffToken();
+    const {data}=await api.get(ENDPOINTS.AUTH.ME);
+    if(token===getStaffToken())applyProfile(data);
+  }catch{/* L’intercepteur gère les sessions expirées. */}
+  }
   return (
     <AuthContext.Provider
       value={{

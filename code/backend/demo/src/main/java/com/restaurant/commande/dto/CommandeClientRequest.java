@@ -15,8 +15,12 @@ public record CommandeClientRequest(
 
     public UUID verifier() {
         UUID uuid;
-        try { uuid = UUID.fromString(reference); }
-        catch (RuntimeException e) { throw new ValidationException("Référence de commande invalide"); }
+        try {
+            uuid = UUID.fromString(reference);
+        }
+        catch (RuntimeException e) {
+            throw new ValidationException("Référence de commande invalide");
+        }
         if (!uuid.toString().equals(reference)) throw new ValidationException("Référence invalide");
         if (modeConsommation != ModeConsommation.A_EMPORTER && modeConsommation != ModeConsommation.LIVRAISON)
             throw new ValidationException("Choisissez livraison ou à emporter");

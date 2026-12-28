@@ -13,6 +13,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
+/** Adapte les commandes au parcours de commande du client. */
 public class CommandePortailService {
     private final Database db;
     private final CommandeDao dao;
@@ -32,7 +33,8 @@ public class CommandePortailService {
         UUID tentative = r.verifier();
         // Référence stable par compte et tentative, sans colonne supplémentaire.
         UUID scoped = UUID.nameUUIDFromBytes((client.id() + ":" + tentative).getBytes(StandardCharsets.UTF_8));
-        byte[] raw = ByteBuffer.allocate(16).putLong(scoped.getMostSignificantBits()).putLong(scoped.getLeastSignificantBits()).array();
+        byte[] raw = ByteBuffer.allocate(16).putLong(scoped.getMostSignificantBits()).putLong(scoped.getLeastSignificantBits())
+                .array();
         String numero = "WEB-" + Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
         return db.inTransaction(() -> {
             // Sérialise les envois du même compte : un nouvel essai réseau ne crée pas de doublon.
@@ -51,14 +53,15 @@ public class CommandePortailService {
             if (r.modeConsommation() == ModeConsommation.LIVRAISON)
                 new LivraisonRequest(1L, null, r.adresseLivraison(), r.telephoneContact(), r.instructionsClient()).validate();
 
-            BigDecimal frais=r.modeConsommation()==ModeConsommation.LIVRAISON?new RestaurantSettings(db).lire().fraisLivraison():BigDecimal.ZERO;
-            if(r.modeConsommation()==ModeConsommation.LIVRAISON && (r.fraisLivraisonAttendus()==null||frais.compareTo(r.fraisLivraisonAttendus())!=0))throw new BusinessException("Le tarif de livraison a changé. Actualisez le panier.");
+            BigDecimal frais = r.modeConsommation() == ModeConsommation.LIVRAISON ? new RestaurantSettings(db).lire().fraisLivraison() : BigDecimal.ZERO;
+            if (r.modeConsommation() == ModeConsommation.LIVRAISON && (r.fraisLivraisonAttendus() == null || frais.compareTo(r.fraisLivraisonAttendus()) != 0)) throw new BusinessException("Le tarif de livraison a changé. Actualisez le panier.");
             List<LigneCommandeRequest> lignes = new ArrayList<>();
             int estimation = 0;
             for (var a : r.articles().stream().sorted(Comparator.comparing(CommandeClientRequest.Article::produitId)).toList()) {
                 var p = catalogue.verifierPourCommande(a.produitId(), a.quantite(), a.prixAttendu());
                 estimation = Math.max(estimation, p.tempsPreparationEstimeMin());
-                lignes.add(new LigneCommandeRequest(p.id(), null, a.quantite(), p.prixPourQuantite(a.quantite()), null, a.ingredientsExclus()));
+                lignes.add(new LigneCommandeRequest(p.id(), null, a.quantite(), p.prixPourQuantite(a.quantite()),
+                        null, a.ingredientsExclus()));
             }
             // Aucun paiement en ligne ni tarif de livraison inventé : frais à zéro pour cette version.
             var req = new CommandeRequest(r.modeConsommation(), frais, estimation,
@@ -94,7 +97,8 @@ public class CommandePortailService {
                     contact ? l.instructionsClient() : null, l.heureRecuperation(), l.heureDepart(), l.heureRemise(),
                     auteur.role() == Role.RESPONSABLE || auteur.role() == Role.LIVREUR || auteur.role() == Role.CAISSIER ? l.motifEchec() : null);
             return new CommandeSuiviDto(c.id(), c.numeroUnique(), c.dateCreation(), c.modeConsommation(),
-                    c.statut(), c.montantTotal(), c.fraisLivraison(), c.fraisReservation(), c.estimationPreparationMin(), c.tableId(),
+                    c.statut(), c.montantTotal(), c.fraisLivraison(), c.fraisReservation(), c.estimationPreparationMin(),
+                    c.tableId(),
                     articles, historique, livraison);
         });
     }

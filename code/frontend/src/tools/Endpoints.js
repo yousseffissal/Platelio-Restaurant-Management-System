@@ -1,3 +1,4 @@
+// Centralise les chemins des routes HTTP utilisées par le frontend.
 const API = "/api";
 
 const ENDPOINTS = {
@@ -6,7 +7,11 @@ const ENDPOINTS = {
     DEMO_ME: `${API}/demo/moi`,
   },
 
-  RESTAURANT: {PUBLIC: `${API}/restaurant/parametres`, UPDATE: `${API}/admin/restaurant/parametres`, CODE_REMBOURSEMENT: `${API}/admin/restaurant/code-remboursement`},
+  RESTAURANT: {
+    PUBLIC: `${API}/restaurant/parametres`,
+    UPDATE: `${API}/admin/restaurant/parametres`,
+    CODE_REMBOURSEMENT: `${API}/admin/restaurant/code-remboursement`
+  },
   AUTH: {
     LOGIN: `${API}/auth/login`,
     ME: `${API}/auth/me`,
@@ -65,7 +70,7 @@ const ENDPOINTS = {
     DELETE: (id) => `${API}/planning/${id}`,
   },
 
-  // CLIENT / SALLE : modules déjà présents dans la branche youssef.
+  // Routes de gestion des clients et de la salle.
   CLIENTS: {
     GET_ALL: `${API}/clients`,
     GET_ONE: (id) => `${API}/clients/${id}`,
@@ -127,7 +132,6 @@ const ENDPOINTS = {
     IMAGE: (id) => `${API}/produits/${id}/image`,
   },
 
-  // Nouveaux modules.
   COMMANDES: {
     GET_ALL: `${API}/commandes`,
     GET_ONE: (id) => `${API}/commandes/${id}`,
@@ -163,7 +167,11 @@ const ENDPOINTS = {
   STOCK: { INGREDIENTS: `${API}/ingredients`, LOTS: `${API}/lots`, MOUVEMENTS: `${API}/stock/mouvements`,
     SUIVI_LOTS: `${API}/stock/suivi/lots`, CONTROLE: `${API}/stock/controle`, CONTROLES: `${API}/stock/controles`,
     RETRAIT: id => `${API}/stock/lots/${id}/retrait-peremption`, VALORISATION: id => `${API}/stock/lots/${id}/valorisation`, PERTES: `${API}/stock/pertes` },
-  FINANCE: { CHARGES: `${API}/finance/charges`, ANNULER: id => `${API}/finance/charges/${id}/annuler`, BILAN: `${API}/finance/bilan` },
+  FINANCE: {
+    CHARGES: `${API}/finance/charges`,
+    ANNULER: id => `${API}/finance/charges/${id}/annuler`,
+    BILAN: `${API}/finance/bilan`
+  },
   CUISINE: {
     FILE: `${API}/cuisine/file`,
     DEMARRER: (id) => `${API}/cuisine/lignes/${id}/demarrer`,

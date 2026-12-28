@@ -59,8 +59,20 @@ export const adminNavigation = [
       { to: A.STOCK, label: "Stock · Inventaire", icon: Package, end: true },
       { to: A.STOCK_LOTS, label: "Lots", icon: Boxes, parent: A.STOCK, end: true },
       { to: A.STOCK_MOVEMENTS, label: "Mouvements", icon: ArrowLeftRight, parent: A.STOCK, end: true },
-      { to: A.STOCK_CONTROL, label: "Contrôle quotidien", icon: ClipboardCheck, parent: A.STOCK, end: true },
-      { to: A.STOCK_ALERTS, label: "Alertes et péremptions", icon: AlertTriangle, parent: A.STOCK, end: true },
+      {
+        to: A.STOCK_CONTROL,
+        label: "Contrôle quotidien",
+        icon: ClipboardCheck,
+        parent: A.STOCK,
+        end: true
+      },
+      {
+        to: A.STOCK_ALERTS,
+        label: "Alertes et péremptions",
+        icon: AlertTriangle,
+        parent: A.STOCK,
+        end: true
+      },
       { to: A.STOCK_LOSSES, label: "Pertes de stock", icon: TrendingDown, parent: A.STOCK, end: true },
       { to: A.SUPPLIERS, label: "Fournisseurs", icon: Truck },
     ],

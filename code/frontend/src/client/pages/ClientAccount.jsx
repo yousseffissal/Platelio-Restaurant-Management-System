@@ -1,3 +1,4 @@
+// Présente les informations et les paramètres du compte client.
 import {
   Mail,
   Heart,
@@ -52,8 +53,10 @@ export default function ClientAccount() {
         <article
           className={`${panel} overflow-hidden flex flex-col items-center gap-3 pb-6 text-center`}
         >
-          <div className="h-28 w-full bg-gradient-to-r from-client-gold-soft via-client-soft to-white"/>
-          <span className="-mt-12 grid h-24 w-24 place-items-center rounded-3xl bg-client-primary text-3xl font-black text-white ring-4 ring-white">
+          <div className="h-28 w-full bg-gradient-to-r from-client-gold-soft via-client-soft to-white" />
+          <span
+            className="-mt-12 grid h-24 w-24 place-items-center rounded-3xl bg-client-primary text-3xl font-black text-white ring-4 ring-white"
+          >
             {initials || <UserRound size={38} />}
           </span>
           <h2 className="break-words text-xl font-extrabold">

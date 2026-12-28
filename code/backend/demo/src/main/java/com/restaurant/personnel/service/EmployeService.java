@@ -12,6 +12,7 @@ import com.restaurant.personnel.model.Employe;
 import com.restaurant.personnel.model.RoleEmploye;
 import java.util.List;
 
+/** Applique les règles métier de gestion du personnel. */
 public class EmployeService {
     private final EmployeRepository repo;
     private final Database db;

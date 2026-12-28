@@ -16,7 +16,8 @@ import com.restaurant.fournisseur.dto.ReponseFournisseurRequest;
 import java.util.Set;
 
 public class FournisseurHandler {
-    public FournisseurHandler(Router r, FournisseurService fournisseurs, CommandeFournisseurService commandes, InvitationFournisseurService invitations) {
+    public FournisseurHandler(Router r, FournisseurService fournisseurs, CommandeFournisseurService commandes,
+            InvitationFournisseurService invitations) {
         Role resp = Role.RESPONSABLE;
         // Les routes publiques ne connaissent qu'un jeton aléatoire, jamais un ID de commande.
         r.post("/api/fournisseurs/reponse/consulter", Role.PUBLIC, c -> {
@@ -42,11 +43,19 @@ public class FournisseurHandler {
         });
         r.get("/api/commandes-fournisseurs", resp, c -> {
             StatutCommandeFournisseur statut = null;
-            try { if (c.queryParam("statut") != null) statut = StatutCommandeFournisseur.valueOf(c.queryParam("statut")); }
-            catch (IllegalArgumentException e) { throw new ValidationException("Statut inconnu"); }
+            try {
+                if (c.queryParam("statut") != null) statut = StatutCommandeFournisseur.valueOf(c.queryParam("statut"));
+            }
+            catch (IllegalArgumentException e) {
+                throw new ValidationException("Statut inconnu");
+            }
             Long fournisseurId = null;
-            try { if (c.queryParam("fournisseurId") != null) fournisseurId = Long.valueOf(c.queryParam("fournisseurId")); }
-            catch (NumberFormatException e) { throw new ValidationException("fournisseurId invalide"); }
+            try {
+                if (c.queryParam("fournisseurId") != null) fournisseurId = Long.valueOf(c.queryParam("fournisseurId"));
+            }
+            catch (NumberFormatException e) {
+                throw new ValidationException("fournisseurId invalide");
+            }
             c.json(commandes.lister(statut, fournisseurId));
         });
         r.post("/api/commandes-fournisseurs", resp, c -> {
@@ -55,7 +64,10 @@ public class FournisseurHandler {
             c.status(201).json(commandes.creer(q));
         });
         r.get("/api/commandes-fournisseurs/suggestions", resp, c -> c.json(commandes.suggerer()));
-        r.get("/api/commandes-fournisseurs/reference",resp,c->{var ref=c.queryParam("ref");c.noStore().json(commandes.lister(null,null).stream().filter(x->x.reference().equals(ref)).findFirst().orElseThrow(()->new com.restaurant.core.exception.NotFoundException("Bon introuvable")));});
+        r.get("/api/commandes-fournisseurs/reference", resp, c -> {
+            var ref = c.queryParam("ref");
+            c.noStore().json(commandes.lister(null, null).stream().filter(x -> x.reference().equals(ref)).findFirst().orElseThrow(() -> new com.restaurant.core.exception.NotFoundException("Bon introuvable")));
+        });
         r.get("/api/commandes-fournisseurs/{id}", resp, c -> c.json(commandes.detail(c.pathLong("id"))));
         r.patch("/api/commandes-fournisseurs/{id}/statut", resp, c -> {
             StatutRequest q = c.body(StatutRequest.class);

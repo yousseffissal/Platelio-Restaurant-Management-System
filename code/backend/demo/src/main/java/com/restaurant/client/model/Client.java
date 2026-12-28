@@ -7,5 +7,8 @@ public record Client(long id, String nom, String prenom, String telephone, Strin
     public Client {
         if (nom == null || nom.isBlank()) throw new ValidationException("Nom du client obligatoire");
     }
-    public String nomComplet() { return prenom == null || prenom.isBlank() ? nom : prenom + " " + nom; }
+
+    public String nomComplet() {
+        return prenom == null || prenom.isBlank() ? nom : prenom + " " + nom;
+    }
 }

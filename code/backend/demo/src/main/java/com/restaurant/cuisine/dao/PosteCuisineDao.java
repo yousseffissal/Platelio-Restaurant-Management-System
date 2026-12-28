@@ -70,7 +70,9 @@ public class PosteCuisineDao extends GenericDao<PosteCuisine, Long> {
         return db.withConnection(c -> {
             try (var ps = c.prepareStatement(sql)) {
                 ps.setLong(1, posteId);
-                try (var rs = ps.executeQuery()) { return rs.next(); }
+                try (var rs = ps.executeQuery()) {
+                    return rs.next();
+                }
             }
         });
     }

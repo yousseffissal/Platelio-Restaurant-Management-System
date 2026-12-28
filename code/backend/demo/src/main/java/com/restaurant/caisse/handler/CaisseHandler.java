@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
 
+/** Expose les opérations de caisse autorisées par rôle. */
 public final class CaisseHandler {
     public CaisseHandler(Router r, CaisseService service) {
         Set<Role> lecture = Set.of(Role.RESPONSABLE, Role.CAISSIER);
@@ -26,18 +27,25 @@ public final class CaisseHandler {
         r.get("/api/caisse/jour", lecture, c -> {
             String raw = c.queryParam("date");
             LocalDate date;
-            try { date = raw == null || raw.isBlank() ? service.aujourdHui() : LocalDate.parse(raw); }
-            catch (DateTimeParseException e) { throw new ValidationException("Date invalide"); }
+            try {
+                date = raw == null || raw.isBlank() ? service.aujourdHui() : LocalDate.parse(raw);
+            }
+            catch (DateTimeParseException e) {
+                throw new ValidationException("Date invalide");
+            }
             c.noStore().json(service.detailJour(date, entier(c.queryParam("page"), 1, 100000),
                     entier(c.queryParam("taille"), 12, 100)));
         });
     }
+
     private static int entier(String raw, int defaut, int max) {
         if (raw == null || raw.isBlank()) return defaut;
         try {
             int n = Integer.parseInt(raw);
             if (n < 1 || n > max) throw new NumberFormatException();
             return n;
-        } catch (NumberFormatException e) { throw new ValidationException("Pagination invalide"); }
+        } catch (NumberFormatException e) {
+            throw new ValidationException("Pagination invalide");
+        }
     }
 }

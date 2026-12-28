@@ -6,6 +6,7 @@ import com.restaurant.cuisine.dto.LigneCuisineDto;
 import com.restaurant.cuisine.service.PreparationService;
 import java.util.Set;
 
+/** Expose les actions sur les lignes de préparation. */
 public class PreparationHandler {
     public PreparationHandler(Router r, PreparationService service) {
         r.get("/api/cuisine/file", Set.of(Role.CUISINIER, Role.RESPONSABLE),

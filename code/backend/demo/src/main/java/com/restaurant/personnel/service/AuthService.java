@@ -11,6 +11,7 @@ import com.restaurant.personnel.dto.LoginRequest;
 import com.restaurant.personnel.model.Employe;
 import java.util.Map;
 
+/** Gère l’authentification du personnel et ses sessions. */
 public class AuthService implements AuthUserResolver {
     private final EmployeRepository repo;
     private final JwtService jwt;

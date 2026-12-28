@@ -20,17 +20,28 @@ public class IngredientDao extends GenericDao<Ingredient, Long> implements Ingre
                 UniteMesure.valueOf(rs.getString("unite_mesure")), rs.getBigDecimal("quantite_disponible"),
                 rs.getBigDecimal("seuil_minimal"), rs.getString("conditions_conservation")));
     }
-    @Override public Optional<Ingredient> findById(Long id) { return queryOne(BASE + " WHERE i.id = ?", LocalDate.now(), id); }
-    @Override public List<Ingredient> findAll() { return query(BASE + " ORDER BY i.designation", LocalDate.now()); }
-    public List<Ingredient> sousSeuil() {
-        return query(BASE + " WHERE COALESCE(l.quantite_disponible, 0) < i.seuil_minimal ORDER BY i.designation", LocalDate.now());
+
+    @Override public Optional<Ingredient> findById(Long id) {
+        return queryOne(BASE + " WHERE i.id = ?", LocalDate.now(), id);
     }
+
+    @Override public List<Ingredient> findAll() {
+        return query(BASE + " ORDER BY i.designation", LocalDate.now());
+    }
+
+    public List<Ingredient> sousSeuil() {
+        return query(BASE + " WHERE COALESCE(l.quantite_disponible, 0) < i.seuil_minimal ORDER BY i.designation",
+                LocalDate.now());
+    }
+
     public long creer(IngredientRequest r) {
         return insert("INSERT INTO ingredient (code, designation, unite_mesure, seuil_minimal, conditions_conservation) VALUES (?,?,?,?,?)",
                 r.code().trim(), r.designation().trim(), r.unite().name(), r.seuilOuZero(), r.conditionsConservation());
     }
+
     public void modifier(long id, IngredientRequest r) {
         update("UPDATE ingredient SET code=?, designation=?, unite_mesure=?, seuil_minimal=?, conditions_conservation=? WHERE id=?",
-                r.code().trim(), r.designation().trim(), r.unite().name(), r.seuilOuZero(), r.conditionsConservation(), id);
+                r.code().trim(), r.designation().trim(), r.unite().name(), r.seuilOuZero(), r.conditionsConservation(),
+                id);
     }
 }

@@ -8,6 +8,7 @@ import com.restaurant.personnel.model.JournalCategorie;
 
 import java.time.LocalDate;
 
+/** Centralise l’enregistrement et la consultation des actions. */
 public class JournalService {
 
     private final JournalDao dao;

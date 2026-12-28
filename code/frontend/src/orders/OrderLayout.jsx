@@ -93,17 +93,22 @@ export default function OrderLayout({
 
   return (
     <section ref={root} className="min-w-0 scroll-mt-28">
-      <div ref={controls} className={`${selected ? `hidden ${desktopFlex}` : "flex"} min-w-0 flex-col gap-4 pb-4`}>
+      <div
+        ref={controls}
+        className={`${selected ? `hidden ${desktopFlex}` : "flex"} min-w-0 flex-col gap-4 pb-4`}
+      >
         {heading}
         {filters}
       </div>
-
       <div
         ref={panes}
         className={`grid min-w-0 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-4 ${staff ? "xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]" : "lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)]"}`}
         style={{ height: "max(300px, calc(100dvh - var(--order-pane-offset, 240px)))" }}
       >
-        <section className={`${pane} ${selected ? `hidden ${desktopFlex}` : "flex"}`} aria-label={listTitle}>
+        <section
+          className={`${pane} ${selected ? `hidden ${desktopFlex}` : "flex"}`}
+          aria-label={listTitle}
+        >
           <div className={`shrink-0 border-b ${border} px-4 py-3.5 sm:px-5`}>
             <h2 className="text-base font-bold tracking-tight">{listTitle}</h2>
           </div>
@@ -122,9 +127,13 @@ export default function OrderLayout({
           </div>
           {pagination && <div className="shrink-0">{pagination}</div>}
         </section>
-
-        <section className={`${pane} ${selected ? "flex" : `hidden ${desktopFlex}`}`} aria-label={detailTitle}>
-          <div className={`flex shrink-0 flex-wrap items-center gap-3 border-b ${border} px-4 py-3.5 sm:px-5`}>
+        <section
+          className={`${pane} ${selected ? "flex" : `hidden ${desktopFlex}`}`}
+          aria-label={detailTitle}
+        >
+          <div
+            className={`flex shrink-0 flex-wrap items-center gap-3 border-b ${border} px-4 py-3.5 sm:px-5`}
+          >
             {selected && (
               <button
                 type="button"
@@ -136,7 +145,13 @@ export default function OrderLayout({
             )}
             <h2 className="text-base font-bold tracking-tight">{detailTitle}</h2>
           </div>
-          <div ref={detailBody} className={`${scroll} ${detailEmpty ? "flex flex-col" : ""}`} role="region" aria-label={detailTitle} tabIndex={0}>
+          <div
+            ref={detailBody}
+            className={`${scroll} ${detailEmpty ? "flex flex-col" : ""}`}
+            role="region"
+            aria-label={detailTitle}
+            tabIndex={0}
+          >
             {detail}
           </div>
         </section>

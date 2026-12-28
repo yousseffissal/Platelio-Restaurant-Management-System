@@ -17,7 +17,9 @@ export default function ClientProductCard({ product }) {
     <FoodImage product={product} className="h-full min-h-[120px] w-full" />
   );
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-visible rounded-3xl border border-client-line bg-client-surface p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-client max-xs:flex-row max-xs:gap-2">
+    <article
+      className="group relative flex min-w-0 flex-col overflow-visible rounded-3xl border border-client-line bg-client-surface p-2 shadow-sm transition hover:-translate-y-0.5 hover:shadow-client max-xs:flex-row max-xs:gap-2"
+    >
       <DiscountSticker product={product} />
       <div className="relative min-w-0 max-xs:w-[34%] max-xs:shrink-0">
         {available ? (
@@ -27,7 +29,9 @@ export default function ClientProductCard({ product }) {
             aria-label={`Voir ${product.nom}`}
           >
             {image}
-            <span className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-client-primary">
+            <span
+              className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-client-primary"
+            >
               <ArrowUpRight size={17} />
             </span>
           </Link>
@@ -58,11 +62,15 @@ export default function ClientProductCard({ product }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-2 xs:p-3">
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-client-muted">
-          <span className="max-w-full truncate rounded-full bg-client-soft px-2 py-1 font-bold text-client-primary">
+          <span
+            className="max-w-full truncate rounded-full bg-client-soft px-2 py-1 font-bold text-client-primary"
+          >
             {product.categorieNom || "À la carte"}
           </span>
           {product.estSpecial && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-2 py-1 font-bold text-client-ink">
+            <span
+              className="inline-flex items-center gap-1 rounded-full bg-client-gold-soft px-2 py-1 font-bold text-client-ink"
+            >
               <Sparkles size={12} /> Spécial
             </span>
           )}
@@ -89,7 +97,9 @@ export default function ClientProductCard({ product }) {
           </h2>
         )}
         {!available && (
-          <span className="self-start rounded-full bg-client-soft px-2 py-1 text-xs font-bold text-client-error">
+          <span
+            className="self-start rounded-full bg-client-soft px-2 py-1 text-xs font-bold text-client-error"
+          >
             Indisponible
           </span>
         )}

@@ -136,7 +136,9 @@ const router = createBrowserRouter([
     errorElement: <ClientErrorPage status={500} standalone />,
     children: [
       { index: true, element: <ClientHome /> },
-      {path:C.TEAM,element:<div className="mx-auto min-h-[50vh] max-w-6xl p-8"><h1 className="text-3xl font-bold">Notre équipe</h1></div>},
+      {path:C.TEAM,element:<div className="mx-auto min-h-[50vh] max-w-6xl p-8">
+        <h1 className="text-3xl font-bold">Notre équipe</h1>
+      </div>},
       { path: C.MENU, element: <ClientMenu key="menu" /> },
       { path: C.SPECIAL, element: <ClientMenu key="special" section="special" /> },
       { path: C.PROMOTIONS, element: <ClientMenu key="promotions" section="promotion" /> },
