@@ -1,0 +1,638 @@
+Platelio/
+├── code
+│   ├── backend
+│   │   ├── demo
+│   │   │   ├── src
+│   │   │   │   └── main
+│   │   │   │       ├── java
+│   │   │   │       │   └── com
+│   │   │   │       │       └── restaurant
+│   │   │   │       │           ├── caisse
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   └── CaisseDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   └── CaisseDtos.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   └── CaisseHandler.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   └── CaisseService.java
+│   │   │   │       │           │   └── CaisseModule.java
+│   │   │   │       │           ├── catalogue
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── CategorieDao.java
+│   │   │   │       │           │   │   ├── CategorieRepository.java
+│   │   │   │       │           │   │   ├── PreferenceProduitDao.java
+│   │   │   │       │           │   │   ├── ProduitDao.java
+│   │   │   │       │           │   │   ├── ProduitRepository.java
+│   │   │   │       │           │   │   ├── PromotionProduitDao.java
+│   │   │   │       │           │   │   └── RecetteDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── ActivationCategorieRequest.java
+│   │   │   │       │           │   │   ├── CategorieRequest.java
+│   │   │   │       │           │   │   ├── DisponibiliteProduitRequest.java
+│   │   │   │       │           │   │   ├── EvaluationClientDto.java
+│   │   │   │       │           │   │   ├── EvaluationRequest.java
+│   │   │   │       │           │   │   ├── ProduitPublicDto.java
+│   │   │   │       │           │   │   ├── ProduitRequest.java
+│   │   │   │       │           │   │   └── StatistiquesEvaluation.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── CatalogueHandler.java
+│   │   │   │       │           │   │   ├── CategorieHandler.java
+│   │   │   │       │           │   │   ├── PreferenceProduitHandler.java
+│   │   │   │       │           │   │   └── ProduitImageHandler.java
+│   │   │   │       │           │   ├── media
+│   │   │   │       │           │   │   ├── MultipartImage.java
+│   │   │   │       │           │   │   ├── PolitiqueImageProduit.java
+│   │   │   │       │           │   │   └── ProduitImageStorage.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── CategorieCatalogue.java
+│   │   │   │       │           │   │   ├── CategorieProduit.java
+│   │   │   │       │           │   │   ├── LigneRecette.java
+│   │   │   │       │           │   │   ├── OffrePromotion.java
+│   │   │   │       │           │   │   └── Produit.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── CatalogueService.java
+│   │   │   │       │           │   │   ├── CategorieService.java
+│   │   │   │       │           │   │   ├── ImageProduitService.java
+│   │   │   │       │           │   │   └── PreferenceProduitService.java
+│   │   │   │       │           │   └── CatalogueModule.java
+│   │   │   │       │           ├── client
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── ClientDao.java
+│   │   │   │       │           │   │   ├── ClientRepository.java
+│   │   │   │       │           │   │   ├── CompteClientDao.java
+│   │   │   │       │           │   │   ├── NotificationDao.java
+│   │   │   │       │           │   │   ├── NotificationRepository.java
+│   │   │   │       │           │   │   └── SessionClientDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── ClientDto.java
+│   │   │   │       │           │   │   ├── ClientInscriptionRequest.java
+│   │   │   │       │           │   │   ├── ClientLoginRequest.java
+│   │   │   │       │           │   │   ├── ClientProfilDto.java
+│   │   │   │       │           │   │   ├── ClientRequest.java
+│   │   │   │       │           │   │   └── NotificationDto.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── ClientAuthHandler.java
+│   │   │   │       │           │   │   └── ClientHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── CanalNotification.java
+│   │   │   │       │           │   │   ├── Client.java
+│   │   │   │       │           │   │   ├── CompteClient.java
+│   │   │   │       │           │   │   ├── Notification.java
+│   │   │   │       │           │   │   └── SessionClient.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── ClientAuthService.java
+│   │   │   │       │           │   │   ├── ClientService.java
+│   │   │   │       │           │   │   └── NotificationService.java
+│   │   │   │       │           │   └── ClientModule.java
+│   │   │   │       │           ├── commande
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── CommandeDao.java
+│   │   │   │       │           │   │   ├── HistoriqueCommandeDao.java
+│   │   │   │       │           │   │   └── LigneCommandeDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── CommandeClientRequest.java
+│   │   │   │       │           │   │   ├── CommandeDetailDto.java
+│   │   │   │       │           │   │   ├── CommandeRequest.java
+│   │   │   │       │           │   │   ├── CommandeSuiviDto.java
+│   │   │   │       │           │   │   ├── LigneCommandeRequest.java
+│   │   │   │       │           │   │   └── StatutCommandeRequest.java
+│   │   │   │       │           │   ├── event
+│   │   │   │       │           │   │   ├── CommandeAnnuleeEvent.java
+│   │   │   │       │           │   │   ├── CommandeCreeeEvent.java
+│   │   │   │       │           │   │   └── CommandeStatutChangeEvent.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── CommandeHandler.java
+│   │   │   │       │           │   │   └── CommandePortailHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── Commande.java
+│   │   │   │       │           │   │   ├── HistoriqueCommande.java
+│   │   │   │       │           │   │   ├── LigneCommande.java
+│   │   │   │       │           │   │   ├── ModeConsommation.java
+│   │   │   │       │           │   │   ├── StatutCommande.java
+│   │   │   │       │           │   │   └── StatutPreparation.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── CommandePortailService.java
+│   │   │   │       │           │   │   └── CommandeService.java
+│   │   │   │       │           │   └── CommandeModule.java
+│   │   │   │       │           ├── core
+│   │   │   │       │           │   ├── exception
+│   │   │   │       │           │   │   ├── AppException.java
+│   │   │   │       │           │   │   ├── BusinessException.java
+│   │   │   │       │           │   │   ├── ForbiddenException.java
+│   │   │   │       │           │   │   ├── NotFoundException.java
+│   │   │   │       │           │   │   ├── PayloadTooLargeException.java
+│   │   │   │       │           │   │   ├── UnauthorizedException.java
+│   │   │   │       │           │   │   ├── UnsupportedMediaTypeException.java
+│   │   │   │       │           │   │   └── ValidationException.java
+│   │   │   │       │           │   ├── pdf
+│   │   │   │       │           │   │   ├── PlatelioPrint.java
+│   │   │   │       │           │   │   ├── PrintLogo.java
+│   │   │   │       │           │   │   └── QrCode.java
+│   │   │   │       │           │   ├── AppContext.java
+│   │   │   │       │           │   ├── AuthFilter.java
+│   │   │   │       │           │   ├── AuthSessionValidator.java
+│   │   │   │       │           │   ├── AuthUser.java
+│   │   │   │       │           │   ├── AuthUserResolver.java
+│   │   │   │       │           │   ├── ClientAuthResolver.java
+│   │   │   │       │           │   ├── Config.java
+│   │   │   │       │           │   ├── Context.java
+│   │   │   │       │           │   ├── CorsFilter.java
+│   │   │   │       │           │   ├── DataAccessException.java
+│   │   │   │       │           │   ├── Database.java
+│   │   │   │       │           │   ├── DomainEvent.java
+│   │   │   │       │           │   ├── ErrorHandler.java
+│   │   │   │       │           │   ├── EventBus.java
+│   │   │   │       │           │   ├── GenericDao.java
+│   │   │   │       │           │   ├── Handler.java
+│   │   │   │       │           │   ├── JsonUtil.java
+│   │   │   │       │           │   ├── JwtService.java
+│   │   │   │       │           │   ├── Module.java
+│   │   │   │       │           │   ├── NumeroGenerator.java
+│   │   │   │       │           │   ├── PageResult.java
+│   │   │   │       │           │   ├── PasswordHasher.java
+│   │   │   │       │           │   ├── RestaurantSettings.java
+│   │   │   │       │           │   ├── Role.java
+│   │   │   │       │           │   ├── Router.java
+│   │   │   │       │           │   ├── RowMapper.java
+│   │   │   │       │           │   └── SchedulerService.java
+│   │   │   │       │           ├── cuisine
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── IncidentCuisineDao.java
+│   │   │   │       │           │   │   ├── LigneCuisineDao.java
+│   │   │   │       │           │   │   ├── LigneCuisineRepository.java
+│   │   │   │       │           │   │   └── PosteCuisineDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── IncidentCuisineRequest.java
+│   │   │   │       │           │   │   ├── LigneCuisineDto.java
+│   │   │   │       │           │   │   └── PosteCuisineRequest.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── CuisineHandler.java
+│   │   │   │       │           │   │   └── PreparationHandler.java
+│   │   │   │       │           │   ├── listener
+│   │   │   │       │           │   │   └── CuisineListener.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── EtatPreparation.java
+│   │   │   │       │           │   │   ├── IncidentCuisine.java
+│   │   │   │       │           │   │   ├── LigneCuisine.java
+│   │   │   │       │           │   │   ├── PosteCuisine.java
+│   │   │   │       │           │   │   └── TypeIncident.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── CuisineService.java
+│   │   │   │       │           │   │   └── PreparationService.java
+│   │   │   │       │           │   └── CuisineModule.java
+│   │   │   │       │           ├── events
+│   │   │   │       │           │   ├── CommandeConfirmeeEvent.java
+│   │   │   │       │           │   ├── CommandePreteEvent.java
+│   │   │   │       │           │   ├── LignePreparationDemarreeEvent.java
+│   │   │   │       │           │   └── PreparationDemarreeEvent.java
+│   │   │   │       │           ├── facturation
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── FactureDao.java
+│   │   │   │       │           │   │   └── PaiementDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── FactureDetailDto.java
+│   │   │   │       │           │   │   ├── PaiementRequest.java
+│   │   │   │       │           │   │   ├── PromotionRequest.java
+│   │   │   │       │           │   │   └── RemboursementRequest.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── FactureHandler.java
+│   │   │   │       │           │   │   ├── PaiementHandler.java
+│   │   │   │       │           │   │   └── PromotionGlobaleHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── Facture.java
+│   │   │   │       │           │   │   ├── ModePaiement.java
+│   │   │   │       │           │   │   ├── Paiement.java
+│   │   │   │       │           │   │   ├── StatutFacture.java
+│   │   │   │       │           │   │   └── StatutPaiement.java
+│   │   │   │       │           │   ├── pdf
+│   │   │   │       │           │   │   └── FacturePdf.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── FactureService.java
+│   │   │   │       │           │   │   ├── PaiementService.java
+│   │   │   │       │           │   │   └── PromotionGlobaleService.java
+│   │   │   │       │           │   └── FacturationModule.java
+│   │   │   │       │           ├── fournisseur
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── CommandeFournisseurDao.java
+│   │   │   │       │           │   │   ├── CommandeFournisseurRepository.java
+│   │   │   │       │           │   │   ├── FournisseurDao.java
+│   │   │   │       │           │   │   ├── FournisseurRepository.java
+│   │   │   │       │           │   │   ├── InvitationFournisseurDao.java
+│   │   │   │       │           │   │   ├── LigneCommandeFournisseurDao.java
+│   │   │   │       │           │   │   └── LigneCommandeFournisseurRepository.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── BonCommandeDto.java
+│   │   │   │       │           │   │   ├── CommandeFournisseurDto.java
+│   │   │   │       │           │   │   ├── CommandeFournisseurRequest.java
+│   │   │   │       │           │   │   ├── EnvoiFournisseurDto.java
+│   │   │   │       │           │   │   ├── FournisseurDto.java
+│   │   │   │       │           │   │   ├── FournisseurRequest.java
+│   │   │   │       │           │   │   ├── InvitationDto.java
+│   │   │   │       │           │   │   ├── LigneDto.java
+│   │   │   │       │           │   │   ├── LigneRequest.java
+│   │   │   │       │           │   │   ├── ReceptionLigne.java
+│   │   │   │       │           │   │   ├── ReceptionRequest.java
+│   │   │   │       │           │   │   ├── ReponseFournisseurRequest.java
+│   │   │   │       │           │   │   ├── StatutRequest.java
+│   │   │   │       │           │   │   └── SuggestionDto.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   └── FournisseurHandler.java
+│   │   │   │       │           │   ├── mail
+│   │   │   │       │           │   │   ├── BonCommandePdf.java
+│   │   │   │       │           │   │   ├── FournisseurMailer.java
+│   │   │   │       │           │   │   └── SmtpFournisseurMailer.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── CommandeFournisseur.java
+│   │   │   │       │           │   │   ├── Fournisseur.java
+│   │   │   │       │           │   │   ├── InvitationFournisseur.java
+│   │   │   │       │           │   │   ├── LigneCommandeFournisseur.java
+│   │   │   │       │           │   │   └── StatutCommandeFournisseur.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── CommandeFournisseurService.java
+│   │   │   │       │           │   │   ├── FournisseurService.java
+│   │   │   │       │           │   │   └── InvitationFournisseurService.java
+│   │   │   │       │           │   └── FournisseurModule.java
+│   │   │   │       │           ├── livraison
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   └── LivraisonDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── LivraisonRequest.java
+│   │   │   │       │           │   │   └── StatutLivraisonRequest.java
+│   │   │   │       │           │   ├── event
+│   │   │   │       │           │   │   ├── LivraisonAssigneeEvent.java
+│   │   │   │       │           │   │   └── LivraisonStatutChangeEvent.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   └── LivraisonHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── Livraison.java
+│   │   │   │       │           │   │   └── StatutLivraison.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   └── LivraisonService.java
+│   │   │   │       │           │   └── LivraisonModule.java
+│   │   │   │       │           ├── personnel
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── AffectationDao.java
+│   │   │   │       │           │   │   ├── EmployeDao.java
+│   │   │   │       │           │   │   ├── EmployeRepository.java
+│   │   │   │       │           │   │   ├── JournalDao.java
+│   │   │   │       │           │   │   ├── SessionDao.java
+│   │   │   │       │           │   │   └── SessionRepository.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── EmployeDto.java
+│   │   │   │       │           │   │   ├── EmployeRequest.java
+│   │   │   │       │           │   │   ├── LoginRequest.java
+│   │   │   │       │           │   │   └── SessionDto.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── AuthHandler.java
+│   │   │   │       │           │   │   ├── EmployeHandler.java
+│   │   │   │       │           │   │   ├── JournalHandler.java
+│   │   │   │       │           │   │   ├── Params.java
+│   │   │   │       │           │   │   ├── PlanningHandler.java
+│   │   │   │       │           │   │   └── SessionHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── AffectationHoraire.java
+│   │   │   │       │           │   │   ├── Employe.java
+│   │   │   │       │           │   │   ├── JournalAction.java
+│   │   │   │       │           │   │   ├── JournalCategorie.java
+│   │   │   │       │           │   │   ├── Permission.java
+│   │   │   │       │           │   │   ├── RoleEmploye.java
+│   │   │   │       │           │   │   └── SessionEmploye.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── AuthService.java
+│   │   │   │       │           │   │   ├── EmployeService.java
+│   │   │   │       │           │   │   ├── JournalService.java
+│   │   │   │       │           │   │   ├── PlanningService.java
+│   │   │   │       │           │   │   └── SessionService.java
+│   │   │   │       │           │   └── PersonnelModule.java
+│   │   │   │       │           ├── reporting
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   └── ReportingDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── MargeDto.java
+│   │   │   │       │           │   │   ├── PerformanceEmployeDto.java
+│   │   │   │       │           │   │   └── PointDto.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── ReportingHandler.java
+│   │   │   │       │           │   │   └── ReportingParams.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   └── ServiceReporting.java
+│   │   │   │       │           │   └── ReportingModule.java
+│   │   │   │       │           ├── salle
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── ReservationDao.java
+│   │   │   │       │           │   │   ├── ReservationRepository.java
+│   │   │   │       │           │   │   ├── TableDao.java
+│   │   │   │       │           │   │   └── TableRepository.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── ReservationDto.java
+│   │   │   │       │           │   │   ├── ReservationRequest.java
+│   │   │   │       │           │   │   ├── StatutTableRequest.java
+│   │   │   │       │           │   │   ├── TableAttributionRequest.java
+│   │   │   │       │           │   │   ├── TableDto.java
+│   │   │   │       │           │   │   └── TableRequest.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── Params.java
+│   │   │   │       │           │   │   ├── ReservationHandler.java
+│   │   │   │       │           │   │   ├── ReservationPdf.java
+│   │   │   │       │           │   │   └── TableHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── Reservation.java
+│   │   │   │       │           │   │   ├── StatutReservation.java
+│   │   │   │       │           │   │   ├── StatutTable.java
+│   │   │   │       │           │   │   ├── TableRestaurant.java
+│   │   │   │       │           │   │   └── TypeUtilisationTable.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── CommandeSurPlace.java
+│   │   │   │       │           │   │   ├── ReservationService.java
+│   │   │   │       │           │   │   ├── SalleCycle.java
+│   │   │   │       │           │   │   ├── TableService.java
+│   │   │   │       │           │   │   └── VisiteService.java
+│   │   │   │       │           │   └── SalleModule.java
+│   │   │   │       │           ├── stock
+│   │   │   │       │           │   ├── dao
+│   │   │   │       │           │   │   ├── IngredientDao.java
+│   │   │   │       │           │   │   ├── IngredientRepository.java
+│   │   │   │       │           │   │   ├── LotDao.java
+│   │   │   │       │           │   │   ├── LotRepository.java
+│   │   │   │       │           │   │   ├── MouvementDao.java
+│   │   │   │       │           │   │   ├── MouvementRepository.java
+│   │   │   │       │           │   │   ├── SqlBesoinsIngredients.java
+│   │   │   │       │           │   │   └── SuiviStockDao.java
+│   │   │   │       │           │   ├── dto
+│   │   │   │       │           │   │   ├── AjustementRequest.java
+│   │   │   │       │           │   │   ├── IngredientDto.java
+│   │   │   │       │           │   │   ├── IngredientRequest.java
+│   │   │   │       │           │   │   ├── LotDto.java
+│   │   │   │       │           │   │   ├── MouvementDto.java
+│   │   │   │       │           │   │   ├── PerteRequest.java
+│   │   │   │       │           │   │   └── SuiviStockDtos.java
+│   │   │   │       │           │   ├── handler
+│   │   │   │       │           │   │   ├── StockHandler.java
+│   │   │   │       │           │   │   ├── StockParams.java
+│   │   │   │       │           │   │   └── SuiviStockHandler.java
+│   │   │   │       │           │   ├── model
+│   │   │   │       │           │   │   ├── Ingredient.java
+│   │   │   │       │           │   │   ├── LotIngredient.java
+│   │   │   │       │           │   │   ├── MouvementStock.java
+│   │   │   │       │           │   │   ├── NouveauLot.java
+│   │   │   │       │           │   │   ├── TypeMouvementStock.java
+│   │   │   │       │           │   │   └── UniteMesure.java
+│   │   │   │       │           │   ├── service
+│   │   │   │       │           │   │   ├── BesoinsIngredients.java
+│   │   │   │       │           │   │   ├── StockService.java
+│   │   │   │       │           │   │   └── SuiviStockService.java
+│   │   │   │       │           │   └── StockModule.java
+│   │   │   │       │           └── Main.java
+│   │   │   │       └── resources
+│   │   │   │           ├── application.example.properties
+│   │   │   │           └── logback.xml
+│   │   │   └── pom.xml
+│   │   ├── uploads
+│   │   │   └── produits
+│   │   └── .gitignore
+│   ├── database
+│   │   └── schema.sql
+│   └── frontend
+│       ├── public
+│       │   ├── images
+│       │   │   └── client
+│       │   ├── Logos
+│       │   ├── favicon.ico
+│       │   └── site.webmanifest
+│       ├── src
+│       │   ├── api
+│       │   │   ├── axios.js
+│       │   │   ├── productImages.js
+│       │   │   ├── sessions.js
+│       │   │   └── staffSession.js
+│       │   ├── assets
+│       │   ├── caisse
+│       │   │   ├── caisseApi.js
+│       │   │   ├── CaisseRecettes.jsx
+│       │   │   ├── EncaisserCommande.jsx
+│       │   │   ├── RemisesLivreurs.jsx
+│       │   │   └── RevenueCharts.jsx
+│       │   ├── client
+│       │   │   ├── api
+│       │   │   │   └── clientApi.js
+│       │   │   ├── components
+│       │   │   │   ├── CartNotification.jsx
+│       │   │   │   ├── CartUnloadGuard.jsx
+│       │   │   │   ├── ClientAuthFeedback.jsx
+│       │   │   │   ├── ClientCategoryCard.jsx
+│       │   │   │   ├── ClientCheckout.jsx
+│       │   │   │   ├── ClientFooter.jsx
+│       │   │   │   ├── ClientHeader.jsx
+│       │   │   │   ├── ClientHeroBanner.jsx
+│       │   │   │   ├── ClientHomeHeroSlider.jsx
+│       │   │   │   ├── ClientLayout.jsx
+│       │   │   │   ├── ClientPreferencesNotice.jsx
+│       │   │   │   ├── ClientPrivateRoute.jsx
+│       │   │   │   ├── ClientProductActions.jsx
+│       │   │   │   ├── ClientProductCard.jsx
+│       │   │   │   ├── ClientProductImage.jsx
+│       │   │   │   ├── ClientUI.jsx
+│       │   │   │   ├── DiscountSticker.jsx
+│       │   │   │   ├── ProductPrice.jsx
+│       │   │   │   ├── PromotionHint.jsx
+│       │   │   │   ├── QuantityControl.jsx
+│       │   │   │   └── useRestaurantSettings.js
+│       │   │   ├── context
+│       │   │   │   ├── ClientAuthContext.js
+│       │   │   │   └── ClientAuthProvider.jsx
+│       │   │   ├── hooks
+│       │   │   │   ├── useClientActions.js
+│       │   │   │   └── useClientResource.js
+│       │   │   ├── pages
+│       │   │   │   ├── ClientAccount.jsx
+│       │   │   │   ├── ClientAuthPage.jsx
+│       │   │   │   ├── ClientCart.jsx
+│       │   │   │   ├── ClientErrorPage.jsx
+│       │   │   │   ├── ClientFavorites.jsx
+│       │   │   │   ├── ClientHome.jsx
+│       │   │   │   ├── ClientMenu.jsx
+│       │   │   │   ├── ClientOrders.jsx
+│       │   │   │   └── ClientProduct.jsx
+│       │   │   ├── cart.js
+│       │   │   ├── cartUnload.js
+│       │   │   ├── clientStyles.js
+│       │   │   └── restaurantInfo.js
+│       │   ├── components
+│       │   │   ├── AuthPopup.jsx
+│       │   │   ├── BrandLogo.jsx
+│       │   │   ├── DashboardShell.jsx
+│       │   │   ├── Modal.jsx
+│       │   │   ├── PrivateRoute.jsx
+│       │   │   ├── QrSearch.jsx
+│       │   │   ├── RoleGuard.jsx
+│       │   │   └── SessionManager.jsx
+│       │   ├── context
+│       │   │   ├── AuthContext.jsx
+│       │   │   └── AuthProvider.jsx
+│       │   ├── dashboards
+│       │   │   ├── admin
+│       │   │   │   ├── api
+│       │   │   │   │   ├── adminApi.js
+│       │   │   │   │   ├── catalogueApi.js
+│       │   │   │   │   ├── fournisseurApi.js
+│       │   │   │   │   ├── postesApi.js
+│       │   │   │   │   ├── promotionGlobaleApi.js
+│       │   │   │   │   ├── reportingApi.js
+│       │   │   │   │   └── salleApi.js
+│       │   │   │   ├── components
+│       │   │   │   │   ├── ActivityTable.jsx
+│       │   │   │   │   ├── AdminCharts.jsx
+│       │   │   │   │   ├── AdminUI.jsx
+│       │   │   │   │   ├── AssignTableDialog.jsx
+│       │   │   │   │   ├── CategoryForm.jsx
+│       │   │   │   │   ├── ConfirmDialog.jsx
+│       │   │   │   │   ├── EmployeeCharts.jsx
+│       │   │   │   │   ├── EmployeeForm.jsx
+│       │   │   │   │   ├── Header.jsx
+│       │   │   │   │   ├── PlanningForm.jsx
+│       │   │   │   │   ├── ProductCard.jsx
+│       │   │   │   │   ├── ProductForm.jsx
+│       │   │   │   │   ├── ProductImageDialog.jsx
+│       │   │   │   │   ├── ProductPhoto.jsx
+│       │   │   │   │   ├── RecipeEditor.jsx
+│       │   │   │   │   ├── ReservationForm.jsx
+│       │   │   │   │   ├── SalleUI.jsx
+│       │   │   │   │   ├── ScheduleTable.jsx
+│       │   │   │   │   ├── Sidebar.jsx
+│       │   │   │   │   ├── SupplierCharts.jsx
+│       │   │   │   │   ├── TableForm.jsx
+│       │   │   │   │   ├── TableVisitModal.jsx
+│       │   │   │   │   └── WeekCalendar.jsx
+│       │   │   │   ├── hooks
+│       │   │   │   │   └── useRequest.js
+│       │   │   │   ├── pages
+│       │   │   │   │   ├── AdminDashboard.jsx
+│       │   │   │   │   ├── AdminOrders.jsx
+│       │   │   │   │   ├── Categories.jsx
+│       │   │   │   │   ├── Charges.jsx
+│       │   │   │   │   ├── Employees.jsx
+│       │   │   │   │   ├── Fournisseurs.jsx
+│       │   │   │   │   ├── IncidentsAdmin.jsx
+│       │   │   │   │   ├── Journal.jsx
+│       │   │   │   │   ├── Overview.jsx
+│       │   │   │   │   ├── Planning.jsx
+│       │   │   │   │   ├── PostesCuisine.jsx
+│       │   │   │   │   ├── Products.jsx
+│       │   │   │   │   ├── PromotionsGlobales.jsx
+│       │   │   │   │   ├── Rapports.jsx
+│       │   │   │   │   ├── Rentability.jsx
+│       │   │   │   │   ├── Reservations.jsx
+│       │   │   │   │   ├── RestaurantSettings.jsx
+│       │   │   │   │   ├── Sessions.jsx
+│       │   │   │   │   ├── Stock.jsx
+│       │   │   │   │   ├── StockLosses.jsx
+│       │   │   │   │   └── Tables.jsx
+│       │   │   │   ├── adminNavigation.js
+│       │   │   │   ├── catalogueUtils.js
+│       │   │   │   ├── recipeUtils.js
+│       │   │   │   ├── salleUtils.js
+│       │   │   │   ├── styles.js
+│       │   │   │   └── utils.js
+│       │   │   ├── caissier
+│       │   │   │   └── pages
+│       │   │   │       └── CaissierDashboard.jsx
+│       │   │   ├── cuisinier
+│       │   │   │   ├── api
+│       │   │   │   │   ├── client.js
+│       │   │   │   │   └── cuisineApi.js
+│       │   │   │   ├── components
+│       │   │   │   │   ├── CuisineUI.jsx
+│       │   │   │   │   ├── IncidentDialog.jsx
+│       │   │   │   │   ├── LigneCard.jsx
+│       │   │   │   │   ├── PrelevementsDialog.jsx
+│       │   │   │   │   ├── shared.js
+│       │   │   │   │   └── Sidebar.jsx
+│       │   │   │   ├── hooks
+│       │   │   │   │   ├── useNow.js
+│       │   │   │   │   └── usePolling.js
+│       │   │   │   ├── pages
+│       │   │   │   │   ├── CuisinierDashboard.jsx
+│       │   │   │   │   ├── FilePreparation.jsx
+│       │   │   │   │   └── Incidents.jsx
+│       │   │   │   └── cuisineUtils.js
+│       │   │   ├── livreur
+│       │   │   │   └── pages
+│       │   │   │       └── LivreurDashboard.jsx
+│       │   │   ├── serveur
+│       │   │   │   ├── api
+│       │   │   │   │   └── serveurCatalogueApi.js
+│       │   │   │   ├── components
+│       │   │   │   │   └── PersonnaliserPlatModal.jsx
+│       │   │   │   └── pages
+│       │   │   │       ├── NouvelleCommande.jsx
+│       │   │   │       └── ServeurDashboard.jsx
+│       │   │   ├── shared
+│       │   │   │   ├── pages
+│       │   │   │   │   ├── MyAccount.jsx
+│       │   │   │   │   ├── MyPlanning.jsx
+│       │   │   │   │   ├── StaffSessions.jsx
+│       │   │   │   │   └── StockOperations.jsx
+│       │   │   │   ├── dashboardPreferences.jsx
+│       │   │   │   ├── DataExplorer.jsx
+│       │   │   │   ├── dataTools.js
+│       │   │   │   ├── PeriodFilter.jsx
+│       │   │   │   ├── stockApi.js
+│       │   │   │   └── stockFormat.js
+│       │   │   └── dashboardNavigation.js
+│       │   ├── facturation
+│       │   │   ├── factureApi.js
+│       │   │   ├── FactureDetailModal.jsx
+│       │   │   └── Factures.jsx
+│       │   ├── fournisseur
+│       │   │   └── SupplierResponse.jsx
+│       │   ├── orders
+│       │   │   ├── NumberedPagination.jsx
+│       │   │   ├── orderApi.js
+│       │   │   ├── OrderDetail.jsx
+│       │   │   ├── OrderLayout.jsx
+│       │   │   ├── OrderStatus.jsx
+│       │   │   ├── orderStatusUtils.js
+│       │   │   ├── StaffOrderActions.jsx
+│       │   │   ├── StaffOrders.jsx
+│       │   │   └── useOrderPoll.js
+│       │   ├── pages
+│       │   │   ├── ErrorPage.jsx
+│       │   │   └── Login.jsx
+│       │   ├── routers
+│       │   │   ├── routePaths.js
+│       │   │   └── router.jsx
+│       │   ├── store
+│       │   │   ├── cartSlice.js
+│       │   │   ├── clientPreferencesSlice.js
+│       │   │   └── store.js
+│       │   ├── tools
+│       │   │   ├── Endpoints.js
+│       │   │   └── roles.js
+│       │   ├── App.jsx
+│       │   ├── index.css
+│       │   └── main.jsx
+│       ├── .env.example
+│       ├── .gitignore
+│       ├── eslint.config.js
+│       ├── index.html
+│       ├── package.json
+│       ├── package-lock.json
+│       ├── postcss.config.js
+│       ├── tailwind.config.js
+│       └── vite.config.js
+├── docs
+│   └── assets
+│       └── readme
+│           ├── axios.svg
+│           ├── java.svg
+│           ├── mariadb.svg
+│           ├── maven.svg
+│           ├── mysql.svg
+│           ├── nodejs.svg
+│           ├── react.svg
+│           ├── react-icons-LICENSE.txt
+│           ├── redux.svg
+│           ├── tailwind.svg
+│           └── vite.svg
+└── README.md
