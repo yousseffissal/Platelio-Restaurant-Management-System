@@ -36,7 +36,6 @@ public class Main {
                 new LivraisonModule(),
                 new FacturationModule(),
                 new CaisseModule(),
-                new FacturationModule(),
                 new StockModule(),
                 new FournisseurModule(),
                 new ReportingModule()

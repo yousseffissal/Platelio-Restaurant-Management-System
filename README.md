@@ -11,11 +11,11 @@
       <h2>Système intégré de gestion de restaurant</h2>
       <strong>Université Hassan Ier</strong><br>
       <strong>Faculté des Sciences et Techniques de Settat</strong><br><br>
-     Mini-projet de Java avancé<br>
+     Mini-prjet de Java avancé<br>
      Année universitaire 2026–2027<br><br>
 <strong>Encadré par M. Said El Kafhali</strong>
     </td>
-    <td width="20%" align="center" valign="middle">
+    <td widoth="20%" align="center" valign="middle">
       <img src="docs/assets/readme/fst-settat.png" alt="Logo de la Faculté des Sciences et Techniques de Settat" width="112">
     </td>
   </tr>
