@@ -35,6 +35,7 @@ export function clientReturnPath(value) {
   const path = value.split("?")[0];
   const allowed = [
     CLIENT_ROUTES.HOME,
+    CLIENT_ROUTES.TEAM,
     CLIENT_ROUTES.MENU,
     CLIENT_ROUTES.SPECIAL,
     CLIENT_ROUTES.PROMOTIONS,
@@ -101,6 +102,7 @@ const ClientPrivateRoute = lazy(
   () => import("../client/components/ClientPrivateRoute"),
 );
 const ClientHome = lazy(() => import("../client/pages/ClientHome"));
+const ClientTeam = lazy(() => import("../client/pages/ClientTeam"));
 const ClientMenu = lazy(() => import("../client/pages/ClientMenu"));
 const ClientProduct = lazy(() => import("../client/pages/ClientProduct"));
 const ClientCart = lazy(() => import("../client/pages/ClientCart"));
@@ -136,9 +138,7 @@ const router = createBrowserRouter([
     errorElement: <ClientErrorPage status={500} standalone />,
     children: [
       { index: true, element: <ClientHome /> },
-      {path:C.TEAM,element:<div className="mx-auto min-h-[50vh] max-w-6xl p-8">
-        <h1 className="text-3xl font-bold">Notre équipe</h1>
-      </div>},
+      { path: C.TEAM, element: <ClientTeam /> },
       { path: C.MENU, element: <ClientMenu key="menu" /> },
       { path: C.SPECIAL, element: <ClientMenu key="special" section="special" /> },
       { path: C.PROMOTIONS, element: <ClientMenu key="promotions" section="promotion" /> },
